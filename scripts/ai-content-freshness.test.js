@@ -94,17 +94,15 @@ test("primary AI guidance records when its model catalog was verified", async ()
   assert.deepEqual(missing, []);
 });
 
-test("the skills site card matches the current public catalog", async () => {
+test("the skills site card leaves the totals to the catalog it links to", async () => {
   const home = await readFile(
     resolve(root, "resource-kit/docs/index.html"),
     "utf8"
   );
 
   assert.match(home, /https:\/\/skills\.amditis\.tech\//);
-  assert.match(home, /76 agent skills, 14 plugins, and 17 hooks/);
-  assert.match(home, />76 Skills</);
-  assert.match(home, />14 Plugins</);
-  assert.match(home, />17 Hooks</);
+  assert.match(home, /Agent skills, plugins, and hooks for journalists/);
+  assert.doesNotMatch(home, /\d+ (?:agent )?(?:skills|plugins|hooks)\b/i);
   assert.doesNotMatch(home, /jamditis\.github\.io\/claude-skills-journalism/);
 });
 
