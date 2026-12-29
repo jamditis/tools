@@ -78,7 +78,7 @@ Reusable skills for Claude Code that extend its capabilities for specific workfl
 |-------|-------------|------|
 | [test-first-bugs](./skills/test-first-bugs/) | Test-driven bug fixing workflow | Local |
 | [pdf-design](./skills/pdf-design/) | PDF reports and proposals with interactive editing, brand system, budget tables | Local |
-| [journalism skills](https://github.com/jamditis/claude-skills-journalism) | 76 skills, 14 plugins, and 17 hooks for journalism, media, and academia; Claude and Codex support | External repo |
+| [journalism skills](https://github.com/jamditis/claude-skills-journalism) | Skills, plugins, and hooks for journalism, media, and academia; Claude and Codex support | External repo |
 
 ### Installing plugins (recommended for PDF Playground)
 
