@@ -1361,3 +1361,18 @@ body {
 .glossary-source[hidden] { display: none; }
 a.glossary-source { color: var(--accent); text-decoration: underline; }
 a.glossary-source:hover { color: var(--ink); }
+
+/** Header of the glossary term pages. The term name shrinks first. On phones
+ * the "All terms" button goes, because the glossary name beside it is the same link. */
+.term-header > :first-child { min-width: 0; }
+.term-header > :first-child > :first-child,
+.term-header > :not(:first-child) { flex-shrink: 0; }
+.term-header > :first-child > :last-child { min-width: 0; }
+.term-header .truncate { min-width: 0; }
+.term-header__all { display: flex; }
+@media (max-width: 639px) {
+    .term-header__all { display: none; }
+}
+
+/** Glossary examples hold long code words. Break them instead of the page. */
+#term-content { overflow-wrap: anywhere; }
