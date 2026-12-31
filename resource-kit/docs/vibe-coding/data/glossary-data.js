@@ -17,8 +17,8 @@ const VIBE_GLOSSARY = {
   "localhost": {
     term: "localhost",
     category: "Development Environment",
-    short: "Your computer pretending to be a web server",
-    full: "When you run a website locally for testing, it's served at 'localhost' (for example, localhost:3000 or localhost:8000). It's your machine talking to itself. The site is not on the public internet, but some dev servers also let other devices on your network open it. The number after the colon is the port, like different doors into the same building.",
+    short: "A name that points back to your own computer",
+    full: "When you run a website locally for testing, it's served at 'localhost' (for example, localhost:3000 or localhost:8000). It's your machine talking to itself. Other devices cannot use your localhost address, but some dev servers also listen on an address that your network can reach. The number after the colon is the port, like different doors into the same building.",
     source: { title: "MDN: Set up a local testing server", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Tools_and_setup/set_up_a_local_testing_server" }
   },
   "npm": {
@@ -53,7 +53,7 @@ const VIBE_GLOSSARY = {
     term: "npm run dev / npm run build",
     category: "Development Environment",
     short: "Shortcuts for common commands",
-    full: "Scripts defined in package.json that you run with 'npm run [name]'. 'npm run dev' typically starts a local development server with hot reloading. 'npm run build' creates optimized production files. These are just shortcuts for longer commands that would be tedious to type.",
+    full: "Scripts defined in package.json that you run with 'npm run [name]'. 'npm run dev' typically starts a local development server with hot reloading. 'npm run build' usually creates optimized production files. These are just shortcuts for longer commands that would be tedious to type.",
     source: { title: "Vite: Getting started", url: "https://vite.dev/guide/" }
   },
   "terminal": { ...GLOSSARY["terminal"], category: "Development Environment" },
@@ -76,7 +76,7 @@ const VIBE_GLOSSARY = {
   "legacy-peer-deps": {
     term: "--legacy-peer-deps",
     category: "Development Environment",
-    short: "Flag that ignores dependency version conflicts",
+    short: "Flag that ignores peer dependency conflicts",
     full: "When npm install fails with peer dependency errors, this flag tells npm to install anyway using older, more lenient rules. Use it when packages fight over versions: npm install --legacy-peer-deps. It's a workaround, not a fix—the underlying version conflict still exists, and npm does not recommend the flag.",
     source: { title: "npm Docs: Config", url: "https://docs.npmjs.com/cli/v12/using-npm/config" }
   },
@@ -98,7 +98,7 @@ const VIBE_GLOSSARY = {
     term: "TypeScript",
     category: "Development Environment",
     short: "JavaScript with type checking",
-    full: "A language that adds type annotations to JavaScript: instead of just 'let x = 5', you can write 'let x: number = 5'. The TypeScript compiler can catch type errors before your code runs. Files usually end in .ts or .tsx instead of .js. It compiles to regular JavaScript. In Stack Overflow's 2026 developer survey, 43.8% of respondents used it.",
+    full: "A language that adds type annotations to JavaScript: instead of just 'let x = 5', you can write 'let x: number = 5'. The TypeScript compiler can catch type errors before your code runs. Files usually end in .ts or .tsx instead of .js. It compiles to regular JavaScript. In Stack Overflow's 2026 developer survey, 43.8% of the people who answered the language question had used it in the past year.",
     source: { title: "TypeScript Handbook: Everyday types", url: "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html" }
   },
   "json": { ...GLOSSARY["json"], category: "Development Environment" },
@@ -179,7 +179,7 @@ const VIBE_GLOSSARY = {
     term: "merge conflict",
     category: "Git & Version Control",
     short: "When Git can't automatically combine changes",
-    full: "A conflict happens when two branches change the same lines of code differently, or when one edits a file that the other deletes. Git doesn't know which version to keep. It marks conflicting lines in the file with <<<<<<<, =======, and >>>>>>> markers. You manually choose which code to keep, remove all the markers, stage the file, then commit.",
+    full: "A conflict happens when two branches change the same lines of code differently, or when one edits a file that the other deletes. Git doesn't know which version to keep. When both sides changed the same lines, it marks them in the file with <<<<<<<, =======, and >>>>>>>. You manually choose which code to keep, remove all the markers, stage the file, then commit. If one side deleted the file, you choose to keep it or delete it.",
     source: { title: "Pro Git: Basic branching and merging", url: "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging" }
   },
   "origin": {
@@ -209,7 +209,7 @@ const VIBE_GLOSSARY = {
     term: "div",
     category: "UI/Frontend",
     short: "A generic container box in HTML",
-    full: "Short for 'division.' It's the most basic building block in HTML—a rectangular box that can contain text, images, or other elements. By itself it does nothing visible, but you use CSS to give it size, color, borders, and layout. Modern HTML has more semantic options (header, nav, section) but div is still everywhere.",
+    full: "Short for 'division.' It's the most basic building block in HTML—a rectangular box that can contain text, images, or other elements. By itself it shows no border or background and only starts a new line, but you use CSS to give it size, color, borders, and layout. Modern HTML has more semantic options (header, nav, section) but div is still everywhere.",
     source: { title: "MDN: <div>", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/div" }
   },
   "component": {
@@ -311,13 +311,13 @@ const VIBE_GLOSSARY = {
     term: "HTTP methods (GET, POST, PUT, DELETE)",
     category: "Backend/Data",
     short: "Different types of web requests",
-    full: "GET retrieves data and should not change anything. POST sends data, often to create something new. PUT replaces a whole record, or creates it. PATCH changes part of a record. DELETE removes data. When you visit a URL, that's a GET request. When you submit a form, that's usually POST. Some APIs use only one or two of these.",
+    full: "GET retrieves data and should not change anything. POST sends data, often to create something new. PUT replaces a whole record, or creates it. PATCH changes part of a record. DELETE removes data. When you visit a URL, that's a GET request. A form that creates or changes something usually uses POST. Some APIs use only one or two of these.",
     source: { title: "MDN: HTTP request methods", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods" }
   },
   "cors": {
     term: "CORS",
     category: "Backend/Data",
-    short: "How a server allows requests from other origins",
+    short: "How a server lets scripts from other origins read its responses",
     full: "Cross-Origin Resource Sharing. For security, browsers by default stop scripts on one origin (scheme, domain, and port) from reading responses from another. CORS lets a server allow exceptions. If your frontend at localhost:3000 calls an API at localhost:8000, you'll get a CORS error unless the API explicitly allows it. The fix is usually on the server side, not the client.",
     source: { title: "MDN: Cross-Origin Resource Sharing (CORS)", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" }
   },
@@ -427,7 +427,7 @@ const VIBE_GLOSSARY = {
     term: "error message",
     category: "General",
     short: "The computer telling you what went wrong",
-    full: "When code fails, you often get an error message explaining what happened. Reading them carefully is a crucial skill: they often tell you the error type, where it occurred, and why. When you ask an AI tool for help with a bug, paste the full error message into your prompt.",
+    full: "When code fails, you often get an error message explaining what happened. Reading them carefully is a crucial skill: they often tell you the error type, where it occurred, and why. When you ask an AI tool for help with a bug, paste the full error message into your prompt, but first remove passwords, keys, and private data.",
     source: { title: "MDN: What went wrong? Troubleshooting JavaScript", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/What_went_wrong" }
   },
   "stack-trace": {
@@ -441,7 +441,7 @@ const VIBE_GLOSSARY = {
     term: "hardcoding",
     category: "General",
     short: "Putting fixed values directly in code",
-    full: "Writing specific values directly in your code instead of reading them from outside it, such as from a configuration file. Hardcoding 'http://localhost:3000' instead of using an environment variable is bad because it breaks in production. Hardcoding your API key is dangerous because it can be exposed. Keep settings in environment variables, and keep keys in a secrets manager if you have one.",
+    full: "Writing specific values directly in your code instead of reading them from outside it, such as from a configuration file. Hardcoding 'http://localhost:3000' instead of using an environment variable is bad because it usually breaks in production. Hardcoding your API key is dangerous because it can be exposed. Keep settings in environment variables, and keep keys in a secrets manager if you have one.",
     source: { title: "Wikipedia: Hard coding", url: "https://en.wikipedia.org/wiki/Hard_coding" }
   },
   "refactor": {
@@ -484,7 +484,7 @@ const VIBE_GLOSSARY = {
     term: "callback",
     category: "General",
     short: "A function passed to another function",
-    full: "A callback is a function you give to another function to call, either right away or later. In 'button.addEventListener(\"click\", handleClick)', handleClick is a callback—it gets called when the button is clicked. JavaScript uses callbacks to respond to events. Most newer asynchronous features use promises.",
+    full: "A callback is a function you give to another function to call, either right away or later. In 'button.addEventListener(\"click\", handleClick)', handleClick is a callback—it gets called when the button is clicked. JavaScript uses callbacks to respond to events. Many newer asynchronous features use promises.",
     source: { title: "MDN: Callback function", url: "https://developer.mozilla.org/en-US/docs/Glossary/Callback_function" }
   },
 

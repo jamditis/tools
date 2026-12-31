@@ -122,14 +122,14 @@ Source: [Claude docs: Prompting best practices](https://platform.claude.com/docs
 ### Script
 **In brief:** A file of code that does a task
 
-A text file containing code that performs a specific task when you run it. Unlike applications with buttons and windows, scripts usually run from the command line, do their job, and finish. Think of it as a recipe the computer follows.
+A text file containing code that performs a specific task when you run it. Unlike applications with buttons and windows, many scripts run from the command line, do their job, and finish. Web pages also use scripts. Think of it as a recipe the computer follows.
 
 Source: [Wikipedia: Scripting language](https://en.wikipedia.org/wiki/Scripting_language)
 
 ### Library
 **In brief:** Pre-written code you can use
 
-A collection of code someone else wrote that you can use in your projects. Instead of writing everything from scratch, you import a library and use its functions. pandas, BeautifulSoup, and D3 are all libraries.
+A collection of code that you can reuse in your projects, usually written by someone else. Instead of writing everything from scratch, you import a library and use its functions. pandas, Beautiful Soup, and D3 are all libraries.
 
 Source: [Wikipedia: Library (computing)](https://en.wikipedia.org/wiki/Library_%28computing%29)
 
@@ -154,7 +154,7 @@ Source: [Wikipedia: Iterative and incremental development](https://en.wikipedia.
 ### CSV
 **In brief:** A simple spreadsheet format
 
-Stands for 'Comma-Separated Values.' It's a simple way to store tabular data—just text with commas between columns and line breaks between rows. Almost all spreadsheet programs can open CSVs, and they're easy for code to read.
+Stands for 'Comma-Separated Values.' It's a simple way to store tabular data—just text with commas between columns and line breaks between rows. Common spreadsheet programs such as Excel and LibreOffice Calc can open CSVs, and they're easy for code to read.
 
 Source: [RFC 4180: Common format for CSV files](https://www.rfc-editor.org/rfc/rfc4180)
 
@@ -177,9 +177,9 @@ The application where you type commands instead of clicking buttons. On Mac it's
 Source: [MDN: Command line crash course](https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Command_line)
 
 ### CLI
-**In brief:** Programs you run by typing commands
+**In brief:** A way to control programs by typing commands
 
-Stands for 'Command Line Interface.' It's any program you interact with by typing commands rather than clicking. The main alternative is a GUI (Graphical User Interface). Git, npm, and Claude Code all have CLIs. Claude Code also runs in code editors, a desktop app, and the browser.
+Stands for 'Command Line Interface.' It lets you control a program by typing commands rather than clicking. The main alternative is a GUI (Graphical User Interface). Git, npm, and Claude Code all have CLIs. Claude Code also runs in code editors, a desktop app, and the browser.
 
 Source: [Wikipedia: Command-line interface](https://en.wikipedia.org/wiki/Command-line_interface)
 
@@ -292,7 +292,7 @@ Source: [MDN: Loop](https://developer.mozilla.org/en-US/docs/Glossary/Loop)
 ### Conditional
 **In brief:** Code that runs only if something is true
 
-An if/then structure: 'If the amount is over 1000, flag it.' Conditionals let code make decisions and behave differently based on the data it encounters. Most real programs are full of conditionals.
+An if/then structure: 'If the amount is over 1000, flag it.' Conditionals let code make decisions and behave differently based on the data it encounters. Conditionals are one of the basic building blocks of programs.
 
 Source: [MDN: Making decisions in your code](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Conditionals)
 

@@ -121,14 +121,14 @@ const GLOSSARY = {
     term: "Script",
     category: "Core concepts",
     short: "A file of code that does a task",
-    full: "A text file containing code that performs a specific task when you run it. Unlike applications with buttons and windows, scripts usually run from the command line, do their job, and finish. Think of it as a recipe the computer follows.",
+    full: "A text file containing code that performs a specific task when you run it. Unlike applications with buttons and windows, many scripts run from the command line, do their job, and finish. Web pages also use scripts. Think of it as a recipe the computer follows.",
     source: { title: "Wikipedia: Scripting language", url: "https://en.wikipedia.org/wiki/Scripting_language" }
   },
   "library": {
     term: "Library",
     category: "Core concepts",
     short: "Pre-written code you can use",
-    full: "A collection of code someone else wrote that you can use in your projects. Instead of writing everything from scratch, you import a library and use its functions. pandas, BeautifulSoup, and D3 are all libraries.",
+    full: "A collection of code that you can reuse in your projects, usually written by someone else. Instead of writing everything from scratch, you import a library and use its functions. pandas, Beautiful Soup, and D3 are all libraries.",
     source: { title: "Wikipedia: Library (computing)", url: "https://en.wikipedia.org/wiki/Library_%28computing%29" }
   },
   "debugging": {
@@ -151,7 +151,7 @@ const GLOSSARY = {
     term: "CSV",
     category: "Data formats",
     short: "A simple spreadsheet format",
-    full: "Stands for 'Comma-Separated Values.' It's a simple way to store tabular data—just text with commas between columns and line breaks between rows. Almost all spreadsheet programs can open CSVs, and they're easy for code to read.",
+    full: "Stands for 'Comma-Separated Values.' It's a simple way to store tabular data—just text with commas between columns and line breaks between rows. Common spreadsheet programs such as Excel and LibreOffice Calc can open CSVs, and they're easy for code to read.",
     source: { title: "RFC 4180: Common format for CSV files", url: "https://www.rfc-editor.org/rfc/rfc4180" }
   },
   "json": {
@@ -173,8 +173,8 @@ const GLOSSARY = {
   "cli": {
     term: "CLI",
     category: "Development environment",
-    short: "Programs you run by typing commands",
-    full: "Stands for 'Command Line Interface.' It's any program you interact with by typing commands rather than clicking. The main alternative is a GUI (Graphical User Interface). Git, npm, and Claude Code all have CLIs. Claude Code also runs in code editors, a desktop app, and the browser.",
+    short: "A way to control programs by typing commands",
+    full: "Stands for 'Command Line Interface.' It lets you control a program by typing commands rather than clicking. The main alternative is a GUI (Graphical User Interface). Git, npm, and Claude Code all have CLIs. Claude Code also runs in code editors, a desktop app, and the browser.",
     source: { title: "Wikipedia: Command-line interface", url: "https://en.wikipedia.org/wiki/Command-line_interface" }
   },
   "ide": {
@@ -283,7 +283,7 @@ const GLOSSARY = {
     term: "Conditional",
     category: "Programming fundamentals",
     short: "Code that runs only if something is true",
-    full: "An if/then structure: 'If the amount is over 1000, flag it.' Conditionals let code make decisions and behave differently based on the data it encounters. Most real programs are full of conditionals.",
+    full: "An if/then structure: 'If the amount is over 1000, flag it.' Conditionals let code make decisions and behave differently based on the data it encounters. Conditionals are one of the basic building blocks of programs.",
     source: { title: "MDN: Making decisions in your code", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Conditionals" }
   },
   "syntax": {
