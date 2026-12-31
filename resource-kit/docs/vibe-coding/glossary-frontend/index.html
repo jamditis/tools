@@ -46,6 +46,7 @@
         .term-card:hover .term-name {
             color: var(--accent);
         }
+        .tab-scroll { flex-wrap: wrap; }
         .cat-tab {
             transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
             white-space: nowrap;
@@ -71,7 +72,7 @@
             padding: 0 1px;
         }
         @media (max-width: 640px) {
-            .tab-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            .tab-scroll { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
         }
         body.loading * { transition: none !important; }
     </style>

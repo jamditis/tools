@@ -32,7 +32,7 @@ function createInfoPanel() {
   panel.innerHTML = `
     <div class="sticky top-0 bg-panel border-b border-white/10 p-4 flex justify-between items-center">
       <span class="text-xs text-gray-500 font-mono tracking-widest">TERM_INFO</span>
-      <button id="close-panel" class="text-gray-500 hover:text-white transition-colors">
+      <button id="close-panel" class="text-gray-500 hover:text-ink transition-colors">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
         </svg>
@@ -67,7 +67,7 @@ function createMobileModal() {
     <div class="bg-panel border-t border-white/10 w-full max-h-[70vh] overflow-y-auto rounded-t-xl">
       <div class="sticky top-0 bg-panel border-b border-white/10 p-4 flex justify-between items-center">
         <span class="text-xs text-gray-500 font-mono tracking-widest">TERM_INFO</span>
-        <button id="close-modal" class="text-gray-500 hover:text-white transition-colors p-1">
+        <button id="close-modal" class="text-gray-500 hover:text-ink transition-colors p-1">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
           </svg>
@@ -113,7 +113,7 @@ function generateTermContent(data) {
         <span class="inline-block px-2 py-1 text-xs font-mono bg-acid/10 text-acid border border-acid/30 mb-3">
           ${data.category}
         </span>
-        <h3 class="font-display text-2xl text-white font-bold">${escapeHtml(data.term)}</h3>
+        <h3 class="font-display text-2xl text-ink font-bold">${escapeHtml(data.term)}</h3>
         <p class="text-acid font-mono text-sm mt-1">${escapeHtml(data.short)}</p>
       </div>
 
@@ -158,7 +158,7 @@ function generateTermContent(data) {
         <ul class="space-y-1">
           ${data.links.map(link => `
             <li>
-              <a href="${link.url}" target="_blank" rel="noopener" class="text-ice hover:text-white transition-colors text-sm flex items-center gap-1">
+              <a href="${link.url}" target="_blank" rel="noopener" class="text-ice hover:text-ink transition-colors text-sm flex items-center gap-1">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
                 </svg>
