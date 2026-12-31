@@ -23,18 +23,19 @@ const TERMS = [
     tagline: "Attaching event listeners to server-rendered HTML to make it interactive",
     category: "rendering",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes drop{0%{opacity:0;transform:translateY(-8px)}60%{opacity:1}100%{opacity:0;transform:translateY(28px)}}</style><rect x="20" y="65" width="80" height="38" rx="4" fill="var(--diagram-ink)" opacity=".18" stroke="var(--diagram-ink)" stroke-width="2"/><ellipse cx="40" cy="32" rx="5" ry="7" fill="var(--diagram-ink)" style="animation:drop 1.8s 0s infinite"/><ellipse cx="60" cy="22" rx="5" ry="7" fill="var(--diagram-ink)" style="animation:drop 1.8s .5s infinite"/><ellipse cx="80" cy="32" rx="5" ry="7" fill="var(--diagram-ink)" style="animation:drop 1.8s 1s infinite"/></svg>`,
-    definition: `Hydration is the process by which a JS framework takes over a server-rendered HTML document and attaches event listeners, making static markup interactive. The browser receives fully-formed HTML immediately, then downloads and executes the JS bundle which traverses the existing DOM to wire up the component tree.\n\nHydration cost is easy to underestimate. Even though no new DOM nodes are created, the framework must re-run every component's render logic to reconcile its virtual state with the existing markup. On large pages this traversal can block the main thread for hundreds of milliseconds after the content is already visible.`,
+    definition: `Hydration is the process by which a JS framework takes over a server-rendered HTML document and attaches event listeners, making static markup interactive. The browser receives fully-formed HTML immediately, then downloads and executes the JS bundle which traverses the existing DOM to wire up the component tree.\n\nHydration cost is easy to underestimate. Even though no new DOM nodes are created, the framework must re-run every component's render logic to reconcile its virtual state with the existing markup. On large pages this work can keep the page from responding to input after the content is already visible.`,
     analogy: `Think of a mannequin dressed in real clothes (server HTML). Hydration is the process of replacing the mannequin's rigid arms with articulated ones — the outfit looks the same the whole time, but only once the swap is done can the arms actually move.`,
     examples: [
         { title: "ReactDOM.hydrateRoot", text: "hydrateRoot(container, <App />) tells React to reuse server-rendered markup rather than creating fresh nodes. Mismatches between server and client output cause hydration errors." },
         { title: "Next.js page transition", text: "Next.js ships pre-rendered HTML so content appears before JS loads, then hydrates the page enabling client-side navigation and event handling." }
     ],
-    useCases: ["SSR frameworks (Next.js, Remix, Nuxt)", "Static site generators with interactive widgets", "Progressive enhancement scenarios"],
+    useCases: ["SSR frameworks (Next.js, React Router, Nuxt)", "Static site generators with interactive widgets", "Progressive enhancement scenarios"],
     tradeoffs: {
         pros: ["Faster first contentful paint", "SEO-friendly server-rendered HTML", "Content visible before JS executes"],
         cons: ["Double rendering cost — server generates HTML, client traverses it again", "Hydration mismatches cause hard-to-debug errors", "JS bundle must download before the page is fully interactive"]
     },
-    related: ["partial-hydration", "selective-hydration", "streaming-ssr", "server-components"]
+    related: ["partial-hydration", "selective-hydration", "streaming-ssr", "server-components"],
+    source: { title: "React: hydrateRoot", url: "https://react.dev/reference/react-dom/client/hydrateRoot" }
 },
 
 {
@@ -54,7 +55,8 @@ const TERMS = [
         pros: ["Less JS shipped to client", "Faster Time to Interactive", "Static sections incur zero hydration cost"],
         cons: ["Requires framework support or explicit annotations", "Inter-component communication across hydrated/non-hydrated boundary is complex", "Debugging can be harder when components behave differently based on hydration status"]
     },
-    related: ["hydration", "islands-architecture", "selective-hydration", "server-components"]
+    related: ["hydration", "islands-architecture", "selective-hydration", "server-components"],
+    source: { title: "Astro docs: Islands architecture", url: "https://docs.astro.build/en/concepts/islands/" }
 },
 
 {
@@ -63,7 +65,7 @@ const TERMS = [
     tagline: "Interactive component islands surrounded by static HTML oceans",
     category: "rendering",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}</style><rect x="5" y="72" width="110" height="42" rx="4" fill="var(--diagram-ink)" opacity=".12" stroke="var(--diagram-ink)" stroke-width="1.5"/><ellipse cx="30" cy="68" rx="20" ry="11" fill="var(--diagram-ink)" opacity=".7" style="animation:bob 3s ease-in-out infinite"/><ellipse cx="90" cy="65" rx="24" ry="13" fill="var(--diagram-ink)" style="animation:bob 3s 1.1s ease-in-out infinite"/><ellipse cx="60" cy="70" rx="13" ry="7" fill="var(--diagram-ink)" opacity=".3"/></svg>`,
-    definition: `Islands architecture describes a page structure where interactive "islands" (hydrated components) are embedded in a sea of static, non-interactive HTML. Coined by Katie Sylor-Miller and popularized by Astro, each island is independently hydrated and can have its own loading priority. Everything outside an island is pure markup with no associated JS.\n\nUnlike SPAs, there is no app-level runtime connecting all components. Each island is isolated — it cannot directly communicate with another island without going through a shared state mechanism like a URL parameter, localStorage, or a global store. This isolation is both the key benefit (no framework overhead) and the key constraint.`,
+    definition: `Islands architecture describes a page structure where interactive "islands" (hydrated components) are embedded in a sea of static, non-interactive HTML. Coined by Katie Sylor-Miller and popularized by Astro, each island is independently hydrated and can have its own loading priority. Everything outside an island is pure markup with no associated JS.\n\nUnlike SPAs, there is no app-level runtime connecting all components. Each island is isolated — it cannot directly communicate with another island without going through a shared state mechanism like a URL parameter, localStorage, or a global store. This isolation is both the key benefit (each island loads and becomes interactive without waiting for the others) and the key constraint.`,
     analogy: `A printed magazine with interactive QR codes: the page itself is static, but each QR code links to a small, self-contained interactive experience. The magazine as a whole requires no special reader software — only the QR code scanner needs to run.`,
     examples: [
         { title: "Astro islands", text: "A single Astro page can host a React <SearchBar client:load />, a Vue <Carousel client:visible />, and a Svelte <Newsletter client:idle /> — three isolated frameworks, each downloading its own JS." },
@@ -74,7 +76,8 @@ const TERMS = [
         pros: ["Near-zero JS for static content", "Independent island loading priorities", "Mix frameworks freely on one page"],
         cons: ["No shared component tree — inter-island communication is awkward", "Different mental model from SPA development", "Potential duplication if multiple islands need the same shared logic"]
     },
-    related: ["partial-hydration", "hydration", "micro-frontends", "server-components"]
+    related: ["partial-hydration", "hydration", "micro-frontends", "server-components"],
+    source: { title: "Astro docs: Islands architecture", url: "https://docs.astro.build/en/concepts/islands/" }
 },
 
 {
@@ -94,7 +97,8 @@ const TERMS = [
         pros: ["Browser starts rendering before full page is ready", "Better perceived performance on slow pages", "Works with HTTP/1.1 chunked transfer encoding"],
         cons: ["Complicates error handling — headers are committed before errors in streamed sections", "Requires Suspense-aware data fetching patterns", "Status codes must be set before streaming begins"]
     },
-    related: ["hydration", "selective-hydration", "suspense-boundaries", "server-components"]
+    related: ["hydration", "selective-hydration", "suspense-boundaries", "server-components"],
+    source: { title: "Next.js docs: Streaming", url: "https://nextjs.org/docs/app/guides/streaming" }
 },
 
 {
@@ -103,7 +107,7 @@ const TERMS = [
     tagline: "Interruptible, prioritized rendering that keeps the UI responsive",
     category: "rendering",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes pulse{0%,100%{opacity:.25}50%{opacity:.9}}</style><rect x="10" y="20" width="42" height="14" rx="2" fill="var(--diagram-ink)" style="animation:pulse 1.4s 0s infinite"/><rect x="10" y="44" width="42" height="14" rx="2" fill="var(--diagram-ink)" style="animation:pulse 1.4s .3s infinite"/><rect x="10" y="68" width="42" height="14" rx="2" fill="var(--diagram-ink)" style="animation:pulse 1.4s .6s infinite"/><rect x="10" y="92" width="42" height="14" rx="2" fill="var(--diagram-ink)" style="animation:pulse 1.4s .9s infinite"/><rect x="68" y="20" width="42" height="14" rx="2" fill="var(--diagram-ink)" style="animation:pulse 1.4s .15s infinite"/><rect x="68" y="44" width="42" height="14" rx="2" fill="var(--diagram-ink)" style="animation:pulse 1.4s .45s infinite"/><rect x="68" y="68" width="42" height="14" rx="2" fill="var(--diagram-ink)" style="animation:pulse 1.4s .75s infinite"/><rect x="68" y="92" width="42" height="14" rx="2" fill="var(--diagram-ink)" style="animation:pulse 1.4s 1.05s infinite"/></svg>`,
-    definition: `Concurrent rendering (React 18+) allows React to prepare multiple versions of the UI simultaneously and to pause, interrupt, or abandon in-progress renders when higher-priority work arrives. Previously a render ran to completion on the main thread; concurrent mode makes renders interruptible work units.\n\nWork marked as a transition (startTransition or useTransition) can be interrupted if user input arrives mid-render. React abandons the in-progress work, responds to the input first, and restarts the transition when the thread is free. This prevents the UI from freezing during expensive state-driven re-renders.`,
+    definition: `Concurrent rendering (React 18+) allows React to prepare multiple versions of the UI simultaneously and to pause, interrupt, or abandon in-progress renders when higher-priority work arrives. Updates that use a concurrent feature can be interrupted. By default, other updates still render in one uninterrupted pass, as they did before React 18.\n\nWork marked as a transition (startTransition or useTransition) can be interrupted if user input arrives mid-render. React abandons the in-progress work, responds to the input first, and restarts the transition when the thread is free. This prevents the UI from freezing during expensive state-driven re-renders.`,
     analogy: `A chef who can pause a complex sauce mid-preparation to handle a fire alarm, deal with the emergency, and return to the sauce without losing progress. The sauce is interruptible work; the alarm is urgent input.`,
     examples: [
         { title: "startTransition", text: "Wrapping setSearchQuery in startTransition marks it as deferrable. Typing remains snappy even if rendering the search results list is expensive." },
@@ -114,7 +118,8 @@ const TERMS = [
         pros: ["UI stays responsive during expensive renders", "Urgent and non-urgent work are explicitly prioritized", "Foundation for time slicing and selective hydration"],
         cons: ["Requires React 18+ and concurrent-compatible libraries", "Render functions must be pure — they may be invoked multiple times", "State updates inside transitions behave differently from synchronous updates"]
     },
-    related: ["time-slicing", "fiber-architecture", "scheduler-priorities", "tearing"]
+    related: ["time-slicing", "fiber-architecture", "scheduler-priorities", "tearing"],
+    source: { title: "React blog: React v18.0", url: "https://react.dev/blog/2022/03/29/react-v18" }
 },
 
 {
@@ -123,7 +128,7 @@ const TERMS = [
     tagline: "Splitting render work into small chunks spread across multiple frames",
     category: "rendering",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes rotate{100%{transform:rotate(360deg)}}</style><circle cx="60" cy="60" r="44" fill="none" stroke="var(--diagram-ink)" stroke-width="2" opacity=".25"/><path d="M60 60 L60 16 A44 44 0 0 1 98 82 Z" fill="var(--diagram-ink)" opacity=".55"/><path d="M60 60 L98 82 A44 44 0 0 1 27 93 Z" fill="var(--diagram-ink)" opacity=".3"/><path d="M60 60 L27 93 A44 44 0 0 1 60 16 Z" fill="var(--diagram-ink)" opacity=".15"/></svg>`,
-    definition: `Time slicing breaks a large computation into small units of work, each running within a single frame budget (~5ms). Between units, control is yielded back to the browser to handle input events and animations. React's internal scheduler implements time slicing when concurrent features are used.\n\nThe browser event loop processes tasks serially — a 200ms JS task blocks everything for 200ms. Time slicing converts that into 40 × 5ms slices interleaved with the browser's own work. The user experiences the page as responsive during long renders because the main thread is never held for more than a few milliseconds at a stretch.`,
+    definition: `Time slicing breaks a large computation into small units of work, each running for a short time (about 5ms in React). Between units, control is yielded back to the browser to handle input events and animations. React's internal scheduler implements time slicing when concurrent features are used.\n\nThe browser event loop processes tasks serially — a 200ms JS task blocks everything for 200ms. Time slicing converts that into 40 × 5ms slices interleaved with the browser's own work. The user experiences the page as responsive during long renders because the main thread is never held for more than a few milliseconds at a stretch.`,
     analogy: `Mowing a large lawn by cutting one row at a time and pausing after each to check for urgent messages, rather than pushing nonstop for two hours. Each row is a time slice. You can respond to an urgent call between rows without losing your place.`,
     examples: [
         { title: "React scheduler", text: "React's scheduler uses MessageChannel to yield after each ~5ms work loop, checking for higher-priority tasks (user events) before continuing with the render." },
@@ -134,7 +139,8 @@ const TERMS = [
         pros: ["Input remains responsive during heavy work", "Enables prioritization — urgent events preempt slices", "Composable with memoization to skip unchanged slices"],
         cons: ["Total work takes longer than uninterrupted execution", "Shared mutable state between slices can cause consistency issues", "Requires careful design to avoid visible partial-render artifacts"]
     },
-    related: ["concurrent-rendering", "fiber-architecture", "scheduler-priorities", "event-loop-tasks"]
+    related: ["concurrent-rendering", "fiber-architecture", "scheduler-priorities", "event-loop-tasks"],
+    source: { title: "React source code: Scheduler", url: "https://raw.githubusercontent.com/facebook/react/main/packages/scheduler/src/forks/Scheduler.js" }
 },
 
 {
@@ -143,18 +149,19 @@ const TERMS = [
     tagline: "How React determines what DOM updates to make after a state change",
     category: "rendering",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes dash{0%{stroke-dashoffset:20}100%{stroke-dashoffset:0}}.dc{stroke:var(--diagram-ink);stroke-width:1.5;fill:none;stroke-dasharray:20;animation:dash 1.5s linear infinite}</style><circle cx="30" cy="28" r="11" fill="var(--diagram-ink)" opacity=".6"/><circle cx="90" cy="28" r="11" fill="var(--diagram-ink)" opacity=".3"/><circle cx="15" cy="76" r="8" fill="var(--diagram-ink)" opacity=".6"/><circle cx="45" cy="76" r="8" fill="var(--diagram-ink)" opacity=".6"/><circle cx="75" cy="76" r="8" fill="var(--diagram-ink)" opacity=".3"/><circle cx="105" cy="76" r="8" fill="var(--diagram-ink)" opacity=".6"/><line class="dc" x1="30" y1="39" x2="15" y2="68"/><line class="dc" x1="30" y1="39" x2="45" y2="68" style="animation-delay:.3s"/><line class="dc" x1="90" y1="39" x2="75" y2="68" style="animation-delay:.6s"/><line class="dc" x1="90" y1="39" x2="105" y2="68" style="animation-delay:.9s"/></svg>`,
-    definition: `React's reconciliation algorithm determines the minimum set of DOM operations needed to update the UI after a state change. Diffing two arbitrary trees naively is O(n³), but React uses a heuristic O(n) algorithm based on two assumptions: elements of different types produce entirely different trees, and keyed list items can be matched across renders.\n\nWhen a component's type changes at a position in the tree, React unmounts the old subtree and mounts the new one from scratch. When the type is stable, React updates the existing instance. The key prop is critical for lists — without stable keys, any reorder forces React to assume the worst case and update every node.`,
+    definition: `React's reconciliation algorithm determines which DOM operations will update the UI after a state change. Finding the minimum set of changes between two arbitrary trees is O(n³), but React uses a heuristic O(n) algorithm based on two assumptions: elements of different types produce entirely different trees, and keyed list items can be matched across renders.\n\nWhen a component's type changes at a position in the tree, React unmounts the old subtree and mounts the new one from scratch. When the type is stable, React updates the existing instance. The key prop is critical for lists — without stable keys, React matches items by position, so a reorder can make it update items that did not change.`,
     analogy: `A moving company that inventories both apartments before the move. Rather than transporting every item, they compare the lists, move only what changed rooms, and leave the rest in place. The comparison (diffing) is what makes it efficient.`,
     examples: [
-        { title: "Key prop on lists", text: "Without a key, reordering a list causes React to update every DOM node. With stable keys, React matches old nodes to new positions and only applies the minimal set of moves." },
+        { title: "Key prop on lists", text: "Without a key, reordering a list can make React update every item. With stable keys, React matches old nodes to new positions and moves them instead of rewriting their contents." },
         { title: "Type mismatch unmount", text: "Changing from <Input /> to <Select /> at the same tree position triggers a full unmount/remount — all Input state is lost." }
     ],
     useCases: ["Understanding performance of large dynamic lists", "Diagnosing unexpected component resets", "Optimizing component tree structure"],
     tradeoffs: {
         pros: ["O(n) complexity via heuristics makes it practical", "Existing component instances are reused when type is stable", "Keys allow efficient list reordering"],
-        cons: ["Heuristics fail when elements at the same position change type frequently", "Array index as key causes correctness bugs on reordering", "Still proportional to tree depth"]
+        cons: ["Heuristics fail when elements at the same position change type frequently", "Array index as key causes correctness bugs on reordering", "Work still grows with the number of elements in the tree"]
     },
-    related: ["vdom-diffing", "fiber-architecture", "structural-sharing", "referential-equality"]
+    related: ["vdom-diffing", "fiber-architecture", "structural-sharing", "referential-equality"],
+    source: { title: "React legacy docs: Reconciliation", url: "https://legacy.reactjs.org/docs/reconciliation.html" }
 },
 
 {
@@ -166,15 +173,16 @@ const TERMS = [
     definition: `React Fiber is the reconciler rewrite introduced in React 16. Each component instance maps to a "fiber" — a JS object with pointers to its parent, child, and sibling fibers. This linked list structure allows React to pause traversal, resume it later, and work on different subtrees in different priority lanes.\n\nBefore Fiber, React's recursive call stack approach meant a render ran until the entire component tree was evaluated — it could not be interrupted. Fiber decouples the render phase (pure computation, can be abandoned) from the commit phase (DOM mutations, runs to completion), which is the structural prerequisite for all concurrent features.`,
     analogy: `Replacing a stack of to-do cards you must process top-to-bottom (old reconciler) with a web of indexed cards where any card can pause itself and hand off to a higher-priority card. Each card remembers exactly where it left off via pointers.`,
     examples: [
-        { title: "Work loop with shouldYield", text: "React's work loop calls performUnitOfWork on one fiber at a time, checks shouldYield() to see if the frame deadline has passed, and yields back to the browser if so." },
-        { title: "Two-phase commit", text: "The render phase traverses fibers and computes an effect list; the commit phase applies DOM mutations from that list in a single synchronous pass, preventing partial renders." }
+        { title: "Work loop with shouldYield", text: "React's work loop calls performUnitOfWork on one fiber at a time, checks shouldYield() to see if its time slice has run out, and yields back to the browser if so." },
+        { title: "Two-phase commit", text: "The render phase traverses fibers and flags the ones that need changes; the commit phase applies DOM mutations for the flagged fibers in a single synchronous pass, preventing partial renders." }
     ],
     useCases: ["Foundation for all React 16+ features (implicit)", "Understanding React DevTools Profiler output", "Building custom React renderers (react-three-fiber, ink)"],
     tradeoffs: {
         pros: ["Enables interruptible, prioritized rendering", "Separates computation (pure) from mutation (committed)", "Supports priority lanes for fine-grained scheduling"],
-        cons: ["Higher memory overhead than call-stack approach", "More complex lifecycle — effects run after commit, not during render", "Strict Mode double-invokes render to surface impure code"]
+        cons: ["Higher memory overhead than call-stack approach", "More complex lifecycle — effects run after commit, not during render", "Render functions must be pure, and Strict Mode renders twice in development to find code that is not"]
     },
-    related: ["reconciliation-algorithm", "concurrent-rendering", "time-slicing", "scheduler-priorities"]
+    related: ["reconciliation-algorithm", "concurrent-rendering", "time-slicing", "scheduler-priorities"],
+    source: { title: "Andrew Clark: React Fiber architecture", url: "https://github.com/acdlite/react-fiber-architecture" }
 },
 
 {
@@ -183,18 +191,19 @@ const TERMS = [
     tagline: "The algorithmic cost of comparing two virtual trees to produce a DOM patch",
     category: "rendering",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes scan{0%{transform:translateY(0);opacity:0}40%{opacity:.9}100%{transform:translateY(70px);opacity:0}}.sc{animation:scan 2s ease-in-out infinite}</style><rect x="12" y="18" width="38" height="84" rx="3" fill="none" stroke="var(--diagram-ink)" stroke-width="2" opacity=".45"/><rect x="70" y="18" width="38" height="84" rx="3" fill="none" stroke="var(--diagram-ink)" stroke-width="2" opacity=".45"/><rect class="sc" x="15" y="18" width="32" height="3" rx="1" fill="var(--diagram-ink)"/><rect class="sc" x="73" y="18" width="32" height="3" rx="1" fill="var(--diagram-ink)" style="animation-delay:.3s"/><line x1="50" y1="60" x2="70" y2="60" stroke="var(--diagram-ink)" stroke-width="1.5" stroke-dasharray="4 3"/></svg>`,
-    definition: `Diffing two arbitrary trees is O(n³) — for every node in tree A, you'd need to find the best match in tree B and compute edit distances. This is impractical for UIs with hundreds of nodes. React reduces this to O(n) using two heuristics: same type at the same position means update in place, and keyed list items are matched by key not by position.\n\nFrameworks like Svelte and Solid.js avoid the virtual DOM entirely by compiling templates to direct DOM mutations at build time. For simple, granular updates this is faster since there's no diff step. The trade-off is that a compiled approach is less flexible than a runtime virtual DOM — it can't easily support cross-platform rendering or dynamic component composition.`,
+    definition: `Diffing two arbitrary trees is O(n³) — for every node in tree A, you'd need to find the best match in tree B and compute edit distances. At that rate, 1,000 elements would need about one billion comparisons. React reduces this to O(n) using two heuristics: same type at the same position means update in place, and keyed list items are matched by key not by position.\n\nFrameworks like Svelte and Solid.js avoid the virtual DOM entirely by compiling templates to direct DOM mutations at build time. For simple, granular updates this is faster since there's no diff step. The trade-off is that these frameworks depend on a compiler. Both can also target platforms other than the browser through custom renderers, although that feature is still experimental in Svelte.`,
     analogy: `Comparing two sorted phone books simultaneously (O(n)) versus reading every entry in one against every entry in the other (O(n²)). The heuristic assumption — same type, same position — is the sorting key that makes the linear scan possible.`,
     examples: [
         { title: "Key-based list matching", text: "React builds a Map of key → fiber, then looks up each new item's key. This converts O(n²) list diffing into O(n) key lookups." },
-        { title: "Svelte vs React for simple updates", text: "A Svelte counter compiles to count.textContent = value — one targeted DOM write. React reconciles through a vdom tree first. For granular updates, the compiled approach wins." }
+        { title: "Svelte vs React for simple updates", text: "A Svelte counter compiles to code that writes the new value straight to one text node. React reconciles through a vdom tree first. For granular updates, the compiled approach wins." }
     ],
     useCases: ["Understanding when memo() and useMemo() pay off", "Benchmarking framework choices for specific workloads", "Evaluating compiler-based vs. runtime-based frameworks"],
     tradeoffs: {
         pros: ["O(n) heuristic makes virtual DOM practical at scale", "Enables cross-platform renderers (web, native, terminal)", "Centralizes mutation — easier to batch and optimize"],
         cons: ["Per-render object allocation creates GC pressure", "Same-position type changes trigger expensive remount", "Fine-grained reactive updates are more efficient without a vdom layer"]
     },
-    related: ["reconciliation-algorithm", "fiber-architecture", "structural-sharing", "memoization-pitfalls"]
+    related: ["reconciliation-algorithm", "fiber-architecture", "structural-sharing", "memoization-pitfalls"],
+    source: { title: "React legacy docs: Reconciliation", url: "https://legacy.reactjs.org/docs/reconciliation.html" }
 },
 
 {
@@ -203,18 +212,19 @@ const TERMS = [
     tagline: "Prioritizing hydration of the component the user is currently interacting with",
     category: "rendering",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes spotlight{0%,100%{r:12;opacity:.5}50%{r:18;opacity:.9}}</style><rect x="8" y="8" width="104" height="104" rx="5" fill="var(--diagram-ink)" opacity=".08" stroke="var(--diagram-ink)" stroke-width="1.5"/><rect x="20" y="20" width="34" height="34" rx="3" fill="var(--diagram-ink)" opacity=".18"/><rect x="66" y="20" width="34" height="34" rx="3" fill="var(--diagram-ink)" opacity=".18"/><rect x="20" y="66" width="34" height="34" rx="3" fill="var(--diagram-ink)" opacity=".18"/><rect x="66" y="66" width="34" height="34" rx="3" fill="var(--diagram-ink)" opacity=".15" stroke="var(--diagram-ink)" stroke-width="1.5"/><circle cx="83" cy="83" r="12" fill="var(--diagram-ink)" style="animation:spotlight 2s ease-in-out infinite"/></svg>`,
-    definition: `Selective hydration (React 18) lets the browser interrupt background hydration to prioritize the component a user just interacted with. Before this, clicking a button before hydration was complete would silently drop the click — hydration had to finish from the top of the document before any component could respond.\n\nWith selective hydration, React queues the interaction, immediately hydrates the target component, replays the event, and resumes background hydration of the remaining tree. The page becomes interactive where the user is rather than in document order, even before the full JS bundle finishes.`,
+    definition: `Selective hydration (React 18) lets React interrupt background hydration to prioritize the component a user just interacted with. Before this, clicking a button before hydration was complete would silently drop the click — hydration had to finish from the top of the document before any component could respond.\n\nWith selective hydration, React hydrates the clicked component immediately, while the click event is still being processed, so the component can respond. React then resumes background hydration of the remaining tree. The code for the clicked component must already have loaded. The page becomes interactive where the user is rather than in document order, even before the full JS bundle finishes.`,
     analogy: `A hotel check-in where one desk processes rooms sequentially (background hydration) and another can fast-track a specific guest who is standing and waiting (selective hydration on click). The waiting guest doesn't have to stand in line.`,
     examples: [
-        { title: "Click replay", text: "With hydrateRoot, clicking a <Button> before hydration completes causes React to prioritize that subtree, hydrate it synchronously, and replay the click — instead of silently dropping it." },
+        { title: "Click during hydration", text: "With hydrateRoot, clicking a <Button> inside a Suspense boundary before hydration completes causes React to hydrate that boundary synchronously, so the button can handle the click." },
         { title: "Multiple Suspense trees", text: "Separate <Suspense> boundaries let React hydrate each subtree independently and pick the highest-priority one based on where user attention lands." }
     ],
     useCases: ["Large SSR pages where hydration takes more than one second", "Pages with critical CTAs that may be clicked before full hydration", "Reducing time-to-interactive for above-the-fold content"],
     tradeoffs: {
-        pros: ["Prevents lost interactions during slow hydration", "Hydration order adapts to user behavior", "Combines with streaming SSR for optimal perceived performance"],
-        cons: ["Requires React 18 concurrent mode", "Event replay is not safe for all event types", "Understanding hydration order becomes more complex"]
+        pros: ["Prevents lost clicks during slow hydration if the component code has loaded", "Hydration order adapts to user behavior", "Combines with streaming SSR for optimal perceived performance"],
+        cons: ["Requires React 18 or later, hydrateRoot, and Suspense boundaries", "Clicks are still lost if the code for the component has not loaded", "Understanding hydration order becomes more complex"]
     },
-    related: ["hydration", "partial-hydration", "streaming-ssr", "suspense-boundaries"]
+    related: ["hydration", "partial-hydration", "streaming-ssr", "suspense-boundaries"],
+    source: { title: "React 18 working group: New Suspense SSR architecture", url: "https://github.com/reactwg/react-18/discussions/37" }
 },
 
 {
@@ -223,7 +233,7 @@ const TERMS = [
     tagline: "Components that execute only on the server and never ship JS to the client",
     category: "rendering",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes send{0%{transform:translateX(0);opacity:1}80%{opacity:1}100%{transform:translateX(44px);opacity:0}}.ar{animation:send 1.6s ease-in infinite}</style><rect x="5" y="32" width="52" height="56" rx="5" fill="var(--diagram-ink)" opacity=".7"/><text x="22" y="67" font-size="22" fill="white" font-family="monospace" opacity=".9">S</text><rect x="68" y="32" width="47" height="56" rx="5" fill="none" stroke="var(--diagram-ink)" stroke-width="2" opacity=".45"/><g class="ar"><line x1="57" y1="60" x2="70" y2="60" stroke="var(--diagram-ink)" stroke-width="2"/><polygon points="68,56 75,60 68,64" fill="var(--diagram-ink)"/></g></svg>`,
-    definition: `React Server Components (RSC) execute only on the server (or at build time) and send their rendered output to the client as serialized HTML or a component description. Unlike SSR, server components are never hydrated — their code is never included in the client bundle. They can directly access databases, file systems, and secrets without an API layer.\n\nServer and client components coexist in the same tree. The boundary is explicit: files marked "use client" become client components; everything else is a server component by default. Client components cannot import server components (that would pull server-only code into the bundle), but can receive server components as children via prop composition.`,
+    definition: `React Server Components (RSC) execute only on the server (or at build time) and send their rendered output to the client in a serialized format called the RSC payload. Unlike SSR, server components are never hydrated — their code is never included in the client bundle. They can directly access databases, file systems, and secrets without an API layer.\n\nServer and client components coexist in the same tree. The boundary is explicit: files marked "use client", and the files they import, become client code. Everything else is a server component by default. Client components cannot import server components (that would pull server-only code into the bundle), but can receive server components as children via prop composition.`,
     analogy: `A restaurant that prints the menu in the kitchen (server component) and sends it as a physical card. The customer sees the menu but never needs the kitchen's recipe database. The interactive parts — ordering via a waiter — are client-side. The printed card needs no JS.`,
     examples: [
         { title: "Direct database access", text: "A server component calls db.query() directly and passes results as props to a client component. No API route, no useEffect, no loading state." },
@@ -232,9 +242,10 @@ const TERMS = [
     useCases: ["Data-fetching layouts that don't need interactivity", "Content that uses backend secrets or direct DB access", "Navigation, sidebars, and static sections of a page"],
     tradeoffs: {
         pros: ["No client bundle cost for server-only code", "Direct data access — no intermediate API layer", "Can compose with client components via children prop"],
-        cons: ["Cannot use hooks, browser APIs, or attach event listeners", "Cannot hold client-side state", "The server/client boundary adds conceptual overhead"]
+        cons: ["Cannot use most hooks (such as useState and useEffect), browser APIs, or event listeners", "Cannot hold client-side state", "The server/client boundary adds conceptual overhead"]
     },
-    related: ["hydration", "streaming-ssr", "selective-hydration", "islands-architecture"]
+    related: ["hydration", "streaming-ssr", "selective-hydration", "islands-architecture"],
+    source: { title: "React: use client", url: "https://react.dev/reference/rsc/use-client" }
 },
 
 {
@@ -243,18 +254,19 @@ const TERMS = [
     tagline: "Declarative loading states for async component subtrees",
     category: "rendering",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes spin{100%{transform:rotate(360deg)}}</style><circle cx="60" cy="60" r="38" fill="none" stroke="var(--diagram-ink)" stroke-width="2.5" opacity=".18"/><path d="M60 22 A38 38 0 0 1 98 60" fill="none" stroke="var(--diagram-ink)" stroke-width="3" stroke-linecap="round" style="transform-origin:60px 60px;animation:spin 1.1s linear infinite"/><circle cx="60" cy="60" r="5" fill="var(--diagram-ink)" opacity=".4"/></svg>`,
-    definition: `Suspense boundaries let you declaratively specify a loading fallback for a subtree of components that aren't ready to render. A component signals it's not ready by throwing a Promise during render; React catches it at the nearest Suspense boundary, renders the fallback, and retries the component when the Promise resolves.\n\nIn React 18, Suspense integrates with streaming SSR, selective hydration, and concurrent rendering. Suspense boundaries define the unit of "async readiness" — how coarsely or finely you wrap them determines how granular loading states are and how independently different sections of a page can stream and hydrate.`,
-    analogy: `An automatic door that opens when someone approaches (thrown Promise) and closes again once they've passed (data resolved). The door shows the fallback; the approach triggers it; the resolved data clears it.`,
+    definition: `Suspense boundaries let you declaratively specify a loading fallback for a subtree of components that aren't ready to render. A component suspends when it is not ready, for example when it passes a pending Promise to React's use() function. React then shows the fallback of the nearest Suspense boundary and retries the component when the Promise resolves.\n\nIn React 18, Suspense integrates with streaming SSR, selective hydration, and concurrent rendering. Suspense boundaries define the unit of "async readiness" — how coarsely or finely you wrap them determines how granular loading states are and how independently different sections of a page can stream and hydrate.`,
+    analogy: `An automatic door that opens when someone approaches (pending Promise) and closes again once they've passed (data resolved). The door shows the fallback; the approach triggers it; the resolved data clears it.`,
     examples: [
         { title: "Code splitting with React.lazy", text: "const LazyChart = React.lazy(() => import('./Chart')). Wrapping it in <Suspense fallback={<Skeleton/>}> shows a skeleton while the chunk downloads and executes." },
-        { title: "React 19 use() hook", text: "use(promise) reads a Promise inside render. If it's pending, React suspends the component at the nearest boundary and shows the fallback until the Promise resolves." }
+        { title: "React 19 use() function", text: "use(promise) reads a Promise inside render. If it's pending, React suspends the component at the nearest boundary and shows the fallback until the Promise resolves." }
     ],
     useCases: ["Code-split route boundaries", "Data-dependent components with async reads", "Nested loading states with different granularity"],
     tradeoffs: {
         pros: ["Collocates loading state with the component that needs it", "Composes — nest Suspense boundaries for granular control", "Works with streaming SSR and selective hydration"],
-        cons: ["Nested Suspense boundaries waterfall by default — use parallel data fetching to avoid", "Error handling requires separate ErrorBoundary components", "Libraries must explicitly integrate with the Suspense protocol"]
+        cons: ["Fetching data during render can cause request waterfalls, so start requests before rendering", "Error handling requires separate ErrorBoundary components", "Libraries must explicitly integrate with the Suspense protocol"]
     },
-    related: ["streaming-ssr", "selective-hydration", "concurrent-rendering", "render-waterfalls"]
+    related: ["streaming-ssr", "selective-hydration", "concurrent-rendering", "render-waterfalls"],
+    source: { title: "React: Suspense", url: "https://react.dev/reference/react/Suspense" }
 },
 // ── State management (10) ──────────────────────────────────────────────────
 
@@ -314,7 +326,8 @@ const TERMS = [
             "Requires discipline or library support — easy to accidentally mutate shared nodes"
         ]
     },
-    related: ["immutable-data", "referential-equality", "memoization-pitfalls"]
+    related: ["immutable-data", "referential-equality", "memoization-pitfalls"],
+    source: { title: "Wikipedia: Persistent data structure", url: "https://en.wikipedia.org/wiki/Persistent_data_structure" }
 },
 
 {
@@ -342,7 +355,7 @@ const TERMS = [
   <text x="74" y="80" font-size="8" fill="var(--diagram-ink)">new copy</text>
   <text x="20" y="100" font-size="8" fill="var(--diagram-ink)" opacity="0.7">never mutate — always replace</text>
 </svg>`,
-    definition: `Immutable data patterns mean every state update produces a new value rather than modifying an existing one. The original object is never changed; consumers holding old references see a consistent snapshot.\n\nIn JavaScript, true immutability requires discipline (Object.freeze, Immer, or Immutable.js) because the language is mutable by default. The payoff is predictable change detection: if a reference changed, the data changed; if it did not, nothing needs to re-render.`,
+    definition: `Immutable data patterns mean every state update produces a new value rather than modifying an existing one. The original object is never changed; consumers holding old references see a consistent snapshot.\n\nIn JavaScript, true immutability requires discipline (Object.freeze, Immer, or Immutable.js) because the language is mutable by default. The payoff is predictable change detection: if a reference is the same, the data is the same and nothing needs to re-render. A new reference signals a possible change.`,
     analogy: `A bank statement is immutable — when a transaction posts, the bank does not erase last month's balance and write a new one in the same cell. It appends a new record. The ledger grows; old entries are never touched. You can always audit any point in history.`,
     examples: [
         { title: "Object.freeze", text: "Object.freeze({count: 0}) prevents direct mutation. Any attempt to set a property silently fails in sloppy mode or throws in strict mode — forcing callers to spread into a new object." },
@@ -365,7 +378,8 @@ const TERMS = [
             "Object.freeze is shallow — nested objects still need manual handling"
         ]
     },
-    related: ["structural-sharing", "referential-equality", "tearing", "event-sourcing"]
+    related: ["structural-sharing", "referential-equality", "tearing", "event-sourcing"],
+    source: { title: "Immer docs: Introduction", url: "https://immerjs.github.io/immer/" }
 },
 
 {
@@ -396,7 +410,7 @@ const TERMS = [
   <text x="55" y="95" font-size="11" fill="var(--diagram-ink)" style="animation:blink 2s infinite">A===B</text>
   <text x="53" y="108" font-size="8" fill="var(--diagram-ink)" opacity="0.7">same address</text>
 </svg>`,
-    definition: `Referential equality (===) checks whether two variables point to the same object in memory, not whether their contents are equivalent. Two objects with identical properties are not referentially equal unless they are literally the same allocation.\n\nIn React, referential equality drives memoization decisions. React.memo, useMemo, and useCallback all skip re-computation only when their inputs pass a === check. Accidentally breaking referential stability — by recreating objects or functions on every render — silently defeats these optimizations.`,
+    definition: `Referential equality (===) checks whether two variables point to the same object in memory, not whether their contents are equivalent. Two objects with identical properties are not referentially equal unless they are literally the same allocation.\n\nIn React, referential equality drives memoization decisions. React.memo, useMemo, and useCallback all skip work only when their inputs pass an Object.is check, which gives the same answer as === for objects. Accidentally breaking referential stability — by recreating objects or functions on every render — silently defeats these optimizations.`,
     analogy: `Two printed copies of the same contract are content-equal but not referentially equal. If you write your signature on one, the other is unaffected. Referential equality is like checking whether both people are holding the exact same physical piece of paper, not whether the text matches.`,
     examples: [
         { title: "Broken React.memo", text: "Passing style={{color:'red'}} as a prop creates a new object literal every render. React.memo always sees a new reference and re-renders the child, making the memoization pointless." },
@@ -410,7 +424,7 @@ const TERMS = [
     tradeoffs: {
         pros: [
             "O(1) equality check — no deep traversal needed",
-            "Framework-level memoization hooks depend on it for correctness",
+            "React's memoization hooks use it to decide when to reuse a cached value",
             "Encourages stable data shapes that compose predictably"
         ],
         cons: [
@@ -419,7 +433,8 @@ const TERMS = [
             "Over-memoizing to preserve references adds code complexity without benefit"
         ]
     },
-    related: ["immutable-data", "structural-sharing", "memoization-pitfalls"]
+    related: ["immutable-data", "structural-sharing", "memoization-pitfalls"],
+    source: { title: "React: memo", url: "https://react.dev/reference/react/memo" }
 },
 
 {
@@ -442,11 +457,11 @@ const TERMS = [
   <text x="36" y="91" font-size="9" fill="var(--diagram-ink)">stale hit returned</text>
   <text x="22" y="112" font-size="7.5" fill="var(--diagram-ink)" opacity="0.7">wrong deps = wrong output</text>
 </svg>`,
-    definition: `Memoization caches a function's return value keyed on its inputs, returning the cached result when inputs repeat. The pitfall is that "inputs" in JavaScript are checked by reference, not value — so a memoized selector or component may receive a semantically identical input but treat it as changed (or, worse, miss a real change because a stale reference survived).\n\nCommon failure modes: over-memoizing cheap functions adds cache lookup overhead; under-specifying dependencies causes stale returns; recreating dependency objects on every render makes the cache miss every time.`,
+    definition: `Memoization caches a function's return value keyed on its inputs, returning the cached result when inputs repeat. The pitfall is that object and array inputs in JavaScript are usually checked by reference, not value — so a memoized selector or component may receive a semantically identical input but treat it as changed (or, worse, miss a real change because a stale reference survived).\n\nCommon failure modes: over-memoizing cheap functions adds cache lookup overhead; under-specifying dependencies causes stale returns; recreating dependency objects on every render makes the cache miss every time.`,
     analogy: `A memoized lookup is like a receptionist who checks a guest list by matching the exact ticket stub. If you reprinted the ticket with the same text, they would say "I have never seen you before" and re-do all the work. If you snuck in a guest whose stub is identical to someone already checked in, they would wave you through without checking.`,
     examples: [
         { title: "useMemo with missing dep", text: "useMemo(() => compute(props.id), []) runs once and never updates. If props.id changes, the memo returns a value computed from the original id — a silent correctness bug." },
-        { title: "reselect cache size 1", text: "Reselect's default memoization has a cache size of 1. Alternating between two different inputs on consecutive renders causes a cache miss every time, making memoization pure overhead." }
+        { title: "reselect cache size 1", text: "Before version 5, Reselect's default cache held one result, so alternating between two inputs missed the cache every time. Version 5 changed the default to an effectively unlimited cache, which can use too much memory if inputs keep changing." }
     ],
     useCases: [
         "Caching expensive derived data in Redux selectors with reselect",
@@ -465,13 +480,14 @@ const TERMS = [
             "Increases cognitive load — developers must track all relevant dependencies"
         ]
     },
-    related: ["referential-equality", "stale-closure", "structural-sharing"]
+    related: ["referential-equality", "stale-closure", "structural-sharing"],
+    source: { title: "Reselect docs: weakMapMemoize", url: "https://reselect.js.org/api/weakMapMemoize" }
 },
 
 {
     id: "stale-closure",
     term: "Stale closure problem",
-    tagline: "A function captures a variable's value at creation time, not at call time",
+    tagline: "A function keeps reading the state from the render that created it",
     category: "state",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
   <style>
@@ -501,7 +517,7 @@ const TERMS = [
     analogy: `Imagine writing yourself a note that says "call back at 555-0100." You read and follow the note a week later, but the number changed two days ago. The note captured the number at writing time, not at reading time. A stale closure is that outdated note inside your code.`,
     examples: [
         { title: "setInterval stale read", text: "setInterval(() => console.log(count), 1000) inside useEffect([]) always logs the initial count. The interval callback closed over count=0 and never got a fresh reference." },
-        { title: "useRef as escape hatch", text: "Storing state in a ref (countRef.current = count) and reading the ref inside the callback solves staleness: refs are mutable and always point to the current value." }
+        { title: "useRef as escape hatch", text: "Storing state in a ref (countRef.current = count) and reading the ref inside the callback solves staleness. Update the ref in an effect or event handler, not during render. React 19.2 added useEffectEvent, which lets an effect read the latest values without a ref." }
     ],
     useCases: [
         "Diagnosing event handlers that read outdated state despite state having changed",
@@ -520,7 +536,8 @@ const TERMS = [
             "Over-specified dependency arrays trigger excessive re-subscriptions"
         ]
     },
-    related: ["memoization-pitfalls", "race-conditions", "event-sourcing"]
+    related: ["memoization-pitfalls", "race-conditions"],
+    source: { title: "React: Separating events from Effects", url: "https://react.dev/learn/separating-events-from-effects" }
 },
 
 {
@@ -561,15 +578,16 @@ const TERMS = [
         pros: [
             "AbortController solutions are native, lightweight, and cancel at the network level",
             "Request ID guards work even for non-cancellable async operations",
-            "React Query and SWR handle cancellation automatically when properly configured"
+            "SWR ignores outdated responses, and React Query can cancel a request if your fetch uses the signal it provides"
         ],
         cons: [
             "Requires explicit cancellation logic in every async effect — easy to forget",
-            "Abort handling adds error boundary complexity since AbortError must be ignored",
+            "Error handling code must recognize and ignore AbortError",
             "Harder to detect in testing because timing depends on real or mocked latency"
         ]
     },
-    related: ["stale-closure", "tearing", "optimistic-rollback", "abortcontroller"]
+    related: ["stale-closure", "tearing", "optimistic-rollback", "abortcontroller"],
+    source: { title: "React: Synchronizing with Effects", url: "https://react.dev/learn/synchronizing-with-effects" }
 },
 
 {
@@ -591,7 +609,7 @@ const TERMS = [
   <path d="M60,15 Q57,40 62,60 Q57,80 60,105" stroke="var(--diagram-ink)" stroke-width="2.5" fill="none" stroke-dasharray="4 3" opacity="0.7"/>
   <text x="18" y="112" font-size="7.5" fill="var(--diagram-ink)" opacity="0.8">same store, two snapshots</text>
 </svg>`,
-    definition: `Tearing happens when React's concurrent rendering renders different components reading from the same external store but sees different values — because the store was updated mid-render. In synchronous rendering this cannot happen; React commits atomically. But in concurrent mode, renders are interruptible, so a store write arriving during a suspended render can be picked up by later components while earlier ones used the old value.\n\nThe fix is useSyncExternalStore, which forces the store read to be synchronous and consistent across a single render pass.`,
+    definition: `Tearing happens when React's concurrent rendering renders different components reading from the same external store but sees different values — because the store was updated mid-render. In synchronous rendering this cannot happen; React commits atomically. But concurrent renders are interruptible, so a store write arriving during a paused render can be picked up by later components while earlier ones used the old value.\n\nThe fix is useSyncExternalStore, which forces the store read to be synchronous and consistent across a single render pass.`,
     analogy: `Imagine printing a spreadsheet while someone is editing it. The first page prints with the old totals, but by page 2 the values have been updated. The printed report has consistent-looking rows but the subtotals do not add up. Tearing is that inconsistency mid-document.`,
     examples: [
         { title: "Redux before React 18", text: "Legacy react-redux used context and subscriptions that could produce tearing in concurrent mode. React-redux v8 switched to useSyncExternalStore to solve this." },
@@ -606,7 +624,7 @@ const TERMS = [
         pros: [
             "useSyncExternalStore is a first-class React API designed exactly for this problem",
             "Awareness prevents subtle visual bugs that only appear under heavy CPU load",
-            "Most popular state libraries have already adopted it — apps using them are safe"
+            "React-Redux and Zustand already use it. Jotai does not, because it conflicts with how Jotai handles promises"
         ],
         cons: [
             "useSyncExternalStore forces synchronous renders, partially opting out of concurrent benefits",
@@ -614,7 +632,8 @@ const TERMS = [
             "Tearing bugs are non-deterministic and hard to reproduce in tests"
         ]
     },
-    related: ["race-conditions", "immutable-data", "concurrent-rendering", "time-slicing"]
+    related: ["race-conditions", "immutable-data", "concurrent-rendering", "time-slicing"],
+    source: { title: "React 18 working group: What is tearing?", url: "https://github.com/reactwg/react-18/discussions/69" }
 },
 
 {
@@ -651,7 +670,7 @@ const TERMS = [
     analogy: `A traffic light has three possible states and strict rules about which transitions are legal: green to yellow to red to green. It cannot be both green and red. Finite state modeling applies the same discipline to UI: define the states up front and specify exactly what events move between them.`,
     examples: [
         { title: "String state enum", text: "type FetchState = 'idle'|'loading'|'success'|'error'. A single switch on this value renders the right UI for each phase, making it impossible to render a spinner and an error simultaneously." },
-        { title: "XState machine", text: "An XState fetchMachine defines states, events (FETCH, RESOLVE, REJECT), and transitions. The machine rejects invalid transitions instead of silently allowing broken flag combinations." }
+        { title: "XState machine", text: "An XState fetchMachine defines states, events (FETCH, RESOLVE, REJECT), and transitions. If an event has no transition from the current state, the machine ignores it and the state does not change." }
     ],
     useCases: [
         "Multi-step form wizards where each step has strict entry and exit conditions",
@@ -670,7 +689,8 @@ const TERMS = [
             "Teams unfamiliar with state machine theory face a learning curve"
         ]
     },
-    related: ["event-sourcing", "optimistic-rollback", "race-conditions", "deterministic-rendering"]
+    related: ["event-sourcing", "optimistic-rollback", "race-conditions", "deterministic-rendering"],
+    source: { title: "Stately docs: Events and transitions", url: "https://stately.ai/docs/transitions" }
 },
 
 {
@@ -704,10 +724,10 @@ const TERMS = [
   <text class="label" x="80" y="65">current</text>
   <text x="15" y="100" font-size="7.5" fill="var(--diagram-ink)" opacity="0.8">replay log to get current state</text>
 </svg>`,
-    definition: `Event sourcing stores state as an append-only log of events rather than as a mutable current value. The current state is always derived by replaying events from the beginning (or from a snapshot). Redux is a mild form of this: actions are events, the reducer is the replay function.\n\nFrontend event sourcing is useful when you need undo/redo, audit trails, offline sync, or the ability to derive different projections from the same event history. CRDTs take the idea further for collaborative editing.`,
+    definition: `Event sourcing stores state as an append-only log of events rather than as a mutable current value. The current state is always derived by replaying events from the beginning (or from a snapshot). Redux uses a related idea: actions resemble events, and a reducer applies each one to the state. But a Redux store keeps the current state and does not save the actions.\n\nFrontend event sourcing is useful when you need undo/redo, audit trails, offline sync, or the ability to derive different projections from the same event history. Some CRDTs, the data types behind many collaborative editors, also work by sending operations between copies.`,
     analogy: `A bank account balance is not stored directly — it is derived from the transaction log. If you need the balance at any point in time, you replay transactions up to that date. The events are the truth; the current state is a computed view of them.`,
     examples: [
-        { title: "Redux action log", text: "Redux DevTools can replay every dispatched action from the start of a session. This is event sourcing: the action log is the source of truth, and the store is a derived projection." },
+        { title: "Redux action log", text: "Redux DevTools records dispatched actions and can replay them during debugging. The tool works like event sourcing because it recomputes state from a log. Without it, the store keeps only the current state." },
         { title: "Offline-first sync", text: "An offline app stores user actions locally as events. When back online, it sends the event log to the server, which replays them in order to reconcile with the canonical state." }
     ],
     useCases: [
@@ -727,7 +747,8 @@ const TERMS = [
             "More complex than direct state mutation — overkill for simple CRUD UIs"
         ]
     },
-    related: ["finite-state-modeling", "optimistic-rollback", "immutable-data", "crdt", "offline-conflict"]
+    related: ["finite-state-modeling", "optimistic-rollback", "immutable-data", "crdt", "offline-conflict"],
+    source: { title: "Martin Fowler: Event sourcing", url: "https://martinfowler.com/eaaDev/EventSourcing.html" }
 },
 
 {
@@ -757,7 +778,7 @@ const TERMS = [
   <text class="label" x="25" y="18">rollback</text>
   <text x="5" y="108" font-size="7.5" fill="var(--diagram-ink)" opacity="0.8">apply fast, revert if server rejects</text>
 </svg>`,
-    definition: `Optimistic UI applies a state change to the local UI immediately — before the server confirms it — giving the user instant feedback. If the server later rejects the operation, the app rolls back to the previous state and shows an error. If the server confirms, the optimistic state is replaced with the canonical server response.\n\nThe pattern requires storing a snapshot of pre-mutation state (or the mutation's inverse) so that rollback is deterministic. React Query and SWR both support onMutate/onError hooks for this lifecycle.`,
+    definition: `Optimistic UI applies a state change to the local UI immediately — before the server confirms it — giving the user instant feedback. If the server later rejects the operation, the app rolls back to the previous state and shows an error. If the server confirms, the optimistic state is replaced with the canonical server response.\n\nThe pattern requires storing a snapshot of pre-mutation state (or the mutation's inverse) so that rollback is deterministic. React Query handles this with onMutate and onError callbacks. SWR uses the optimisticData and rollbackOnError options, and React has a useOptimistic hook.`,
     analogy: `A cafe that lets regulars take their coffee immediately and pay at the end of the month. Most of the time no one defaults, and the experience is frictionless. If a customer fails to pay, the cafe marks it as a loss and stops the arrangement. The optimistic trust makes service fast; the rollback handles the failure case.`,
     examples: [
         { title: "React Query mutation", text: "In onMutate, snapshot previousData from the query cache and update it optimistically. In onError, call queryClient.setQueryData with the snapshot to revert. In onSettled, invalidate to refetch." },
@@ -780,7 +801,8 @@ const TERMS = [
             "Stale optimistic state can compound with race conditions under poor connectivity"
         ]
     },
-    related: ["race-conditions", "event-sourcing", "finite-state-modeling", "stale-while-revalidate", "offline-conflict"]
+    related: ["race-conditions", "event-sourcing", "finite-state-modeling", "stale-while-revalidate", "offline-conflict"],
+    source: { title: "TanStack Query docs: Optimistic updates", url: "https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates" }
 },
 
 // ── Browser (13) ────────────────────────────────────────────────────────────
@@ -810,7 +832,7 @@ const TERMS = [
     analogy: `A server processes one table's order at a time (macrotask). Before seating the next party, the server handles all immediate requests from the current table — refills, condiments, the check — even if new parties keep arriving. Those immediate requests are microtasks: they run to exhaustion before moving on.`,
     examples: [
         { title: "setTimeout vs Promise ordering", text: "console.log('a'); Promise.resolve().then(()=>console.log('b')); setTimeout(()=>console.log('c'),0) prints a, b, c — Promise microtask runs before the 0ms timeout macrotask." },
-        { title: "MutationObserver timing", text: "MutationObserver callbacks are microtasks. They fire synchronously after the DOM mutation, before the next macrotask — useful for batching DOM reads right after a write without yielding." }
+        { title: "MutationObserver timing", text: "MutationObserver callbacks are microtasks. They run after the current script finishes and before the next macrotask — useful for batching DOM reads right after a write without yielding." }
     ],
     useCases: [
         "Understanding why Promise.then callbacks run before setTimeout with 0ms delay",
@@ -829,7 +851,8 @@ const TERMS = [
             "Browser-specific edge cases (navigation, input events) can alter expected task ordering"
         ]
     },
-    related: ["task-starvation", "long-tasks", "scheduler-priorities", "mutationobserver-cost"]
+    related: ["task-starvation", "long-tasks", "scheduler-priorities", "mutationobserver-cost"],
+    source: { title: "MDN: Using microtasks", url: "https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide" }
 },
 
 {
@@ -872,7 +895,7 @@ const TERMS = [
         pros: [
             "Explicit yielding via scheduler.yield() gives precise control over work chunking",
             "Web Workers offload work entirely from the main thread, eliminating starvation risk",
-            "isInputPending() API lets long tasks self-interrupt when user input arrives"
+            "A setTimeout fallback works in browsers that lack scheduler.yield()"
         ],
         cons: [
             "Chunked work adds async complexity and state management between chunks",
@@ -880,7 +903,8 @@ const TERMS = [
             "scheduler.postTask() has limited browser support and requires a polyfill"
         ]
     },
-    related: ["event-loop-tasks", "long-tasks", "scheduler-priorities", "workers-vs-service-workers", "time-slicing"]
+    related: ["event-loop-tasks", "long-tasks", "scheduler-priorities", "workers-vs-service-workers", "time-slicing"],
+    source: { title: "web.dev: Optimize long tasks", url: "https://web.dev/articles/optimize-long-tasks" }
 },
 
 {
@@ -905,11 +929,11 @@ const TERMS = [
   <text class="label" x="72" y="62">style</text>
   <text class="label" x="26" y="106" opacity="0.7">styles scoped — outside CSS cannot leak in</text>
 </svg>`,
-    definition: `The Shadow DOM is an encapsulated DOM subtree attached to a host element. Styles defined inside a shadow root do not leak out to the document, and document styles do not leak in — unless CSS custom properties or ::part selectors are used deliberately. Event retargeting means that events fired from inside the shadow appear to originate from the host when observed outside.\n\nShadow DOM is the isolation layer that makes Web Components truly encapsulated. It solves the global CSS problem without build-time transformations — scope is enforced by the browser at runtime.`,
+    definition: `The Shadow DOM is an encapsulated DOM subtree attached to a host element. Styles defined inside a shadow root do not leak out to the document, and document selectors do not match elements inside it. Inherited properties such as color and font still pass in, as do CSS custom properties. The ::part selector can style elements that the component exposes. Event retargeting means that events fired from inside the shadow appear to originate from the host when observed outside.\n\nShadow DOM is the isolation layer that makes Web Components truly encapsulated. It solves the global CSS problem without build-time transformations — scope is enforced by the browser at runtime.`,
     analogy: `A shadow DOM is like a stage set inside a theater. The theater audience sees the actor (the host element), but the rigging, props, and backstage lighting (shadow internals) are invisible from the house. The set's lighting will not spill into the audience's seats, and house lighting will not reach the backstage area.`,
     examples: [
         { title: "Attaching a shadow root", text: "el.attachShadow({mode:'open'}) returns a shadow root. Appending a style tag and child elements to it gives fully scoped CSS that document.querySelectorAll cannot reach." },
-        { title: "CSS custom property theming", text: "Shadow DOM blocks most CSS inheritance but custom properties (--primary-color) pierce the boundary. The host defines custom properties; shadow internals consume them for theming without exposing full style control." }
+        { title: "CSS custom property theming", text: "Page selectors cannot reach shadow internals, but custom properties (--primary-color) inherit across the boundary. The host defines custom properties; shadow internals consume them for theming without exposing full style control." }
     ],
     useCases: [
         "Web Component encapsulation where style isolation is required by design",
@@ -923,12 +947,13 @@ const TERMS = [
             "Slots provide flexible content projection without losing encapsulation"
         ],
         cons: [
-            "Server-side rendering requires Declarative Shadow DOM syntax, which has incomplete adoption",
+            "Server-side rendering requires Declarative Shadow DOM syntax, which all major browsers have supported only since 2024",
             "Accessibility tree traversal across shadow boundaries requires explicit ARIA management",
             "Styling from outside requires deliberate ::part or custom property APIs — less flexible for theming"
         ]
     },
-    related: ["custom-elements-lifecycle", "web-components-interop", "accessibility-tree", "css-containment"]
+    related: ["custom-elements-lifecycle", "web-components-interop", "accessibility-tree", "css-containment"],
+    source: { title: "web.dev: Shadow DOM v1", url: "https://web.dev/articles/shadowdom-v1" }
 },
 
 {
@@ -964,7 +989,7 @@ const TERMS = [
   <path class="arrow" d="M33,66 L51,84"/>
   <path class="arrow" d="M87,66 L69,84"/>
 </svg>`,
-    definition: `The Custom Elements API defines four lifecycle callbacks: constructor (setup, must call super()), connectedCallback (element inserted into document), disconnectedCallback (element removed), and attributeChangedCallback (an observed attribute changed). A fifth, adoptedCallback, fires when the element is moved to a new document.\n\nThese callbacks are synchronous and fire in document order. connectedCallback is the right place to set up subscriptions and timers; disconnectedCallback must clean them up to avoid memory leaks.`,
+    definition: `A custom element starts with its constructor (setup, must call super()). The browser then calls lifecycle callbacks: connectedCallback (element inserted into document), disconnectedCallback (element removed), and attributeChangedCallback (an observed attribute changed). adoptedCallback fires when the element moves to a new document. connectedMoveCallback, if defined, replaces the connect and disconnect callbacks when moveBefore() moves the element.\n\nFor most purposes these callbacks appear to run synchronously, but the HTML standard does not guarantee an order across different elements. connectedCallback is the right place to set up subscriptions and timers; disconnectedCallback must clean them up to avoid memory leaks.`,
     analogy: `A custom element lifecycle is like a hotel guest's journey: check-in (constructor), room entry (connectedCallback), room service requests (attributeChangedCallback), and check-out (disconnectedCallback). The hotel tracks each stage and has procedures for what happens at each step.`,
     examples: [
         { title: "Subscription cleanup", text: "In connectedCallback, subscribe to a store and store the unsubscribe function on this. In disconnectedCallback, call the stored unsubscribe to prevent memory leaks when the element leaves the DOM." },
@@ -987,7 +1012,8 @@ const TERMS = [
             "SSR support is incomplete without Declarative Shadow DOM and careful hydration"
         ]
     },
-    related: ["shadow-dom", "web-components-interop", "detached-dom-nodes", "browser-memory-leaks"]
+    related: ["shadow-dom", "web-components-interop", "detached-dom-nodes", "browser-memory-leaks"],
+    source: { title: "MDN: Using custom elements", url: "https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements" }
 },
 
 {
@@ -1020,11 +1046,11 @@ const TERMS = [
   <text class="label" x="60" y="82" font-size="7.5">properties not attributes</text>
   <text class="label" x="60" y="93" font-size="7">for complex data</text>
 </svg>`,
-    definition: `Web Components interoperability covers the friction points between custom elements and JavaScript frameworks. Frameworks like React pass data as attributes (strings), but complex data (objects, arrays) must go through element properties. Custom events bubble through shadow boundaries via composed:true, but React's synthetic event system does not listen to custom event names — requiring addEventListener on the ref.\n\nThe Custom Elements Everywhere test suite documents framework-specific gaps. React 19 significantly improved its handling, but property vs attribute and event registration remain integration points requiring explicit code.`,
+    definition: `Web Components interoperability covers the friction points between custom elements and JavaScript frameworks. HTML attributes hold only strings, so complex data (objects, arrays) must go through element properties. Custom events cross shadow boundaries only when they set composed:true. React 18 and earlier treated unknown props as attributes and did not listen for custom event names, so developers had to use a ref and addEventListener.\n\nThe Custom Elements Everywhere test suite documents framework-specific gaps. React 19, released in December 2024, passes all of its tests. React 19 sets a property when the element defines one and attaches listeners for props that start with "on".`,
     analogy: `Mixing web components into a framework is like installing a foreign-brand appliance in a kitchen designed for another brand's system. The electricity standard is shared, but the connectors may not match. You can make it work, but you need an adapter for each connection type — properties, events, styles.`,
     examples: [
-        { title: "React ref for properties", text: "To pass an array to a web component from React: useRef on the element, then in useEffect set ref.current.items = myArray. React cannot serialize arrays as HTML attributes." },
-        { title: "Custom event in React", text: "React's onClick does not catch custom events. Use ref.current.addEventListener('my-event', handler) in useEffect, and return a cleanup that calls removeEventListener." }
+        { title: "React ref for properties", text: "To pass an array to a web component in React 18 or earlier: useRef on the element, then in useEffect set ref.current.items = myArray. In React 19, <my-list items={myArray}> works if the element defines an items property." },
+        { title: "Custom event in React", text: "In React 19, <my-element onmy-event={handler}> listens for the my-event event. In React 18 or earlier, call ref.current.addEventListener('my-event', handler) in useEffect and return a cleanup that calls removeEventListener." }
     ],
     useCases: [
         "Embedding web component design systems into React or Vue applications",
@@ -1038,12 +1064,13 @@ const TERMS = [
             "React 19 added first-class support for custom element properties and events"
         ],
         cons: [
-            "Property-vs-attribute impedance mismatch requires boilerplate in framework wrappers",
+            "Property and attribute differences require wrapper code in React 18 and earlier",
             "SSR support for custom elements with shadow DOM is still maturing",
-            "Custom event handling bypasses framework synthetic event systems, requiring manual wiring"
+            "Custom events require manual listeners in React 18 and earlier"
         ]
     },
-    related: ["shadow-dom", "custom-elements-lifecycle", "accessibility-tree"]
+    related: ["shadow-dom", "custom-elements-lifecycle", "accessibility-tree"],
+    source: { title: "React: React DOM components", url: "https://react.dev/reference/react-dom/components" }
 },
 
 {
@@ -1076,7 +1103,7 @@ const TERMS = [
   <path class="arrow" d="M70,34 L92,54"/>
   <path class="arrow" d="M92,80 L78,92"/>
 </svg>`,
-    definition: `Web Workers run JavaScript on a background thread scoped to a page. They share no global scope with the page; communication is via postMessage. They are created and destroyed by the page that spawned them.\n\nService Workers sit between the browser and the network for an entire origin. They are installed and updated independently of any tab, can intercept any fetch, and remain registered even after all tabs close. They power offline caching, push notifications, and background sync — use cases that span page lifecycle.`,
+    definition: `Web Workers run JavaScript on a background thread scoped to a page. They share no global scope with the page; communication is via postMessage. They are created and destroyed by the page that spawned them.\n\nService Workers sit between the network and the pages in their scope, which is a path on one origin. They are installed and updated independently of any tab, can intercept requests from the pages they control, and remain registered even after all tabs close. The browser can stop an idle service worker and start it again for the next event. They power offline caching, push notifications, and background sync — use cases that span page lifecycle.`,
     analogy: `A Web Worker is a private assistant you hire to run errands while you work — they help you personally and leave when you do. A Service Worker is a building concierge who works for the entire building, intercepts all deliveries, caches packages, and stays on shift even when you are not home.`,
     examples: [
         { title: "Web Worker for parsing", text: "Offload a 10MB JSON parse or a wasm computation to a Worker with new Worker('./worker.js'). The result comes back via postMessage, keeping the main thread free to handle user input." },
@@ -1099,13 +1126,14 @@ const TERMS = [
             "Debugging workers requires dedicated DevTools panels and is more complex than main-thread code"
         ]
     },
-    related: ["sharedarraybuffer", "transferable-objects", "offscreencanvas", "service-worker-lifecycle", "task-starvation"]
+    related: ["sharedarraybuffer", "transferable-objects", "offscreencanvas", "service-worker-lifecycle", "task-starvation"],
+    source: { title: "MDN: Service Worker API", url: "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API" }
 },
 
 {
     id: "sharedarraybuffer",
     term: "SharedArrayBuffer",
-    tagline: "A fixed-size raw binary buffer shared between the main thread and workers without copying",
+    tagline: "A raw binary buffer shared between the main thread and workers without copying",
     category: "browser",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
   <style>
@@ -1150,7 +1178,7 @@ const TERMS = [
         pros: [
             "Eliminates postMessage serialization cost for large binary payloads shared across threads",
             "Enables true parallelism for CPU-bound computation within the browser sandbox",
-            "Atomics provides safe, standard concurrency primitives without OS threads"
+            "Atomics provides standard operations for coordinating access between threads"
         ],
         cons: [
             "Requires COOP + COEP headers, breaking many third-party embeds (iframes, OAuth popups)",
@@ -1158,7 +1186,8 @@ const TERMS = [
             "Not suitable for structured JavaScript objects — only raw typed array views"
         ]
     },
-    related: ["workers-vs-service-workers", "transferable-objects", "offscreencanvas"]
+    related: ["workers-vs-service-workers", "transferable-objects", "offscreencanvas"],
+    source: { title: "MDN: SharedArrayBuffer", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer" }
 },
 
 {
@@ -1190,7 +1219,7 @@ const TERMS = [
   <text class="label" x="60" y="100">ArrayBuffer, MessagePort,</text>
   <text class="label" x="60" y="111">ImageBitmap, OffscreenCanvas</text>
 </svg>`,
-    definition: `Transferable objects are types that can be moved between threads via postMessage with zero-copy semantics. Instead of structuring-cloning (serializing and deserializing) the entire buffer, the browser transfers ownership: the sender's reference is neutered (becomes a 0-byte detached buffer) and the receiver gets the original memory.\n\nTransferables include ArrayBuffer, MessagePort, ImageBitmap, OffscreenCanvas, and ReadableStream. The transfer list is passed as the second argument to postMessage.`,
+    definition: `Transferable objects are types whose ownership can move between threads via postMessage. For an ArrayBuffer, the browser moves the memory without a copy instead of cloning it. The sender's buffer is detached (it becomes 0 bytes long) and the receiver gets the original memory. The browser may copy some other types and then delete the original.\n\nTransferables include ArrayBuffer, MessagePort, ImageBitmap, OffscreenCanvas, and ReadableStream. The transfer list is passed as the second argument to postMessage.`,
     analogy: `Transferring an ArrayBuffer is like handing over a physical USB drive. The person who had it no longer has it — they gave it away. Contrast with a structured clone, which is like photocopying the drive's contents and keeping the original. Transfer is O(1) pointer swap; clone is O(n) copy.`,
     examples: [
         { title: "Typed array transfer", text: "worker.postMessage({buf: arrayBuffer}, [arrayBuffer]) transfers the buffer. After the call, arrayBuffer.byteLength === 0 — the main thread's reference is detached. The worker receives the original memory intact." },
@@ -1205,7 +1234,7 @@ const TERMS = [
         pros: [
             "O(1) data handoff regardless of buffer size — critical for real-time audio/video pipelines",
             "Prevents accidental concurrent access: the original thread's reference is invalidated",
-            "Structured cloning fallback means postMessage works even for non-transferable types"
+            "postMessage clones most other data types, but functions and DOM nodes cause an error"
         ],
         cons: [
             "Original reference is detached — code that checks the buffer after transfer reads 0 bytes",
@@ -1213,7 +1242,8 @@ const TERMS = [
             "Transferring back requires another postMessage, adding a round-trip for bidirectional workflows"
         ]
     },
-    related: ["sharedarraybuffer", "workers-vs-service-workers", "offscreencanvas"]
+    related: ["sharedarraybuffer", "workers-vs-service-workers", "offscreencanvas"],
+    source: { title: "MDN: Transferable objects", url: "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Transferable_objects" }
 },
 
 {
@@ -1248,7 +1278,7 @@ const TERMS = [
     analogy: `OffscreenCanvas is like a backstage painting crew that prepares each scene on a hidden canvas. The main stage (main thread) just signals "scene change" and the crew swaps in the pre-painted backdrop instantly. The audience never sees the painting happening.`,
     examples: [
         { title: "Transfer and draw", text: "const offscreen = canvas.transferControlToOffscreen(); worker.postMessage({canvas: offscreen}, [offscreen]). In the worker: self.onmessage fires with the canvas, then call getContext('2d') and draw." },
-        { title: "WebGL in worker", text: "OffscreenCanvas supports WebGL contexts, enabling full 3D rendering off the main thread. Three.js and Babylon.js both have experimental worker rendering modes using this API." }
+        { title: "WebGL in worker", text: "OffscreenCanvas supports WebGL contexts, enabling full 3D rendering off the main thread. Three.js publishes a worker example that uses this API, and Babylon.js has supported it since version 4.1." }
     ],
     useCases: [
         "60fps canvas games that cannot share the main thread with React rendering",
@@ -1259,15 +1289,16 @@ const TERMS = [
         pros: [
             "Rendering and interaction handling are fully decoupled — neither blocks the other",
             "WebGL context in a worker enables GPU-accelerated computation off the main thread",
-            "commitImageBitmap() gives explicit control over when frames are committed to screen"
+            "transferToImageBitmap() captures the latest rendered frame for use in another canvas"
         ],
         cons: [
-            "Once transferred, the main thread loses all access to the canvas element",
-            "Browser support is good but not universal — Safari added it in 2023",
+            "Once control is transferred, the main thread can no longer draw on the canvas element or set its width and height",
+            "Older Safari versions lack support: Safari added 2D in version 16.4 and WebGL in version 17, both in 2023",
             "Worker canvas context lacks access to DOM measurements needed for responsive sizing"
         ]
     },
-    related: ["workers-vs-service-workers", "transferable-objects", "sharedarraybuffer", "gpu-acceleration-css"]
+    related: ["workers-vs-service-workers", "transferable-objects", "sharedarraybuffer", "gpu-acceleration-css"],
+    source: { title: "MDN: OffscreenCanvas", url: "https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas" }
 },
 
 {
@@ -1315,7 +1346,8 @@ const TERMS = [
             "Framework abstractions (context, subscriptions) can retain closures in non-obvious ways"
         ]
     },
-    related: ["detached-dom-nodes", "gc-timing", "custom-elements-lifecycle", "stale-closure"]
+    related: ["detached-dom-nodes", "gc-timing", "custom-elements-lifecycle", "stale-closure"],
+    source: { title: "Chrome DevTools: Fix memory problems", url: "https://developer.chrome.com/docs/devtools/memory-problems" }
 },
 
 {
@@ -1364,7 +1396,8 @@ const TERMS = [
             "Non-deterministic GC timing means the leak may not be visible in short test sessions"
         ]
     },
-    related: ["browser-memory-leaks", "gc-timing", "custom-elements-lifecycle"]
+    related: ["browser-memory-leaks", "gc-timing", "custom-elements-lifecycle"],
+    source: { title: "Chrome DevTools: Fix memory problems", url: "https://developer.chrome.com/docs/devtools/memory-problems" }
 },
 
 {
@@ -1392,7 +1425,7 @@ const TERMS = [
   <text class="label" x="60" y="98">frame spike</text>
   <text class="label" x="60" y="110" font-size="7">non-deterministic pause</text>
 </svg>`,
-    definition: `JavaScript GC in browsers is generational: short-lived objects are collected cheaply in the minor GC (nursery) while long-lived objects are promoted to old space and collected by major GC, which involves a more expensive mark-and-sweep. Both pause the main thread, but major GC pauses can last 10-50ms — enough to miss multiple frames.\n\nV8 uses incremental and concurrent marking to spread the work across frames and background threads, but allocation pressure from object-heavy rendering can force synchronous GC pauses. Performance traces in Chrome DevTools show GC events as gray blocks in the main thread timeline.`,
+    definition: `JavaScript GC in browsers is generational: short-lived objects are collected cheaply in the minor GC (nursery) while long-lived objects are promoted to old space and collected by major GC, which involves a more expensive mark-and-sweep. Both can pause the main thread. V8 engineers say that marking a large heap all at once can take several hundred milliseconds, which is long enough to miss many frames.\n\nV8 uses incremental and concurrent marking to spread the work across frames and background threads, but allocation pressure from object-heavy rendering can force synchronous GC pauses. Performance traces in Chrome DevTools show GC events as yellow blocks in the main thread timeline.`,
     analogy: `Think of GC as a building maintenance crew that needs to shut down the elevator to inspect it. Minor maintenance (quick checks) happens in seconds between floors. Major inspections require closing the elevator for an entire floor cycle. If the building generates maintenance tasks faster than the crew resolves them, elevator downtime becomes unpredictable.`,
     examples: [
         { title: "Allocation pressure in animation", text: "Creating a new {x, y, z} vector object every requestAnimationFrame floods the nursery. Even with fast minor GC, the promoted survivors accumulate in old space, triggering major GC at unpredictable intervals." },
@@ -1412,10 +1445,11 @@ const TERMS = [
         cons: [
             "GC timing is non-deterministic — pauses appear unpredictably under real-world load",
             "Object pools require manual lifecycle management, reintroducing complexity GC was meant to eliminate",
-            "WebAssembly avoids JS GC entirely, but passing JS objects across the wasm boundary still triggers it"
+            "WebAssembly code that manages its own memory avoids JS GC, but languages compiled to WasmGC use the browser's garbage collector"
         ]
     },
-    related: ["browser-memory-leaks", "detached-dom-nodes", "long-tasks", "task-starvation"]
+    related: ["browser-memory-leaks", "detached-dom-nodes", "long-tasks", "task-starvation"],
+    source: { title: "V8: Trash talk, the Orinoco garbage collector", url: "https://v8.dev/blog/trash-talk" }
 },
 
 {
@@ -1445,8 +1479,8 @@ const TERMS = [
     definition: `The Pointer Events API unifies mouse, touch, and stylus input into a single event model. A pointerdown event fires whether the user clicks a mouse button, touches a screen, or presses a stylus — with additional properties (pressure, tiltX, tiltY, pointerType, width, height) providing input-specific detail.\n\nsetPointerCapture routes all pointer events to a specific element even after the pointer leaves its bounds — essential for drag interactions. Pointer events replace the need to write separate mousedown/touchstart handlers, eliminating event duplication bugs on hybrid touch/mouse devices.`,
     analogy: `Pointer Events is like a universal power adapter: whatever plug the device uses (mouse, touch, stylus), it gets normalized to the same output your code expects. You write one handler for "user is pressing on the screen" and the API handles the input type differences.`,
     examples: [
-        { title: "Unified drag handler", text: "el.addEventListener('pointerdown', startDrag); el.setPointerCapture(e.pointerId) ensures pointermove fires even when the pointer leaves the element — no mouseleave or touchcancel split logic needed." },
-        { title: "Pressure-sensitive drawing", text: "e.pressure (0.0-1.0) in a pointermove handler lets a canvas drawing app vary stroke width based on how hard a stylus is pressed, with no special-casing for different input devices." }
+        { title: "Unified drag handler", text: "el.addEventListener('pointerdown', startDrag). Inside startDrag(e), call el.setPointerCapture(e.pointerId) so that el keeps receiving pointermove when the pointer leaves it. Handle pointercancel too, because the browser can take over a touch to pan or zoom." },
+        { title: "Pressure-sensitive drawing", text: "e.pressure (0.0-1.0) in a pointermove handler lets a canvas drawing app vary stroke width based on how hard a stylus is pressed, and the same handler works for a mouse, which reports 0.5 while a button is pressed." }
     ],
     useCases: [
         "Drag-and-drop and custom gesture implementations that work on both desktop and mobile",
@@ -1460,12 +1494,13 @@ const TERMS = [
             "Rich input metadata (pressure, tilt, contact geometry) enables natural drawing and gaming inputs"
         ],
         cons: [
-            "Some older browser behaviors (tap highlight, scroll) require explicit touch-action CSS to suppress defaults",
+            "Browser panning and zooming can interrupt a touch gesture unless touch-action CSS turns them off",
             "Coalesced and predicted events (getCoalescedEvents, getPredictedEvents) add API complexity for high-frequency use",
             "Legacy code using touch events alongside pointer events can fire duplicate handlers on touch devices"
         ]
     },
-    related: ["event-loop-tasks", "custom-elements-lifecycle", "layout-thrashing"]
+    related: ["event-loop-tasks", "custom-elements-lifecycle", "layout-thrashing"],
+    source: { title: "MDN: Pointer events", url: "https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events" }
 },
 // ── Performance & vitals (18) ──────────────────────────────────────────────
 
@@ -1498,7 +1533,8 @@ const TERMS = [
         pros: ["Awareness leads to measurable frame-rate improvements", "Batching reads and writes is a straightforward refactor", "Tools like FastDOM enforce the pattern automatically"],
         cons: ["Batching logic can make code harder to follow", "Some third-party libraries trigger thrashing internally", "Detecting it requires profiler tooling, not just code review"]
     },
-    related: ["critical-rendering-path", "paint-composite-layout", "long-tasks", "render-blocking"]
+    related: ["critical-rendering-path", "paint-composite-layout", "long-tasks", "render-blocking"],
+    source: { title: "web.dev: Avoid large, complex layouts and layout thrashing", url: "https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing" }
 },
 
 {
@@ -1539,7 +1575,8 @@ const TERMS = [
         pros: ["Direct correlation between optimising this path and LCP scores", "Well-understood tooling (Lighthouse, WebPageTest)", "Most gains come from a small set of changes"],
         cons: ["Inlined critical CSS increases HTML payload and complicates build pipelines", "Over-aggressively deferring scripts can break functionality", "Gains diminish quickly on fast networks"]
     },
-    related: ["render-blocking", "lcp", "paint-composite-layout", "speculative-prerendering", "browser-compositing"]
+    related: ["render-blocking", "lcp", "paint-composite-layout", "speculative-prerendering", "browser-compositing"],
+    source: { title: "web.dev: Understand the critical path", url: "https://web.dev/learn/performance/understanding-the-critical-path" }
 },
 
 {
@@ -1573,10 +1610,11 @@ const TERMS = [
     ],
     useCases: ["Auditing third-party tag managers that inject synchronous scripts", "Splitting CSS into critical and deferred bundles", "Diagnosing waterfall bottlenecks in WebPageTest"],
     tradeoffs: {
-        pros: ["Eliminating even one blocking resource meaningfully improves LCP", "defer and async are zero-risk for most analytics scripts", "Tooling (Lighthouse) flags these automatically"],
+        pros: ["Eliminating even one blocking resource meaningfully improves LCP", "defer and async suit most third-party scripts that the first render does not need", "Tooling (Lighthouse) flags these automatically"],
         cons: ["Deferring stylesheets can cause a flash of unstyled content", "async scripts execute out of order, breaking dependencies", "Detecting dynamically injected blocking resources requires runtime profiling"]
     },
-    related: ["critical-rendering-path", "lcp", "speculative-prerendering", "paint-composite-layout"]
+    related: ["critical-rendering-path", "lcp", "speculative-prerendering", "paint-composite-layout"],
+    source: { title: "web.dev: Understand the critical path", url: "https://web.dev/learn/performance/understanding-the-critical-path" }
 },
 
 {
@@ -1601,18 +1639,19 @@ const TERMS = [
   <text x="60" y="22" font-size="8" fill="var(--diagram-ink)" text-anchor="middle">GPU composite</text>
   <line x1="60" y1="25" x2="60" y2="36" stroke="var(--diagram-ink)" stroke-width="1.5"/>
 </svg>`,
-    definition: `Compositing is the final stage of the rendering pipeline where the browser's compositor thread combines independently painted layer bitmaps into the final screen image. Certain CSS properties (transform, opacity, will-change) promote elements to their own compositor layers, allowing them to be moved or faded by the GPU without triggering layout or paint.\n\nComposited animations avoid the main thread entirely, which is why transform-based animations stay smooth even when JavaScript is busy. However, each layer consumes GPU memory, and too many layers cause memory pressure and slower composite times — a trade-off between paint isolation and resource cost.`,
+    definition: `Compositing is the final stage of the rendering pipeline where the browser's compositor thread combines independently painted layer bitmaps into the final screen image. Browsers can promote an element to its own compositor layer, for example when will-change: transform or a 3D transform is set. The GPU can then move or fade that layer without triggering layout or paint.\n\nComposited animations avoid the main thread entirely, which is why transform-based animations stay smooth even when JavaScript is busy. However, each layer consumes GPU memory, and too many layers cause memory pressure and slower composite times — a trade-off between paint isolation and resource cost.`,
     analogy: `Editing a Photoshop file: each layer can be moved independently without redrawing the whole canvas. But too many layers make the file slow to save and eat up RAM.`,
     examples: [
-        { title: "Composited slide animation", text: "Animating transform: translateX() runs entirely on the compositor thread — no layout or paint — keeping the animation at 60fps even under main-thread load." },
+        { title: "Composited slide animation", text: "Animating transform: translateX() runs entirely on the compositor thread — no layout or paint — so it can stay smooth when the main thread is busy." },
         { title: "Layer explosion", text: "Applying will-change: transform to every list item in a 500-row list creates 500 GPU texture uploads, overwhelming VRAM on mobile devices." }
     ],
     useCases: ["Smooth scroll-linked parallax effects", "Fixed-position navigation bars", "CSS-based entrance animations for UI elements"],
     tradeoffs: {
-        pros: ["Compositor-only animations are immune to main thread jank", "GPU can interpolate transforms at native refresh rates", "Layer promotion is transparent to layout and paint"],
-        cons: ["Each layer allocates a GPU texture — memory adds up fast", "Over-promotion causes layer thrashing on low-end devices", "will-change hints must be removed after animation ends"]
+        pros: ["Compositor-only animations are immune to main thread jank", "GPU can interpolate transforms at native refresh rates", "A moving layer can change without a repaint of the elements around it"],
+        cons: ["Each layer allocates a GPU texture — memory adds up fast", "Over-promotion causes layer thrashing on low-end devices", "will-change hints should be removed after the animation ends, and they can create a new stacking context"]
     },
-    related: ["gpu-acceleration-css", "paint-composite-layout", "css-containment", "layout-thrashing"]
+    related: ["gpu-acceleration-css", "paint-composite-layout", "css-containment", "layout-thrashing"],
+    source: { title: "web.dev: Stick to compositor-only properties and manage layer count", url: "https://web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count" }
 },
 
 {
@@ -1630,7 +1669,7 @@ const TERMS = [
   <circle cx="60" cy="60" r="10" fill="var(--diagram-ink)"/>
   <text x="60" y="108" font-size="7" fill="var(--diagram-ink)" text-anchor="middle">layout / paint / composite</text>
 </svg>`,
-    definition: `Layout, paint, and composite are the three phases of rendering, each triggered by different CSS property changes. Layout recalculates geometry when size or position changes (width, margin, top). Paint rasterises pixels when visual appearance changes without affecting geometry (color, background, box-shadow). Composite only moves or blends existing layer bitmaps when transform or opacity changes — the cheapest operation by far.\n\nTriggering layout also forces paint and composite. Triggering paint forces composite. CSS Triggers (now csstriggers.com archive) documents which properties hit which phases. Optimal animations touch only composite-stage properties.`,
+    definition: `Layout, paint, and composite are the three phases of rendering, each triggered by different CSS property changes. Layout recalculates geometry when size or position changes (width, margin, top). Paint rasterises pixels when visual appearance changes without affecting geometry (color, background, box-shadow). Composite only moves or blends existing layer bitmaps when transform or opacity changes — the cheapest operation by far.\n\nTriggering layout also forces paint and composite. Triggering paint forces composite. The CSS Triggers list at csstriggers.com shows which properties hit which phases. Optimal animations touch only composite-stage properties.`,
     analogy: `Renovating a room: layout is moving walls (expensive, affects everything), paint is repainting a wall (moderate effort, contained), composite is rearranging furniture without touching the walls (fast, no structural work).`,
     examples: [
         { title: "Layout-triggering width change", text: "Animating width forces layout recalculation on every frame because the geometry of surrounding elements may change, making it expensive." },
@@ -1641,7 +1680,8 @@ const TERMS = [
         pros: ["Composite-only animations are the fastest possible path", "Understanding phases prevents accidental expensive animations", "Profiler flame charts directly show which phase was triggered"],
         cons: ["Not all desired effects are achievable with composite-only properties", "Developers must learn per-property cost tables", "Some browsers differ in which properties skip paint"]
     },
-    related: ["browser-compositing", "gpu-acceleration-css", "layout-thrashing", "critical-rendering-path", "css-containment"]
+    related: ["browser-compositing", "gpu-acceleration-css", "layout-thrashing", "critical-rendering-path", "css-containment"],
+    source: { title: "web.dev: Rendering performance", url: "https://web.dev/articles/rendering-performance" }
 },
 
 {
@@ -1671,10 +1711,11 @@ const TERMS = [
     ],
     useCases: ["Smooth entrance/exit animations for modals and panels", "Scroll-jacking effects where layers must move independently", "Video overlays that need opacity transitions"],
     tradeoffs: {
-        pros: ["Compositor animations run at 60fps regardless of main thread load", "will-change allows pre-upload of textures before animation starts", "Eliminates paint work for opacity and transform changes"],
-        cons: ["Each layer holds a full RGBA texture in GPU VRAM", "Over-promotion causes GPU memory exhaustion on mobile", "will-change must be removed post-animation or the layer stays promoted permanently"]
+        pros: ["Compositor animations can stay smooth when the main thread is busy", "will-change allows pre-upload of textures before animation starts", "Eliminates paint work for opacity and transform changes"],
+        cons: ["Each layer holds a full RGBA texture in GPU VRAM", "Over-promotion causes GPU memory exhaustion on mobile", "A will-change hint left in place makes the browser keep the optimization, and its memory cost, for much longer"]
     },
-    related: ["browser-compositing", "paint-composite-layout", "css-containment", "layout-thrashing"]
+    related: ["browser-compositing", "paint-composite-layout", "css-containment", "layout-thrashing"],
+    source: { title: "web.dev: Stick to compositor-only properties and manage layer count", url: "https://web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count" }
 },
 
 {
@@ -1694,24 +1735,25 @@ const TERMS = [
   <rect x="65" y="65" width="30" height="30" rx="3" fill="var(--diagram-ink)" opacity="0.2"/>
   <text x="80" y="84" font-size="7" fill="var(--diagram-ink)" text-anchor="middle">skip</text>
 </svg>`,
-    definition: `CSS containment (the contain property) lets developers declare that a subtree is independent from the rest of the document for layout, paint, style, or size calculations. The browser can skip re-rendering the contained subtree when changes happen outside it, and skip re-rendering the rest of the page when changes happen inside it.\n\nThe contain: content shorthand (combining layout and paint) is the most broadly useful value. It prevents overflow from affecting outside elements and isolates stacking contexts. contain: strict adds size containment, telling the browser the element's size is unaffected by its children — enabling more aggressive optimisations in virtualized lists.`,
+    definition: `CSS containment (the contain property) lets developers declare that a subtree is independent from the rest of the document for layout, paint, style, or size calculations. The browser can skip re-rendering the contained subtree when changes happen outside it, and skip re-rendering the rest of the page when changes happen inside it.\n\nThe contain: content shorthand (combining layout, paint, and style) is the most broadly useful value. It prevents overflow from affecting outside elements and isolates stacking contexts. contain: strict adds size containment, telling the browser the element's size is unaffected by its children — enabling more aggressive optimisations in virtualized lists.`,
     analogy: `Filing documents in labeled boxes: when you need to search for something, you only open the relevant box rather than emptying the entire cabinet.`,
     examples: [
-        { title: "Virtualized list rows", text: "Applying contain: strict to each row in a virtual scroller tells the browser that row size changes don't affect siblings, enabling independent layout calculations." },
-        { title: "Widget isolation", text: "contain: content on a third-party widget prevents its internal mutations from triggering style recalculations in the host page." }
+        { title: "Virtualized list rows", text: "Applying contain: strict to each row in a virtual scroller tells the browser that a row's contents cannot change its size or affect its siblings. Each row then needs an explicit size." },
+        { title: "Widget isolation", text: "contain: content on a third-party widget keeps its internal layout and paint work from affecting the host page. It does not scope the CSS rules of the widget." }
     ],
     useCases: ["Large lists or grids with independent row content", "Embedded widgets or iframe-like components", "Frequently updating dashboard tiles that shouldn't invalidate surrounding layout"],
     tradeoffs: {
         pros: ["Reduces scope of layout and style recalculations", "content-visibility: auto combines containment with lazy rendering", "Zero JavaScript required — pure CSS optimization"],
-        cons: ["contain: size requires knowing the element's size in advance", "Breaks some CSS features that depend on overflow or z-index stacking", "Browser support for all values is modern-only"]
+        cons: ["contain: size requires knowing the element's size in advance", "Breaks some CSS features that depend on overflow or z-index stacking", "Style containment scopes only counters and quotes, so it does not isolate CSS rules"]
     },
-    related: ["layout-thrashing", "paint-composite-layout", "browser-compositing", "gpu-acceleration-css", "long-tasks"]
+    related: ["layout-thrashing", "paint-composite-layout", "browser-compositing", "gpu-acceleration-css", "long-tasks"],
+    source: { title: "MDN: contain", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/contain" }
 },
 
 {
     id: "subpixel-rendering",
     term: "Subpixel rendering",
-    tagline: "Using partial pixel positions for smoother rendering — and why it causes problems",
+    tagline: "Using parts of a pixel to draw smoother text, and how fractional positions affect layout",
     category: "performance",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
   <style>
@@ -1729,18 +1771,19 @@ const TERMS = [
   <rect x="10" y="90" width="100" height="8" rx="2" fill="var(--diagram-ink)" opacity="0.2"/>
   <rect x="10" y="90" width="55" height="8" rx="2" fill="var(--diagram-ink)" opacity="0.6"/>
 </svg>`,
-    definition: `Subpixel rendering refers to positioning and sizing elements at non-integer pixel values (e.g., 10.5px). Browsers apply anti-aliasing to smooth the result, blending neighbouring pixels to approximate the fractional position. This produces sharper-looking text and lines on standard displays but can cause blurry edges, 1px alignment gaps, and inconsistent rendering across browsers.\n\nSubpixel positioning interacts with compositing layers in unexpected ways. When an element is promoted to a compositor layer, its position is snapped to an integer pixel boundary on some browsers, causing a visible jump. CSS transforms that result in fractional pixel values (like translateX(50%) on an odd-width container) are a common source of blurry images and hairline gaps.`,
+    definition: `Subpixel rendering uses the separate red, green, and blue parts of each screen pixel to raise the effective resolution of a display. It is mainly used for text on standard-DPI screens. Web developers also use the word subpixel for layout at fractional pixel values (e.g., 10.5px), which is a different process.\n\nBrowsers can keep fractional sizes and positions during layout, then snap boxes to whole device pixels when they paint. This avoids unwanted blur, but a box can end up one pixel larger or smaller than expected. Transforms can bypass that snapping. CSS transforms that result in fractional pixel values (like translateX(50%) on an odd-width container) can make images look blurry.`,
     analogy: `Trying to hang a picture perfectly centred on a wall where the stud spacing doesn't divide evenly — you end up splitting the difference, and the result looks slightly off no matter which way you lean.`,
     examples: [
-        { title: "Blurry image after centering", text: "An image inside a flexbox centered with margin: auto on a container with an odd pixel width ends up at a 0.5px offset, causing the browser to blur it to anti-alias the fractional position." },
-        { title: "Hairline gaps in grids", text: "A CSS grid where column widths are calculated as percentages can produce 0.33px gaps between cells due to subpixel rounding differences across browsers." }
+        { title: "Blurry image after centering", text: "An image centered with a translate transform can land at a 0.5px offset. The browser then blends neighbouring pixels to draw it, and the image looks blurry." },
+        { title: "Uneven columns in grids", text: "A CSS grid where column widths are calculated as percentages can produce fractional widths. After the browser snaps them to whole pixels, some columns can be one pixel wider than others." }
     ],
     useCases: ["Pixel-perfect icon alignment in SVG and canvas", "Diagnosing blurry images in responsive layouts", "Fixing hairline gaps in tile-based UI grids"],
     tradeoffs: {
-        pros: ["Subpixel anti-aliasing produces smoother text on standard-DPI screens", "High-DPI (Retina) displays largely eliminate subpixel issues by having smaller physical pixels", "Understanding the issue helps write layouts that avoid it"],
-        cons: ["Fractional positions cause blurring, not sharpness, for images and borders", "Behaviour varies between browsers and operating systems", "Fixes (like rounding to integers) can cause layout jitter during animation"]
+        pros: ["Subpixel rendering produces smoother text on standard-DPI screens", "High-DPI (Retina) displays largely eliminate subpixel issues by having smaller physical pixels", "Understanding the issue helps write layouts that avoid it"],
+        cons: ["Fractional transforms can blur images and borders", "Behaviour varies between browsers and operating systems", "Fixes (like rounding to integers) can cause layout jitter during animation"]
     },
-    related: ["browser-compositing", "paint-composite-layout", "gpu-acceleration-css", "cls"]
+    related: ["browser-compositing", "paint-composite-layout", "gpu-acceleration-css", "cls"],
+    source: { title: "Wikipedia: Subpixel rendering", url: "https://en.wikipedia.org/wiki/Subpixel_rendering" }
 },
 
 {
@@ -1760,7 +1803,7 @@ const TERMS = [
   <line x1="20" y1="60" x2="10" y2="60" stroke="var(--diagram-ink)" stroke-width="1.5" stroke-dasharray="3,2"/>
   <line x1="100" y1="60" x2="110" y2="60" stroke="var(--diagram-ink)" stroke-width="1.5" stroke-dasharray="3,2"/>
 </svg>`,
-    definition: `IntersectionObserver fires callbacks asynchronously when an observed element's intersection with the viewport (or a specified root element) crosses defined thresholds. Internally the browser batches intersection calculations on the main thread after layout, so callbacks are delivered once per frame at most — not on every scroll event tick.\n\nBecause the calculations are deferred and batched, IntersectionObserver is far cheaper than scroll listener polling. However, the asynchronous delivery means there is always a one-frame lag between the element entering the viewport and the callback firing. The root margin and threshold options let you trigger early (negative threshold, positive root margin) to pre-load content before it becomes visible.`,
+    definition: `IntersectionObserver fires callbacks asynchronously when an observed element's intersection with the viewport (or a specified root element) crosses defined thresholds. Internally the browser batches intersection calculations on the main thread after layout, so callbacks are delivered once per frame at most — not on every scroll event tick.\n\nBecause the calculations are deferred and batched, IntersectionObserver is far cheaper than scroll listener polling. However, the asynchronous delivery means the callback can run slightly after the element enters the viewport. A positive root margin triggers the callback early, so you can load content before it becomes visible. Thresholds run from 0 to 1 and set how much of the element must be visible.`,
     analogy: `A motion sensor on a door rather than a person watching through a peephole every second — the sensor triggers once on crossing the threshold, then resets, using no power between events.`,
     examples: [
         { title: "Lazy image loading", text: "Observing <img> elements with a rootMargin of '200px' fires the callback 200px before they enter the viewport, giving time to start the network request before the image is visible." },
@@ -1768,16 +1811,17 @@ const TERMS = [
     ],
     useCases: ["Lazy loading images and iframes below the fold", "Triggering CSS animations when elements scroll into view", "Implementing infinite scroll and ad viewability tracking"],
     tradeoffs: {
-        pros: ["Zero cost between threshold crossings — no continuous polling", "Batched delivery prevents callback storms during fast scrolling", "root and rootMargin support nested scroll containers"],
-        cons: ["One-frame lag makes it unsuitable for pixel-perfect scroll-linked effects", "Doesn't report exact intersection position, only threshold crossings", "Entries accumulate if the callback is slow, causing delayed processing"]
+        pros: ["No page code runs between threshold crossings, so there is no scroll polling", "Batched delivery prevents callback storms during fast scrolling", "root and rootMargin support nested scroll containers"],
+        cons: ["Delayed callbacks make it unsuitable for pixel-perfect scroll-linked effects", "Callbacks run only at threshold crossings, so it can't trigger on an exact number of overlapping pixels", "Entries accumulate if the callback is slow, causing delayed processing"]
     },
-    related: ["resizeobserver-loops", "mutationobserver-cost", "performanceobserver", "layout-thrashing", "long-tasks"]
+    related: ["resizeobserver-loops", "mutationobserver-cost", "performanceobserver", "layout-thrashing", "long-tasks"],
+    source: { title: "W3C: Intersection Observer", url: "https://w3c.github.io/IntersectionObserver/" }
 },
 
 {
     id: "resizeobserver-loops",
     term: "ResizeObserver loop limits",
-    tagline: "Why ResizeObserver silently skips callbacks that would cause infinite resize loops",
+    tagline: "Why ResizeObserver delays callbacks that could lock the browser in a resize loop",
     category: "performance",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
   <style>
@@ -1791,18 +1835,19 @@ const TERMS = [
   <line x1="60" y1="95" x2="60" y2="108" stroke="var(--diagram-ink)" stroke-width="2"/>
   <text x="60" y="118" font-size="7" fill="var(--diagram-ink)" text-anchor="middle">loop blocked</text>
 </svg>`,
-    definition: `ResizeObserver delivers callbacks when an element's size changes. To prevent infinite loops — where a callback resizes the element, triggering another callback — the browser only delivers callbacks for elements deeper in the DOM tree than the shallowest element that triggered a resize in the same frame. Elements at a shallower depth are skipped and an error is thrown to the console: "ResizeObserver loop completed with undelivered notifications."\n\nThis is a safety mechanism, not a bug. The error means the observer and the callback are creating a resize cycle. The fix is to defer the resize-causing side effect using requestAnimationFrame, breaking the synchronous loop.`,
+    definition: `ResizeObserver delivers callbacks when an element's size changes. To prevent infinite loops — where a callback resizes the element, triggering another callback — the browser only delivers callbacks for elements deeper in the DOM tree than the shallowest element that triggered a resize in the same frame. Other notifications wait until the next paint, and the browser fires an error event on the window: "ResizeObserver loop completed with undelivered notifications."\n\nThis is a safety mechanism, not a bug. The error means the observer and the callback are creating a resize cycle. One fix is to skip the resize when the element already has the expected size. Deferring the change with requestAnimationFrame stops the error, but a true cycle then continues across frames.`,
     analogy: `A thermostat that won't respond to its own heating output during the same cycle — it only reads the room temperature at the next check-in, preventing the heat from endlessly chasing its own tail.`,
     examples: [
         { title: "Chart re-render loop", text: "A ResizeObserver on a chart container that re-renders and changes the container's height inside the callback creates a loop. Wrapping the re-render in rAF defers it past the current frame." },
-        { title: "Accordion height calculation", text: "Measuring an accordion panel's height inside a ResizeObserver then setting max-height on the same element triggers the loop error; reading before writing and using CSS transitions avoids it." }
+        { title: "Accordion height calculation", text: "Measuring an accordion panel's height inside a ResizeObserver then setting max-height on the same element can trigger the loop error. Checking whether the height has already been set avoids repeat changes." }
     ],
     useCases: ["Responsive charts and data visualizations that resize with their containers", "Text overflow detection that truncates content based on available width", "Custom layout engines that compute element sizes at runtime"],
     tradeoffs: {
-        pros: ["Built-in loop protection prevents browser freezes from naive implementations", "More reliable than polling offsetWidth in rAF loops", "Works across cross-origin iframes for contained elements"],
-        cons: ["The loop error is confusing — it looks like a browser bug but is a code issue", "The depth-based delivery rule is subtle and poorly documented", "rAF deferral adds one frame of latency to size-dependent updates"]
+        pros: ["Built-in loop protection prevents browser freezes from naive implementations", "More reliable than polling offsetWidth in rAF loops"],
+        cons: ["The loop error is confusing — it looks like a browser bug but is a code issue", "The depth-based delivery rule is easy to miss", "rAF deferral adds one frame of latency to size-dependent updates"]
     },
-    related: ["intersectionobserver", "mutationobserver-cost", "layout-thrashing", "long-tasks"]
+    related: ["intersectionobserver", "mutationobserver-cost", "layout-thrashing", "long-tasks"],
+    source: { title: "MDN: ResizeObserver", url: "https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver" }
 },
 
 {
@@ -1824,7 +1869,7 @@ const TERMS = [
   <circle cx="60" cy="60" r="3" fill="none" stroke="var(--diagram-ink)" stroke-width="1.5" class="dot"/>
   <text x="60" y="108" font-size="7" fill="var(--diagram-ink)" text-anchor="middle">mutation records</text>
 </svg>`,
-    definition: `MutationObserver batches DOM mutation records and delivers them asynchronously via a microtask after the current task completes. The cost comes from two places: the browser must record and queue every mutation that matches the observer's configuration (subtree, childList, attributes, characterData), and the callback must process potentially large batches of records.\n\nObserving a large subtree with subtree: true and all mutation types is expensive — a single innerHTML replacement can generate thousands of records. The cost also grows if callbacks trigger further mutations, creating secondary batches. Fine-grained configuration (observing only what you need) and disconnecting observers when no longer needed are the primary mitigations.`,
+    definition: `MutationObserver batches DOM mutation records and delivers them asynchronously via a microtask after the current task completes. The cost comes from two places: the browser must record and queue every mutation that matches the observer's configuration (subtree, childList, attributes, characterData), and the callback must process potentially large batches of records.\n\nObserving a large subtree with subtree: true and all mutation types is expensive — a script that changes thousands of nodes or attributes one at a time can generate thousands of records. A single innerHTML replacement creates one childList record that lists the added and removed nodes. The cost also grows if callbacks trigger further mutations, creating secondary batches. Fine-grained configuration (observing only what you need) and disconnecting observers when no longer needed are the primary mitigations.`,
     analogy: `Hiring a secretary to log every change to every document in a filing room — useful when targeted, but overwhelming if they're recording every Post-it adjustment in the whole building.`,
     examples: [
         { title: "Attribute watch on large table", text: "Observing attributes: true with subtree: true on a 1000-row table generates a record for every class change on every cell during a sort, flooding the callback queue." },
@@ -1832,10 +1877,11 @@ const TERMS = [
     ],
     useCases: ["Custom component lifecycle hooks that react to DOM insertion", "Third-party script sandboxing that watches for injected nodes", "Accessibility tools that announce dynamic content changes"],
     tradeoffs: {
-        pros: ["Async microtask delivery avoids blocking rendering", "Batching reduces callback overhead compared to synchronous DOM events", "Works on shadow DOM subtrees unlike older mutation events"],
-        cons: ["Broad subtree observation generates massive record volumes", "Callbacks are called after every microtask checkpoint — can delay rendering", "No built-in rate limiting; fast DOM mutations can deliver very large batches"]
+        pros: ["Microtask delivery lets the current script finish before the callback runs", "Batching reduces callback overhead compared to synchronous DOM events", "Can observe a shadow root when you pass that root to observe()"],
+        cons: ["Broad subtree observation generates massive record volumes", "Callbacks run as microtasks before the browser renders, so slow callbacks delay rendering", "No built-in rate limiting; fast DOM mutations can deliver very large batches"]
     },
-    related: ["intersectionobserver", "resizeobserver-loops", "performanceobserver", "long-tasks", "detached-dom-nodes"]
+    related: ["intersectionobserver", "resizeobserver-loops", "performanceobserver", "long-tasks", "detached-dom-nodes"],
+    source: { title: "WHATWG: DOM Standard, mutation observers", url: "https://dom.spec.whatwg.org/#mutation-observers" }
 },
 
 {
@@ -1857,14 +1903,15 @@ const TERMS = [
     analogy: `Subscribing to a news feed instead of refreshing a news site every few seconds — entries arrive as events happen rather than requiring constant polling.`,
     examples: [
         { title: "Real user LCP measurement", text: "Observing largest-contentful-paint entries with buffered: true collects all candidate LCP elements from page load, letting you report the final LCP value after the user starts interacting." },
-        { title: "Long task attribution", text: "Observing longtask entries captures script execution over 50ms with a TaskAttributionTiming entry that identifies the script source and container frame." }
+        { title: "Long task attribution", text: "Observing longtask entries captures script execution over 50ms with a TaskAttributionTiming entry that identifies the container, such as an iframe. The long-animation-frame entry type can also name the script." }
     ],
     useCases: ["Real user monitoring (RUM) for Core Web Vitals", "Detecting long tasks caused by third-party scripts", "Building performance dashboards that track resource timing"],
     tradeoffs: {
         pros: ["Push-based delivery eliminates polling overhead", "buffered option captures entries before observer creation", "Unified API across all performance entry types"],
-        cons: ["Some entry types (e.g., element timing) require explicit markup attributes to populate", "longtask attribution is coarse — identifies script URL, not call stack", "Not all entry types are supported in all browsers"]
+        cons: ["Some entry types (e.g., element timing) require explicit markup attributes to populate", "longtask attribution is coarse: it identifies the container, not the script", "Not all entry types are supported in all browsers"]
     },
-    related: ["long-tasks", "lcp", "cls", "inp", "fid", "intersectionobserver", "mutationobserver-cost"]
+    related: ["long-tasks", "lcp", "cls", "inp", "fid", "intersectionobserver", "mutationobserver-cost"],
+    source: { title: "MDN: PerformanceObserver.observe()", url: "https://developer.mozilla.org/en-US/docs/Web/API/PerformanceObserver/observe" }
 },
 
 {
@@ -1885,18 +1932,19 @@ const TERMS = [
   <text x="10" y="105" font-size="7" fill="var(--diagram-ink)">long task</text>
   <line x1="10" y1="95" x2="110" y2="95" stroke="var(--diagram-ink)" stroke-width="1.5"/>
 </svg>`,
-    definition: `The Long Tasks API (via PerformanceObserver with type 'longtask') reports any main thread task that takes longer than 50ms. Tasks longer than this block user input processing, causing FID and INP degradation. Each longtask entry includes a duration and a TaskAttributionTiming array that identifies the browsing context (script URL, iframe) responsible.\n\nLong tasks are typically caused by large synchronous JavaScript execution — parsing and executing large bundles, complex DOM operations, or synchronous data processing. The 50ms threshold corresponds to the human perception limit for input delay: tasks shorter than this feel instantaneous, tasks longer feel sluggish.`,
+    definition: `The Long Tasks API (via PerformanceObserver with type 'longtask') reports any main thread task that takes longer than 50ms. Tasks longer than this block user input processing, causing FID and INP degradation. Each longtask entry includes a duration and a TaskAttributionTiming array that identifies the container responsible, such as an iframe. It does not name the script. The newer Long Animation Frames API can do that.\n\nLong tasks are typically caused by large synchronous JavaScript execution — parsing and executing large bundles, complex DOM operations, or synchronous data processing. The 50ms threshold comes from a goal of responding to input within 100ms, which users perceive as immediate. A task under 50ms leaves time to handle input that arrives while it runs.`,
     analogy: `A customer service line where the agent handling the person ahead of you is on a 3-minute call — you're blocked no matter how simple your question is.`,
     examples: [
-        { title: "Third-party script long task", text: "An analytics script that processes session replay data in a single synchronous chunk often shows up as a 200–400ms long task, delaying every user interaction during that window." },
-        { title: "Bundle parse long task", text: "A large JavaScript bundle (>500KB uncompressed) triggers a long task during parse and compile on initial load, delaying Time to Interactive." }
+        { title: "Third-party script long task", text: "An analytics script that processes session replay data in a single synchronous chunk can show up as a long task that delays every user interaction while it runs." },
+        { title: "Bundle parse long task", text: "A large JavaScript bundle can trigger a long task during parse and compile on initial load, delaying Time to Interactive." }
     ],
-    useCases: ["Identifying which scripts are causing input delay in real user sessions", "Setting performance budgets for JavaScript execution time", "Comparing long task frequency before and after code splitting"],
+    useCases: ["Finding when long tasks delay input in real user sessions", "Setting performance budgets for JavaScript execution time", "Comparing long task frequency before and after code splitting"],
     tradeoffs: {
-        pros: ["Directly correlates with user-perceived input delay", "TaskAttributionTiming helps pin blame on specific scripts", "buffered: true catches tasks that ran before observer setup"],
-        cons: ["Attribution is script-level, not function-level — needs profiler for detail", "Tasks inside web workers are not reported", "Doesn't distinguish between types of work (parse vs. execution vs. forced layout)"]
+        pros: ["Directly correlates with user-perceived input delay", "TaskAttributionTiming helps identify the iframe or other container responsible", "buffered: true catches tasks that ran before observer setup"],
+        cons: ["Attribution stops at the container, and Firefox and Safari do not support the API", "Tasks inside web workers are not reported", "Doesn't distinguish between types of work (parse vs. execution vs. forced layout)"]
     },
-    related: ["inp", "fid", "performanceobserver", "layout-thrashing", "css-containment", "event-loop-tasks", "task-starvation"]
+    related: ["inp", "fid", "performanceobserver", "layout-thrashing", "css-containment", "event-loop-tasks", "task-starvation"],
+    source: { title: "WICG: Long Tasks API", url: "https://wicg.github.io/longtasks/" }
 },
 
 {
@@ -1915,7 +1963,7 @@ const TERMS = [
   <polygon points="80,70 75,85 80,82 80,95 85,95 85,82 90,85" fill="var(--diagram-ink)" class="cursor"/>
   <text x="60" y="112" font-size="7" fill="var(--diagram-ink)" text-anchor="middle">FID measures first tap only</text>
 </svg>`,
-    definition: `First Input Delay measures the time from when a user first interacts with the page (click, tap, key press) to when the browser is able to begin processing that event handler. It does not measure how long the handler takes to run — only the waiting time caused by a busy main thread. FID is a field metric, measured only in real user sessions via the PerformanceObserver event entry type.\n\nFID was replaced by INP as a Core Web Vitals metric in March 2024. FID measured only the first interaction, which could be unrepresentative of overall responsiveness. A good FID is under 100ms; above 300ms is poor. Its replacement, INP, measures the worst interaction across the full session.`,
+    definition: `First Input Delay measures the time from when a user first interacts with the page (click, tap, key press) to when the browser is able to begin processing that event handler. It does not measure how long the handler takes to run — only the waiting time caused by a busy main thread. FID is a field metric, measured only in real user sessions via the PerformanceObserver first-input entry type.\n\nFID was replaced by INP as a Core Web Vitals metric in March 2024, and Google ended support for FID on September 9, 2024. FID measured only the first interaction, which could be unrepresentative of overall responsiveness. A good FID was 100ms or less. Its replacement, INP, measures the worst interaction across the full session.`,
     analogy: `Pressing the elevator button and waiting for the button to light up — you've pressed it, but the elevator hasn't acknowledged yet because it's finishing a previous task.`,
     examples: [
         { title: "Blocked first click", text: "A user taps a button 2 seconds after load while a large script is still parsing — the click event is queued and FID is the duration of the remaining parse task." },
@@ -1923,10 +1971,11 @@ const TERMS = [
     ],
     useCases: ["Historical Core Web Vitals analysis (pre-March 2024)", "Correlating bundle size with interaction delay at page load", "Setting baseline for comparing INP migration impact"],
     tradeoffs: {
-        pros: ["Simple to understand: one number representing first-interaction wait time", "Strongly correlated with user perception of page interactivity", "Collected automatically by web-vitals library"],
+        pros: ["Simple to understand: one number representing first-interaction wait time", "Strongly correlated with user perception of page interactivity", "Older versions of the web-vitals library can collect it (version 5 removed it)"],
         cons: ["Only measures the first interaction — misses slow interactions later in session", "No lab equivalent — cannot be measured with Lighthouse", "Replaced by INP; measuring FID alone is insufficient for CWV compliance"]
     },
-    related: ["inp", "long-tasks", "performanceobserver", "event-loop-tasks", "lcp"]
+    related: ["inp", "long-tasks", "performanceobserver", "event-loop-tasks", "lcp"],
+    source: { title: "web.dev: First Input Delay (FID)", url: "https://web.dev/articles/fid" }
 },
 
 {
@@ -1956,10 +2005,11 @@ const TERMS = [
     ],
     useCases: ["Core Web Vitals compliance (replaced FID March 2024)", "Identifying specific interactions that cause session-level jank", "Prioritising rendering work in complex SPAs"],
     tradeoffs: {
-        pros: ["Covers the full session, not just first interaction", "Correlates strongly with user satisfaction and task completion", "98th percentile approach is resistant to single outlier interactions"],
-        cons: ["Harder to improve than FID — requires optimizing all slow interactions", "No single fix: may require code splitting, scheduler API, or React concurrent mode", "Lab simulation is approximate; real user sessions vary widely"]
+        pros: ["Covers the full session, not just first interaction", "Includes the time until the next frame appears, so it covers slow handlers and slow rendering", "Ignores one highest interaction for every 50, which limits outliers on busy pages"],
+        cons: ["Harder to improve than FID — requires optimizing all slow interactions", "No single fix: may require code splitting, scheduler API, or React concurrent features", "Lab simulation is approximate; real user sessions vary widely"]
     },
-    related: ["fid", "long-tasks", "performanceobserver", "scheduler-priorities", "concurrent-rendering", "event-loop-tasks"]
+    related: ["fid", "long-tasks", "performanceobserver", "scheduler-priorities", "concurrent-rendering", "event-loop-tasks"],
+    source: { title: "web.dev: Interaction to Next Paint (INP)", url: "https://web.dev/articles/inp" }
 },
 
 {
@@ -1979,7 +2029,7 @@ const TERMS = [
   <line x1="112" y1="60" x2="112" y2="80" stroke="var(--diagram-ink)" stroke-width="1.5" marker-end="url(#arr2)"/>
   <text x="60" y="112" font-size="7" fill="var(--diagram-ink)" text-anchor="middle">unexpected shift</text>
 </svg>`,
-    definition: `Cumulative Layout Shift scores visual instability by summing the impact of unexpected layout shifts throughout the page's life. Each shift is scored as the product of the impact fraction (proportion of viewport affected) and the distance fraction (how far elements moved). Only shifts without a 500ms user-input grace period count — scrolling and intentional interactions are excluded.\n\nCLS is a Core Web Vitals metric. A good score is under 0.1; above 0.25 is poor. Common causes include images and embeds without explicit dimensions, dynamically injected banners, web fonts causing FOUT that shifts text, and late-loading ads that push content down.`,
+    definition: `Cumulative Layout Shift scores visual instability by finding the largest burst of unexpected layout shifts during the page's life. A burst, called a session window, lasts at most 5 seconds with gaps of less than 1 second between shifts. Each shift is scored as the product of the impact fraction (proportion of viewport affected) and the distance fraction (how far elements moved). Shifts within 500ms of a tap, click, or key press are excluded. Scrolling does not count as such input.\n\nCLS is a Core Web Vitals metric. A good score is under 0.1; above 0.25 is poor. Common causes include images and embeds without explicit dimensions, dynamically injected banners, web fonts causing FOUT that shifts text, and late-loading ads that push content down.`,
     analogy: `Reading a book where someone keeps quietly swapping pages beneath your finger while you read — your place jumps and you lose context, even if the content itself is unchanged.`,
     examples: [
         { title: "Image without dimensions", text: "An <img> without width and height attributes causes a layout shift when it loads, because the browser couldn't reserve space for it during initial layout." },
@@ -1988,9 +2038,10 @@ const TERMS = [
     useCases: ["Auditing e-commerce pages where late-loading product images cause shift", "Fixing ad slots that resize after initial render", "Diagnosing font-swap CLS from web font loading"],
     tradeoffs: {
         pros: ["Directly measurable in lab and field", "Most causes are fixable with CSS (aspect-ratio, explicit dimensions, font-display: optional)", "Lighthouse flags specific elements contributing to CLS"],
-        cons: ["Animated transforms that move content score 0 even if visually jarring", "The 500ms input grace window can mask real UX issues after interactions", "Score is session-wide, so a single bad ad can dominate an otherwise stable page"]
+        cons: ["Animated transforms that move content score 0 even if visually jarring", "The 500ms input grace window can mask real UX issues after interactions", "The score reports the worst burst, so a single bad ad can dominate an otherwise stable page"]
     },
-    related: ["lcp", "inp", "performanceobserver", "layout-thrashing", "subpixel-rendering", "critical-rendering-path"]
+    related: ["lcp", "inp", "performanceobserver", "layout-thrashing", "subpixel-rendering", "critical-rendering-path"],
+    source: { title: "web.dev: Cumulative Layout Shift (CLS)", url: "https://web.dev/articles/cls" }
 },
 
 {
@@ -2009,18 +2060,19 @@ const TERMS = [
   <rect x="10" y="88" width="60" height="8" rx="2" fill="var(--diagram-ink)" opacity="0.4"/>
   <rect x="10" y="100" width="40" height="8" rx="2" fill="var(--diagram-ink)" opacity="0.3"/>
 </svg>`,
-    definition: `Largest Contentful Paint marks the time when the largest image, video poster, or block-level text element visible in the viewport finishes rendering. The browser continuously updates the LCP candidate as larger elements load; the final value is recorded when the user first interacts or the page is backgrounded. LCP is the primary Core Web Vitals metric for perceived load speed.\n\nA good LCP is under 2.5 seconds; above 4 seconds is poor. Common causes of poor LCP include render-blocking resources delaying the critical path, server slow TTFB, unoptimised hero images, and client-side rendering requiring JavaScript execution before the element appears.`,
+    definition: `Largest Contentful Paint marks the time when the largest image, video (poster or first frame), or block of text visible in the viewport finishes rendering. The browser continuously updates the LCP candidate as larger elements load; the final value is recorded when the user first interacts or the page is backgrounded. LCP is the primary Core Web Vitals metric for perceived load speed.\n\nA good LCP is under 2.5 seconds; above 4 seconds is poor. Common causes of poor LCP include render-blocking resources delaying the critical path, server slow TTFB, unoptimised hero images, and client-side rendering requiring JavaScript execution before the element appears.`,
     analogy: `The moment a cinema screen is fully lit with the opening frame — everything before that is darkness and anticipation, and the audience judges how quickly the show started based on that moment.`,
     examples: [
         { title: "Hero image LCP", text: "A <img> hero photo above the fold is typically the LCP element. Adding fetchpriority='high' and preloading the image URL in <head> moves the network request earlier in the waterfall." },
-        { title: "SSR vs CSR LCP", text: "A server-rendered page delivers the LCP element in initial HTML; a client-rendered equivalent must download, parse, and execute JavaScript before the element appears, increasing LCP by hundreds of milliseconds." }
+        { title: "SSR vs CSR LCP", text: "A server-rendered page delivers the LCP element in initial HTML; a client-rendered equivalent must download, parse, and execute JavaScript before the element appears, which can increase LCP." }
     ],
     useCases: ["Core Web Vitals field score improvement for Google Search ranking", "Measuring impact of CDN or image optimisation changes on real users", "Comparing SSR and CSR rendering strategies for content-heavy pages"],
     tradeoffs: {
         pros: ["Correlates strongly with user perception of page load speed", "Measurable in both lab (Lighthouse) and field (CrUX)", "fetchpriority=high and preload <link> directly address LCP resource delay"],
-        cons: ["LCP candidate can change as page loads, making attribution complex", "Text-based LCP elements are hard to optimize beyond server response time", "Client-rendered pages have structurally poor LCP without SSR or streaming"]
+        cons: ["LCP candidate can change as page loads, making attribution complex", "Text-based LCP elements can be delayed by web fonts and render-blocking resources", "Client-rendered pages have structurally poor LCP without SSR or streaming"]
     },
-    related: ["cls", "inp", "fid", "critical-rendering-path", "render-blocking", "performanceobserver", "streaming-ssr", "speculative-prerendering"]
+    related: ["cls", "inp", "fid", "critical-rendering-path", "render-blocking", "performanceobserver", "streaming-ssr", "speculative-prerendering"],
+    source: { title: "web.dev: Largest Contentful Paint (LCP)", url: "https://web.dev/articles/lcp" }
 },
 
 {
@@ -2040,7 +2092,7 @@ const TERMS = [
   <line x1="55" y1="55" x2="65" y2="55" stroke="var(--diagram-ink)" stroke-width="2" stroke-dasharray="3,2"/>
   <polygon points="63,51 63,59 70,55" fill="var(--diagram-ink)"/>
 </svg>`,
-    definition: `Speculative prerendering uses the browser's Speculation Rules API (or legacy rel=prerender) to fully load and render a likely next page in a hidden browsing context before the user clicks. When the user does navigate, the pre-rendered page activates instantly — appearing to load in near-zero milliseconds.\n\nThe Speculation Rules API (Chrome 108+) replaces the unreliable link rel=prerender with a JSON-based rule set that supports eagerness levels (immediate, eager, moderate, conservative) and URL matching. Unlike prefetch, which only downloads resources, prerender executes JavaScript and runs the full page lifecycle, so it must only be used for pages the user is highly likely to visit.`,
+    definition: `Speculative prerendering uses the browser's Speculation Rules API (or legacy rel=prerender) to fully load and render a likely next page in a hidden browsing context before the user clicks. When the user does navigate, the pre-rendered page activates instantly — appearing to load in near-zero milliseconds.\n\nThe Speculation Rules API (Chrome 109+) replaces the unreliable link rel=prerender with a JSON-based rule set that supports eagerness levels (immediate, eager, moderate, conservative) and URL matching. Unlike prefetch, which only downloads resources, prerender executes JavaScript and runs the full page lifecycle, so it must only be used for pages the user is highly likely to visit.`,
     analogy: `A hotel that has your room completely made up and your preferred temperature set before you even check in, based on your booking history — you walk in and it's immediately ready.`,
     examples: [
         { title: "Speculation Rules for search results", text: "Adding a speculation rules script that prerenders the top search result URL on hover reduces navigation latency to near-zero for users who click the first result." },
@@ -2049,9 +2101,10 @@ const TERMS = [
     useCases: ["E-commerce product pages linked from a category listing", "Documentation sites with strong sequential reading patterns", "Single-funnel flows like onboarding or checkout"],
     tradeoffs: {
         pros: ["Effectively eliminates navigation latency for predicted pages", "Speculation Rules API supports fine-grained eagerness and URL matching", "Activates instantly on navigation — no visible load time"],
-        cons: ["Wastes bandwidth and CPU if the user doesn't navigate to the prerendered page", "JavaScript runs in the hidden context — analytics and side effects must handle prerender activation", "Chrome-only (as of 2025); other browsers support prefetch but not full prerender"]
+        cons: ["Wastes bandwidth and CPU if the user doesn't navigate to the prerendered page", "JavaScript runs in the hidden context — analytics and side effects must handle prerender activation", "Full prerender works only in Chrome, Edge, and other Chromium browsers (as of December 2026). Safari 27.3 supports speculation rules for prefetch only"]
     },
-    related: ["critical-rendering-path", "render-blocking", "lcp", "preload-prefetch-preconnect", "service-worker-lifecycle"]
+    related: ["critical-rendering-path", "render-blocking", "lcp", "preload-prefetch-preconnect", "service-worker-lifecycle"],
+    source: { title: "Chrome for Developers: Prerender pages in Chrome", url: "https://developer.chrome.com/docs/web-platform/prerender-pages" }
 },
 // ── Bundling & modules (5) ──────────────────────────────────────────────────
 
@@ -2061,11 +2114,11 @@ const TERMS = [
     tagline: "Removing dead exports from a bundle at build time",
     category: "bundling",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes shake{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}</style><g style="transform-origin:60px 60px;animation:shake 2s ease-in-out infinite"><polygon points="60,12 90,55 75,55 88,85 65,85 65,108 55,108 55,85 32,85 45,55 30,55" fill="var(--diagram-ink)" opacity="0.85"/><line x1="38" y1="42" x2="25" y2="30" stroke="var(--diagram-ink)" stroke-width="3" opacity="0.5"/><line x1="82" y1="42" x2="95" y2="30" stroke="var(--diagram-ink)" stroke-width="3" opacity="0.5"/><circle cx="22" cy="27" r="5" fill="var(--diagram-ink)" opacity="0.4"/><circle cx="98" cy="27" r="5" fill="var(--diagram-ink)" opacity="0.4"/></g></svg>`,
-    definition: `Tree shaking is a dead-code elimination technique used by bundlers like Rollup and webpack to remove exports that are never imported anywhere in the application. It relies on the static structure of ES modules — \`import\` and \`export\` statements must appear at the top level, which lets the bundler build a complete dependency graph before executing any code.\n\nFor tree shaking to work, modules must be marked as side-effect-free (via \`"sideEffects": false\` in package.json), written as ES modules rather than CommonJS, and their exports must not be accessed dynamically. Bundlers mark unreachable exports, then minifiers like Terser strip them. CommonJS and dynamic property access both defeat this analysis.`,
+    definition: `Tree shaking is a dead-code elimination technique used by bundlers like Rollup and webpack to remove exports that are never imported anywhere in the application. It relies on the static structure of ES modules — \`import\` and \`export\` statements must appear at the top level, which lets the bundler build a complete dependency graph before executing any code.\n\nTree shaking works best when modules are written as ES modules rather than CommonJS and their exports are not accessed dynamically. Marking a package as side-effect-free (via \`"sideEffects": false\` in package.json) is an optional hint that lets the bundler skip whole unused files. Bundlers mark unreachable exports, then minifiers like Terser strip them. CommonJS and dynamic property access limit this analysis, although webpack 5 can remove some unused CommonJS exports.`,
     analogy: `It's like shaking a real tree — only the leaves that aren't firmly attached fall off. Dead exports are the loose leaves: if nothing holds onto them (imports them), they drop out of the final bundle. Leaves with strong connections (actual usages) stay attached.`,
     examples: [
         { title: "Named export elimination", text: "A utility library exports 40 helpers but your app only imports 3. With proper ES module authoring and sideEffects:false, the bundler emits only those 3 functions — the other 37 never appear in the output." },
-        { title: "CommonJS defeats tree shaking", text: "Importing from a CJS module like `const _ = require('lodash')` bundles the entire library because bundlers can't statically determine which properties are used at runtime." }
+        { title: "CommonJS limits tree shaking", text: "Importing from a CJS module like `const _ = require('lodash')` usually bundles the entire library because bundlers often can't determine which properties are used at runtime." }
     ],
     useCases: [
         "Reducing bundle size when using large utility libraries with named exports",
@@ -2080,11 +2133,12 @@ const TERMS = [
         ],
         cons: [
             "Side-effectful modules (CSS-in-JS, polyfills) break the analysis and must be explicitly marked",
-            "CommonJS interop prevents elimination — many npm packages still ship only CJS",
+            "CommonJS packages limit what a bundler can remove",
             "Dynamic access patterns like `obj[key]` prevent the static analysis tree shaking needs"
         ]
     },
-    related: ["code-splitting", "dynamic-import", "module-federation"]
+    related: ["code-splitting", "dynamic-import", "module-federation"],
+    source: { title: "webpack: Tree shaking", url: "https://webpack.js.org/guides/tree-shaking/" }
 },
 
 {
@@ -2096,7 +2150,7 @@ const TERMS = [
     definition: `Code splitting breaks a monolithic JavaScript bundle into smaller chunks that can be loaded independently. The browser only downloads the code it needs for the current view, reducing initial parse and execution time. Bundlers support several splitting strategies: route-based (a chunk per page), component-based (lazy-load heavy UI), and vendor splitting (third-party libraries in a separate long-cached chunk).\n\nEffective splitting requires understanding the dependency graph. Splitting too aggressively creates waterfall requests; splitting too coarsely wastes the gain. Most frameworks handle route-level splitting automatically; component-level splitting is done manually with \`React.lazy\` or equivalent. Preloading adjacent route chunks on hover bridges the gap between lazy loading and perceived speed.`,
     analogy: `Think of a restaurant menu split into sections — appetizers, mains, desserts. You don't need to read the dessert section to order a starter. Code splitting lets the browser fetch only the "section" it needs right now, then grab others when the user navigates there.`,
     examples: [
-        { title: "Route-based splitting in Next.js", text: "Each page component in a Next.js app automatically becomes its own chunk. Navigating to /dashboard only downloads dashboard code — the /settings chunk stays unloaded until needed." },
+        { title: "Route-based splitting in Next.js", text: "Next.js automatically splits client code by route. Opening /dashboard loads the code for that route. Next.js can also prefetch /settings in the background when a link to it enters the viewport." },
         { title: "Heavy component lazy loading", text: "A rich text editor imported via React.lazy loads its chunk only when the user opens an editor pane. The landing page parse time drops because the editor's dependencies never load on initial visit." }
     ],
     useCases: [
@@ -2116,7 +2170,8 @@ const TERMS = [
             "Chunk boundary decisions require ongoing tuning as the app grows"
         ]
     },
-    related: ["tree-shaking", "dynamic-import", "render-blocking", "preload-prefetch-preconnect"]
+    related: ["tree-shaking", "dynamic-import", "render-blocking", "preload-prefetch-preconnect"],
+    source: { title: "webpack: Code splitting", url: "https://webpack.js.org/guides/code-splitting/" }
 },
 
 {
@@ -2125,7 +2180,7 @@ const TERMS = [
     tagline: "Using import() to load modules at runtime and control chunk boundaries",
     category: "bundling",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes drop{0%{transform:translateY(-18px);opacity:0}60%{opacity:1}100%{transform:translateY(0);opacity:1}}</style><rect x="30" y="65" width="60" height="40" rx="5" fill="var(--diagram-ink)" opacity="0.75"/><rect x="42" y="75" width="36" height="6" rx="2" fill="var(--diagram-ink)" opacity="0.35"/><rect x="42" y="87" width="24" height="6" rx="2" fill="var(--diagram-ink)" opacity="0.35"/><g style="animation:drop 2s ease-in-out infinite"><polygon points="60,15 72,38 66,38 66,58 54,58 54,38 48,38" fill="var(--diagram-ink)" opacity="0.9"/></g></svg>`,
-    definition: `The dynamic \`import()\` expression is a browser-native API that returns a Promise resolving to a module's exports. Unlike static \`import\` declarations, it can appear anywhere in code and accept runtime-computed paths. Bundlers detect \`import()\` calls and automatically create a separate chunk for the imported module and all its dependencies, which the browser fetches only when that call executes.\n\nThe chunk boundary is implicit — whatever you put inside \`import()\` becomes the root of a new chunk. Bundler magic comments like \`/* webpackChunkName: "editor" */\` and \`/* @vite-ignore */\` let you name chunks or suppress warnings. Misuse — such as calling \`import()\` inside a loop with dynamic keys — generates one chunk per unique path and can balloon the number of network requests.`,
+    definition: `The dynamic \`import()\` expression is a browser-native API that returns a Promise resolving to a module's exports. Unlike static \`import\` declarations, it can appear anywhere in code and accept runtime-computed paths, although bundlers need part of the path to be fixed. Bundlers detect \`import()\` calls and automatically create a separate chunk for the imported module and all its dependencies, which the browser fetches only when that call executes.\n\nThe chunk boundary is implicit — whatever you put inside \`import()\` becomes the root of a new chunk. Bundler magic comments like \`/* webpackChunkName: "editor" */\` and \`/* @vite-ignore */\` let you name chunks or suppress warnings. A partly dynamic path, such as a folder name plus a variable, makes webpack include every file that could match. By default each file gets its own chunk. Calling \`import()\` for many of them in a loop can cause many network requests.`,
     analogy: `It's like ordering a book from a library rather than carrying the whole library in your bag. You walk in with just what you need, and only retrieve the specific volume when you're ready to read it. The library (bundler) already split the collection into individual books (chunks) so retrieval is fast.`,
     examples: [
         { title: "React.lazy under the hood", text: "React.lazy(() => import('./HeavyChart')) wraps the dynamic import in a Suspense-aware wrapper. The bundler splits HeavyChart and all its dependencies into a separate chunk fetched only when the component first renders." },
@@ -2148,7 +2203,8 @@ const TERMS = [
             "Each split point adds at least one additional round trip on a cold cache"
         ]
     },
-    related: ["code-splitting", "tree-shaking", "render-blocking", "preload-prefetch-preconnect", "suspense-boundaries"]
+    related: ["code-splitting", "tree-shaking", "render-blocking", "preload-prefetch-preconnect", "suspense-boundaries"],
+    source: { title: "MDN: import()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import" }
 },
 
 {
@@ -2157,10 +2213,10 @@ const TERMS = [
     tagline: "Sharing live code between separately deployed JavaScript applications at runtime",
     category: "bundling",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes pulse{0%,100%{r:5}50%{r:7}}</style><circle cx="60" cy="60" r="10" fill="var(--diagram-ink)" opacity="0.9"/><circle cx="20" cy="30" r="8" fill="var(--diagram-ink)" opacity="0.7"/><circle cx="100" cy="30" r="8" fill="var(--diagram-ink)" opacity="0.7"/><circle cx="20" cy="90" r="8" fill="var(--diagram-ink)" opacity="0.7"/><circle cx="100" cy="90" r="8" fill="var(--diagram-ink)" opacity="0.7"/><line x1="28" y1="35" x2="52" y2="54" stroke="var(--diagram-ink)" stroke-width="2" opacity="0.5"/><line x1="92" y1="35" x2="68" y2="54" stroke="var(--diagram-ink)" stroke-width="2" opacity="0.5"/><line x1="28" y1="85" x2="52" y2="66" stroke="var(--diagram-ink)" stroke-width="2" opacity="0.5"/><line x1="92" y1="85" x2="68" y2="66" stroke="var(--diagram-ink)" stroke-width="2" opacity="0.5"/><circle cx="60" cy="60" r="5" fill="var(--diagram-ink)" style="animation:pulse 2s ease-in-out infinite"/></svg>`,
-    definition: `Module Federation, introduced in webpack 5, allows independently deployed JavaScript applications to expose and consume each other's modules at runtime. Each app declares what it shares (remotes) and what it exposes (modules), and the consuming app fetches those chunks directly from the provider's CDN or server — no re-bundling required. This makes it possible to update a shared component in one app without redeploying all consumers.\n\nFederation is the primary technical mechanism behind many micro-frontend architectures. Shared dependencies (like React) can be declared as singletons to prevent version conflicts and duplicate downloads. The main challenge is version negotiation: mismatched shared library versions can silently load two copies or throw at runtime if strict version ranges are configured.`,
+    definition: `Module Federation, introduced in webpack 5, allows independently deployed JavaScript applications to expose and consume each other's modules at runtime. Each app declares the modules it offers (exposes), the other apps it loads from (remotes), and the libraries it shares (shared). The consuming app fetches those chunks directly from the provider's CDN or server — no re-bundling required. This makes it possible to update a shared component in one app without redeploying all consumers.\n\nFederation is the primary technical mechanism behind many micro-frontend architectures. Shared dependencies (like React) can be declared as singletons to prevent version conflicts and duplicate downloads. The main challenge is version negotiation: mismatched shared library versions can silently load two copies or throw at runtime if strict version ranges are configured.`,
     analogy: `It's like a network of stores that share a common stockroom. Each store manages its own storefront, but they all pull certain products from the same central warehouse rather than stocking their own copies. Restocking the warehouse updates every store simultaneously.`,
     examples: [
-        { title: "Shared design system", text: "A company's header and nav component is maintained in one repo, exposed as a federated module, and consumed by five separate product apps. Updating the nav in the host app immediately changes the nav in all consumers without any redeployment." },
+        { title: "Shared design system", text: "A company's header and nav component is maintained in one repo, exposed as a federated module, and consumed by five separate product apps. When the team deploys a new version of the nav, the other apps load it at runtime without being redeployed." },
         { title: "Independent team deploys", text: "A checkout app team deploys their widget independently and exposes it as a remote. The shell app fetches the checkout chunk at runtime — teams ship on their own schedules with no build-time coupling." }
     ],
     useCases: [
@@ -2180,7 +2236,8 @@ const TERMS = [
             "Increases operational complexity — each remote is now a runtime dependency"
         ]
     },
-    related: ["code-splitting", "dynamic-import", "micro-frontends", "tree-shaking"]
+    related: ["code-splitting", "dynamic-import", "micro-frontends", "tree-shaking"],
+    source: { title: "webpack: Module Federation", url: "https://webpack.js.org/concepts/module-federation/" }
 },
 
 {
@@ -2189,11 +2246,11 @@ const TERMS = [
     tagline: "Running near-native binary code in the browser alongside JavaScript",
     category: "bundling",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes scan{0%{transform:translateY(0)}50%{transform:translateY(50px)}100%{transform:translateY(0)}}</style><rect x="18" y="18" width="84" height="84" rx="6" fill="none" stroke="var(--diagram-ink)" stroke-width="4" opacity="0.7"/><text x="28" y="52" font-family="monospace" font-size="13" fill="var(--diagram-ink)" opacity="0.9">01 10</text><text x="28" y="68" font-family="monospace" font-size="13" fill="var(--diagram-ink)" opacity="0.9">11 00</text><text x="28" y="84" font-family="monospace" font-size="13" fill="var(--diagram-ink)" opacity="0.9">10 01</text><rect x="18" y="18" width="84" height="6" rx="3" fill="var(--diagram-ink)" opacity="0.35" style="animation:scan 3s ease-in-out infinite"/></svg>`,
-    definition: `WebAssembly (Wasm) is a binary instruction format that browsers execute at near-native speed inside a sandboxed virtual machine. Code written in C, C++, Rust, Go, or other compiled languages is compiled to a \`.wasm\` binary, which the browser loads via the \`WebAssembly\` JS API or \`<script type="module">\`. Wasm modules export functions that JavaScript can call directly, and vice versa.\n\nIntegrating Wasm into a frontend build requires a toolchain step (Emscripten for C/C++, wasm-pack for Rust) to produce the \`.wasm\` file plus a JS glue file. Modern bundlers like webpack and Vite treat \`.wasm\` as a module type and handle the async instantiation. The performance gain is most pronounced for CPU-bound tasks — image processing, codecs, cryptography, physics simulations — but Wasm has no direct DOM access and must communicate with JS through its linear memory.`,
+    definition: `WebAssembly (Wasm) is a binary instruction format that browsers execute at near-native speed inside a sandboxed virtual machine. Code written in C, C++, Rust, Go, or other compiled languages is compiled to a \`.wasm\` binary, which the browser loads via the \`WebAssembly\` JS API. Loading it directly with \`<script type="module">\` does not yet work in all major browsers. Wasm modules export functions that JavaScript can call directly, and vice versa.\n\nIntegrating Wasm into a frontend build requires a toolchain step (Emscripten for C/C++, wasm-pack for Rust) to produce the \`.wasm\` file plus a JS glue file. Modern bundlers like webpack and Vite treat \`.wasm\` as a module type and handle the async instantiation. The performance gain is most pronounced for CPU-bound tasks — image processing, codecs, cryptography, physics simulations — but Wasm has no direct DOM access and must call JS to change the page. The two sides exchange data through function calls and shared linear memory.`,
     analogy: `It's like hiring a specialist contractor for a task your general crew isn't fast at. JavaScript handles the overall project coordination, but when you need a wall drilled through concrete, the Wasm specialist does that part in a fraction of the time.`,
     examples: [
-        { title: "Image codec in the browser", text: "Squoosh uses a Wasm-compiled image encoder to run AVIF and WebP compression fully client-side at speeds comparable to native tooling, without any server round trip." },
-        { title: "Rust-powered parser", text: "A markdown editor compiles its parsing and syntax-highlighting logic to Wasm via wasm-pack. Keypress-to-highlight latency drops from ~40ms (JS) to ~4ms on large documents." }
+        { title: "Image codec in the browser", text: "Squoosh uses a Wasm-compiled image encoder to run AVIF and WebP compression in the browser, without sending the image to a server." },
+        { title: "Rust-powered parser", text: "A markdown editor can compile its parsing and syntax-highlighting logic from Rust to Wasm via wasm-pack, then call it from JavaScript as the user types." }
     ],
     useCases: [
         "CPU-intensive tasks: image/video processing, audio codecs, compression, cryptography",
@@ -2212,7 +2269,8 @@ const TERMS = [
             "Toolchain complexity is high; build times grow with large native codebases"
         ]
     },
-    related: ["code-splitting", "dynamic-import", "offscreencanvas", "workers-vs-service-workers"]
+    related: ["code-splitting", "dynamic-import", "offscreencanvas", "workers-vs-service-workers"],
+    source: { title: "MDN: WebAssembly concepts", url: "https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/Concepts" }
 },
 
 // ── Data & caching (14) ─────────────────────────────────────────────────────
@@ -2223,7 +2281,7 @@ const TERMS = [
     tagline: "A low-level transactional key-value store built into the browser",
     category: "data",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes stack{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}</style><ellipse cx="60" cy="32" rx="38" ry="12" fill="var(--diagram-ink)" opacity="0.8"/><rect x="22" y="32" width="76" height="18" fill="var(--diagram-ink)" opacity="0.65"/><ellipse cx="60" cy="50" rx="38" ry="12" fill="var(--diagram-ink)" opacity="0.65"/><rect x="22" y="50" width="76" height="18" fill="var(--diagram-ink)" opacity="0.5"/><ellipse cx="60" cy="68" rx="38" ry="12" fill="var(--diagram-ink)" opacity="0.5"/><rect x="22" y="68" width="76" height="18" fill="var(--diagram-ink)" opacity="0.35"/><ellipse cx="60" cy="86" rx="38" ry="12" fill="var(--diagram-ink)" opacity="0.35" style="animation:stack 2s ease-in-out infinite"/></svg>`,
-    definition: `IndexedDB is a browser-native object store for structured data. Unlike localStorage, it holds arbitrary JavaScript values (including Blobs and ArrayBuffers), supports indexes for fast queries, and wraps every operation in ACID transactions. Storage quotas are generous — typically 50–80% of available disk — making it suitable for caching API responses, storing user-generated content, and enabling offline-first apps.\n\nAll IndexedDB operations are asynchronous and callback-based in the raw API, which makes it verbose. Libraries like Dexie.js or idb provide Promise-based wrappers. Schema migrations happen through the \`onupgradeneeded\` event, which fires only when the database version number increases. Failing to handle version upgrades correctly can leave users with a corrupted or inaccessible database across app updates.`,
+    definition: `IndexedDB is a browser-native object store for structured data. Unlike localStorage, it holds arbitrary JavaScript values (including Blobs and ArrayBuffers), supports indexes for fast queries, and runs every read and write inside a transaction. Storage limits are large but differ by browser. Chrome, Edge, and Safari allow one site up to about 60% of total disk size. Firefox allows 10% or 10 GiB by default, whichever is smaller. This makes it suitable for caching API responses, storing user-generated content, and enabling offline-first apps.\n\nAll IndexedDB operations are asynchronous and report results through events in the raw API, which makes it verbose. Libraries like Dexie.js or idb provide Promise-based wrappers. Schema migrations happen through the \`onupgradeneeded\` event, which fires when the database is created or its version number increases. Failing to handle version upgrades correctly can leave users unable to open the database after an app update.`,
     analogy: `Think of IndexedDB as a filing cabinet inside the browser. Each drawer (object store) holds folders (records) you can label with indexes for quick retrieval. Unlike a sticky note (localStorage), the cabinet can hold whole documents, photos, and binary files.`,
     examples: [
         { title: "Offline document cache", text: "A note-taking app stores all notes in IndexedDB on every save. When the user opens the app offline, it reads directly from the local store and queues sync operations for when connectivity returns." },
@@ -2246,7 +2304,8 @@ const TERMS = [
             "Schema migrations require careful versioning or users may lose their local data"
         ]
     },
-    related: ["service-worker-lifecycle", "cache-invalidation", "offline-conflict", "stale-while-revalidate"]
+    related: ["service-worker-lifecycle", "cache-invalidation", "offline-conflict", "stale-while-revalidate"],
+    source: { title: "MDN: IndexedDB API", url: "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API" }
 },
 
 {
@@ -2255,7 +2314,7 @@ const TERMS = [
     tagline: "The install, activate, and fetch phases that trip up most implementations",
     category: "data",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style><circle cx="60" cy="60" r="28" fill="none" stroke="var(--diagram-ink)" stroke-width="5" opacity="0.7" stroke-dasharray="44 44" style="animation:spin 4s linear infinite;transform-origin:60px 60px"/><circle cx="60" cy="60" r="12" fill="var(--diagram-ink)" opacity="0.8"/><circle cx="60" cy="32" r="6" fill="var(--diagram-ink)" opacity="0.9"/><circle cx="83" cy="74" r="6" fill="var(--diagram-ink)" opacity="0.9"/><circle cx="37" cy="74" r="6" fill="var(--diagram-ink)" opacity="0.9"/></svg>`,
-    definition: `A service worker moves through three lifecycle phases: install, activate, and fetch interception. The most common trap is the waiting state — a new service worker installs but won't activate until all tabs using the old worker are closed, because the old worker holds a claim over open clients. Calling \`self.skipWaiting()\` in the install event bypasses this, but can cause a client running old app code to receive responses cached by new worker logic.\n\nA second trap is stale cache on activation: the activate phase is the correct place to delete old caches (not install), because other open tabs may still need the old cache until they reload. A third trap is scope — a worker registered at \`/admin/sw.js\` only intercepts requests under \`/admin/\`. Missing the correct scope silently leaves requests unintercepted with no error.`,
+    definition: `A service worker moves through three lifecycle phases: install, activate, and fetch interception. The most common trap is the waiting state — a new service worker installs but won't activate until all tabs using the old worker are closed, because the old worker holds a claim over open clients. Calling \`self.skipWaiting()\` in the install event bypasses this, but can cause a client running old app code to receive responses cached by new worker logic.\n\nA second trap is stale cache on activation: the activate phase is the correct place to delete old caches (not install), because other open tabs may still need the old cache until they reload. A third trap is scope — a worker registered at \`/admin/sw.js\` only controls pages under \`/admin/\` by default. It can intercept any request that those pages make, but it never sees requests from pages outside its scope, and the browser shows no error.`,
     analogy: `It's like rotating security guards at a building. The new guard (install) arrives and waits in the lobby. The old guard stays on duty until all visitors from their shift leave. Only then does the new guard take over (activate) and change the access rules.`,
     examples: [
         { title: "skipWaiting mismatch", text: "An app deploys a new worker that changes cache key prefixes. Using skipWaiting activates it immediately, but tabs still running old HTML request cached assets under old keys — they get fetch misses and broken pages until reloaded." },
@@ -2263,7 +2322,7 @@ const TERMS = [
     ],
     useCases: [
         "Offline-first PWAs that need to serve cached assets when the network is unavailable",
-        "Background sync: queuing failed requests during offline periods and replaying them on reconnect",
+        "Background sync: queuing failed requests while offline and replaying them on reconnect (not supported in Safari or Firefox)",
         "Push notifications: keeping the worker registered to receive push events even when the app is closed"
     ],
     tradeoffs: {
@@ -2278,7 +2337,8 @@ const TERMS = [
             "Stale service worker bugs are hard to reproduce locally but common in production deploys"
         ]
     },
-    related: ["cache-invalidation", "stale-while-revalidate", "indexeddb", "offline-conflict", "workers-vs-service-workers"]
+    related: ["cache-invalidation", "stale-while-revalidate", "indexeddb", "offline-conflict", "workers-vs-service-workers"],
+    source: { title: "web.dev: The service worker lifecycle", url: "https://web.dev/articles/service-worker-lifecycle" }
 },
 
 {
@@ -2290,7 +2350,7 @@ const TERMS = [
     definition: `Cache invalidation decides when a stored response should be considered stale and replaced. The main strategies are: time-based expiry (TTL), where the cache discards entries after a fixed duration; event-based invalidation, where a mutation explicitly purges related cache keys; and versioned URLs, where changing the URL (with a content hash) makes the old entry unreachable without explicit deletion. Each strategy has different consistency guarantees and operational overhead.\n\nPurging by key is simple but requires knowing exactly which keys a mutation affects — hard in systems with complex dependencies. Versioned URLs work perfectly for immutable assets but can't be used for API responses. Stale-while-revalidate blends TTL and freshness by serving the stale entry immediately while fetching a replacement in the background.`,
     analogy: `Imagine a whiteboard full of last week's meeting notes. Time-based expiry is erasing the board every Friday. Event-based invalidation is erasing specific notes the moment a decision changes. Versioned URLs are writing the meeting date on each note — the old notes don't vanish, they're just never referenced again.`,
     examples: [
-        { title: "Content-hash asset URLs", text: "Webpack appends a hash to bundle filenames (`main.a3f9c2.js`). CDNs cache these forever with `Cache-Control: max-age=31536000, immutable` — a new deploy generates a new hash, making old URLs obsolete without any purge." },
+        { title: "Content-hash asset URLs", text: "Webpack can add a content hash to bundle filenames (`main.a3f9c2.js`) through its `[contenthash]` setting. CDNs can cache these files for a year with `Cache-Control: max-age=31536000, immutable` — a new deploy generates a new hash, making old URLs obsolete without any purge." },
         { title: "Mutation-triggered purge", text: "A CMS API clears the Redis cache key `page:/blog/post-slug` when a post is published. All subsequent requests hit origin once, then cache the fresh response." }
     ],
     useCases: [
@@ -2301,7 +2361,7 @@ const TERMS = [
     tradeoffs: {
         pros: [
             "Correct invalidation means users always see consistent data without sacrificing speed",
-            "Immutable versioned URLs allow infinite CDN TTLs, maximally reducing origin load",
+            "Immutable versioned URLs allow very long CDN TTLs, which reduces origin load",
             "Event-driven invalidation provides real-time consistency for mutation-heavy data"
         ],
         cons: [
@@ -2310,7 +2370,8 @@ const TERMS = [
             "Distributed caches (CDN + browser + service worker) require purging at every layer"
         ]
     },
-    related: ["stale-while-revalidate", "etag-cache-control", "service-worker-lifecycle", "indexeddb"]
+    related: ["stale-while-revalidate", "etag-cache-control", "service-worker-lifecycle", "indexeddb"],
+    source: { title: "MDN: HTTP caching", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching" }
 },
 
 {
@@ -2319,11 +2380,11 @@ const TERMS = [
     tagline: "Serve a cached response immediately while fetching a fresh one in the background",
     category: "data",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes refresh{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style><rect x="22" y="42" width="52" height="36" rx="5" fill="var(--diagram-ink)" opacity="0.8"/><rect x="30" y="50" width="36" height="6" rx="2" fill="var(--diagram-ink)" opacity="0.35"/><rect x="30" y="62" width="22" height="6" rx="2" fill="var(--diagram-ink)" opacity="0.35"/><path d="M88,38 A20,20 0 1 1 68,58" fill="none" stroke="var(--diagram-ink)" stroke-width="4" stroke-linecap="round" opacity="0.7" style="transform-origin:88px 58px;animation:refresh 3s linear infinite"/><polygon points="88,34 82,44 94,44" fill="var(--diagram-ink)" opacity="0.7"/></svg>`,
-    definition: `Stale-while-revalidate (SWR) is a caching strategy where the cache returns the stored response immediately — even if it is past its freshness threshold — and simultaneously issues a background request to fetch a new version. When the fresh response arrives, the cache updates for the next request. This trades perfect freshness for zero additional latency on the critical path.\n\nIt is expressed in HTTP headers as \`Cache-Control: max-age=60, stale-while-revalidate=300\`, meaning the browser treats responses as fresh for 60 seconds, serves stale responses for up to 5 more minutes while revalidating in the background, and only blocks on a network request after 6 minutes. The pattern is also the namesake of the SWR and React Query data-fetching libraries, which apply it to client-side API requests.`,
+    definition: `Stale-while-revalidate (SWR) is a caching strategy where the cache returns the stored response immediately — even if it is past its freshness threshold — and simultaneously issues a background request to fetch a new version. When the fresh response arrives, the cache updates for the next request. This trades perfect freshness for zero additional latency on the critical path.\n\nIt is expressed in HTTP headers as \`Cache-Control: max-age=60, stale-while-revalidate=300\`, meaning the browser treats responses as fresh for 60 seconds, serves stale responses for up to 5 more minutes while revalidating in the background, and only blocks on a network request after 6 minutes. The SWR data-fetching library takes its name from the pattern. SWR and React Query (now TanStack Query) both apply it to client-side API requests.`,
     analogy: `It's like a newspaper delivered to your door each morning. You read yesterday's edition immediately while today's is still being printed. By the time you'd normally feel the information gap, the fresh edition has arrived — and you never had to wait at the door.`,
     examples: [
-        { title: "HTTP cache header", text: "A news site serves article lists with `Cache-Control: max-age=30, stale-while-revalidate=86400`. Users get an instant cache hit and see content at most 30 seconds old. Background revalidation keeps the cache warm without ever blocking page load." },
-        { title: "React Query default behavior", text: "React Query's `staleTime` defaults to 0 and `cacheTime` to 5 minutes. Navigating back to a cached query shows old data instantly while refetching silently — the UI updates when the fresh data resolves." }
+        { title: "HTTP cache header", text: "A news site serves article lists with `Cache-Control: max-age=30, stale-while-revalidate=86400`. Cached copies up to 30 seconds old count as fresh. For the next 24 hours, a reader can get an older copy at once while the cache fetches a new one, so the first visitor after a quiet period may see an old list." },
+        { title: "React Query default behavior", text: "React Query's `staleTime` defaults to 0, and `gcTime` (called `cacheTime` before version 5) defaults to 5 minutes. Navigating back to a cached query shows old data instantly while refetching silently — the UI updates when the fresh data resolves." }
     ],
     useCases: [
         "Content that changes periodically but where showing data seconds out of date is acceptable",
@@ -2332,7 +2393,7 @@ const TERMS = [
     ],
     tradeoffs: {
         pros: [
-            "Eliminates perceived latency — users always get an immediate response",
+            "Hides latency: users get an immediate response while a cached copy is inside the allowed window",
             "Background revalidation keeps data fresh without blocking the user",
             "Simple to configure via a single Cache-Control directive"
         ],
@@ -2342,7 +2403,8 @@ const TERMS = [
             "Not suitable for data requiring strict consistency (financial balances, inventory)"
         ]
     },
-    related: ["cache-invalidation", "etag-cache-control", "service-worker-lifecycle", "offline-conflict"]
+    related: ["cache-invalidation", "etag-cache-control", "service-worker-lifecycle", "offline-conflict"],
+    source: { title: "RFC 5861: HTTP Cache-Control extensions for stale content", url: "https://datatracker.ietf.org/doc/html/rfc5861" }
 },
 
 {
@@ -2351,7 +2413,7 @@ const TERMS = [
     tagline: "The two independent axes of HTTP caching: when to reuse vs. how to revalidate",
     category: "data",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}</style><rect x="15" y="25" width="40" height="30" rx="5" fill="var(--diagram-ink)" opacity="0.8"/><text x="24" y="46" font-family="monospace" font-size="11" fill="white" opacity="0.9">ETag</text><rect x="65" y="25" width="40" height="30" rx="5" fill="var(--diagram-ink)" opacity="0.6"/><text x="68" y="46" font-family="monospace" font-size="9" fill="white" opacity="0.9">Cache-C</text><line x1="55" y1="40" x2="65" y2="40" stroke="var(--diagram-ink)" stroke-width="2" stroke-dasharray="4 2" opacity="0.6"/><rect x="30" y="72" width="60" height="26" rx="5" fill="var(--diagram-ink)" opacity="0.45"/><text x="38" y="90" font-family="monospace" font-size="10" fill="white" opacity="0.85">304 / 200</text><line x1="35" y1="55" x2="48" y2="72" stroke="var(--diagram-ink)" stroke-width="2" opacity="0.5" style="animation:blink 2s ease-in-out infinite"/><line x1="85" y1="55" x2="72" y2="72" stroke="var(--diagram-ink)" stroke-width="2" opacity="0.5" style="animation:blink 2s ease-in-out infinite"/></svg>`,
-    definition: `Cache-Control headers tell the browser and CDN how long a response may be reused without contacting the origin (\`max-age\`), whether it may be shared across users (\`public\` / \`private\`), and whether it should never be stored (\`no-store\`). ETags are a separate mechanism for conditional revalidation: the server attaches a hash of the response body; on subsequent requests the browser sends \`If-None-Match: <etag>\` and the server returns 304 Not Modified if the content hasn't changed, saving response body transfer.\n\nThey operate independently. Cache-Control answers "should I even ask?" ETags answer "if I ask, did anything change?" The most efficient combination is a short \`max-age\` for freshness control paired with an ETag so revalidation only transfers the body when it actually changed.`,
+    definition: `Cache-Control headers tell the browser and CDN how long a response may be reused without contacting the origin (\`max-age\`), whether it may be shared across users (\`public\` / \`private\`), and whether it should never be stored (\`no-store\`). ETags are a separate mechanism for conditional revalidation: the server attaches an identifier for that version of the response, often a hash of the content; on subsequent requests the browser sends \`If-None-Match: <etag>\` and the server returns 304 Not Modified if the content hasn't changed, saving response body transfer.\n\nThey operate independently. Cache-Control answers "should I even ask?" ETags answer "if I ask, did anything change?" The most efficient combination is a short \`max-age\` for freshness control paired with an ETag so revalidation only transfers the body when it actually changed.`,
     analogy: `Cache-Control is the expiry date printed on food packaging — it tells you whether to bother checking. An ETag is like sniffing the food once the date has passed. If it still smells the same, you get a 304: "still good, don't send a new carton."`,
     examples: [
         { title: "API response freshness", text: "A user profile endpoint sets `Cache-Control: private, max-age=300` with an ETag. Within 5 minutes, the browser reuses the cached response. After 5 minutes, it sends `If-None-Match` — if the profile unchanged, the server returns 304 and the browser reuses the cached body, saving bandwidth." },
@@ -2369,12 +2431,13 @@ const TERMS = [
             "Combined, they minimize both bandwidth and latency across the full request lifecycle"
         ],
         cons: [
-            "ETag computation adds CPU overhead on the server for every cacheable response",
-            "Private ETags in shared caches can leak information about user-specific responses",
+            "Hashing content to make an ETag adds work on the server",
+            "Personalized responses can leak to other users through shared caches unless they are marked `private`",
             "CDN and browser caches may interpret Cache-Control directives differently"
         ]
     },
-    related: ["cache-invalidation", "stale-while-revalidate", "http3-quic", "preload-prefetch-preconnect"]
+    related: ["cache-invalidation", "stale-while-revalidate", "http3-quic", "preload-prefetch-preconnect"],
+    source: { title: "MDN: HTTP caching", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching" }
 },
 
 {
@@ -2386,8 +2449,8 @@ const TERMS = [
     definition: `HTTP/3 runs on QUIC, a transport protocol built on UDP rather than TCP. HTTP/2 multiplexes multiple streams over one TCP connection, but TCP's reliability model means a single lost packet stalls all streams until it is retransmitted — head-of-line blocking at the transport layer. QUIC treats each stream independently: a lost packet only pauses the specific stream it belongs to, not the entire connection.\n\nQUIC also embeds TLS 1.3 in the handshake, reducing connection establishment from 2+ round trips (TCP + TLS) to a single round trip, or zero round trips for returning connections using session resumption. This is meaningful for mobile users who frequently change networks — QUIC connections survive IP address changes via connection IDs, while TCP connections must restart.`,
     analogy: `HTTP/2 over TCP is like shipping multiple packages in one truck but having a rule that if any box is damaged, the whole truck waits at a rest stop. QUIC is like using separate motorcycles — one getting a flat doesn't delay the others.`,
     examples: [
-        { title: "Mobile network switching", text: "A user switches from WiFi to cellular mid-request. A QUIC connection migrates transparently using its connection ID. A TCP connection tears down and the browser must restart the TLS handshake, adding 100–300ms latency." },
-        { title: "Google Fonts loading", text: "Google serves all its APIs over QUIC. Fetching 3 font weights in one QUIC connection means a packet loss for font 2 doesn't delay font 3, where on HTTP/2 over TCP it would." }
+        { title: "Mobile network switching", text: "A user switches from WiFi to cellular mid-request. A QUIC connection migrates transparently using its connection ID. A TCP connection tears down and the browser must repeat the TCP and TLS handshakes, which adds round trips." },
+        { title: "Loading several fonts", text: "A page fetches three font weights over one QUIC connection. A lost packet for font 2 doesn't delay font 3. On HTTP/2 over TCP, it would." }
     ],
     useCases: [
         "High-latency or lossy networks (mobile, satellite) where TCP retransmission stalls are expensive",
@@ -2402,11 +2465,12 @@ const TERMS = [
         ],
         cons: [
             "UDP traffic is rate-limited or blocked by some corporate firewalls and middleboxes",
-            "QUIC's encryption of all headers makes network debugging harder than TCP",
-            "Server and CDN support is still uneven — fallback to HTTP/2 is common"
+            "QUIC encrypts most of its control data, so network operators can see less than with TCP",
+            "Major browsers support it, but W3Techs found it on only about 42% of websites in December 2026, so fallback to HTTP/2 is common"
         ]
     },
-    related: ["etag-cache-control", "preload-prefetch-preconnect", "priority-hints", "streaming-fetch"]
+    related: ["etag-cache-control", "preload-prefetch-preconnect", "priority-hints", "streaming-fetch"],
+    source: { title: "RFC 9114: HTTP/3", url: "https://www.rfc-editor.org/rfc/rfc9114.html" }
 },
 
 {
@@ -2415,10 +2479,10 @@ const TERMS = [
     tagline: "Telling the browser which resources matter most with the fetchpriority attribute",
     category: "data",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes rise{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.15)}}</style><rect x="20" y="30" width="80" height="14" rx="4" fill="var(--diagram-ink)" opacity="0.9" style="transform-origin:60px 37px;animation:rise 1.5s ease-in-out infinite"/><rect x="20" y="52" width="55" height="14" rx="4" fill="var(--diagram-ink)" opacity="0.65"/><rect x="20" y="74" width="35" height="14" rx="4" fill="var(--diagram-ink)" opacity="0.4"/><rect x="20" y="96" width="18" height="14" rx="4" fill="var(--diagram-ink)" opacity="0.25"/></svg>`,
-    definition: `The \`fetchpriority\` attribute (values: \`high\`, \`low\`, \`auto\`) lets developers override the browser's default resource priority heuristics. Browsers assign priorities based on resource type and position in the document — images are low priority by default, scripts are high. But heuristics can be wrong: the LCP hero image may be below the fold in HTML order yet critical for the score, and an analytics script in the \`<head>\` is high priority but not user-facing.\n\nSetting \`fetchpriority="high"\` on the LCP image and \`fetchpriority="low"\` on below-the-fold images communicates true rendering intent to the browser's resource scheduler. It also applies to \`fetch()\` calls and \`<link rel="preload">\`. Overuse dilutes the signal — every resource marked high effectively means no resource is high.`,
+    definition: `Priority hints are now called the Fetch Priority API. The \`fetchpriority\` attribute (values: \`high\`, \`low\`, \`auto\`) lets developers override the browser's default resource priority heuristics. Browsers assign priorities based on resource type and position in the document — in Chrome, images start low and rise to high only when layout shows that they are in the viewport, and early blocking scripts are high. These defaults can be wrong: the LCP hero image may start loading late, and an analytics script in the \`<head>\` can be high priority but not user-facing.\n\nSetting \`fetchpriority="high"\` on the LCP image and \`fetchpriority="low"\` on below-the-fold images communicates true rendering intent to the browser's resource scheduler. It also applies to \`fetch()\` calls and \`<link rel="preload">\`. Overuse dilutes the signal — every resource marked high effectively means no resource is high.`,
     analogy: `It's like a ticket queue with priority lanes. The default queue is "everyone's equal." Adding fetchpriority is like giving some passengers express boarding. The gate agents (browser scheduler) still control the boarding process, but your hints help them allocate bandwidth to the right passengers first.`,
     examples: [
-        { title: "LCP image promotion", text: "Adding `fetchpriority=\"high\"` to a hero image that the browser initially assigns low priority can improve LCP by 200–400ms on slow connections by moving the request to the high-priority queue before other non-critical assets." },
+        { title: "LCP image promotion", text: "Adding `fetchpriority=\"high\"` to a hero image that the browser initially assigns low priority lets it start at high priority instead of waiting for layout. In a test on the Google Flights page, LCP improved from 2.6 to 1.9 seconds." },
         { title: "Deprioritizing analytics", text: "A `<script src=\"analytics.js\" fetchpriority=\"low\">` defers bandwidth competition from a non-rendering-critical script so the browser can focus bandwidth on render-blocking fonts and stylesheets." }
     ],
     useCases: [
@@ -2438,7 +2502,8 @@ const TERMS = [
             "Cannot override mandatory browser behaviors like parser-blocking scripts"
         ]
     },
-    related: ["preload-prefetch-preconnect", "lcp", "critical-rendering-path", "render-blocking"]
+    related: ["preload-prefetch-preconnect", "lcp", "critical-rendering-path", "render-blocking"],
+    source: { title: "web.dev: Optimize resource loading with the Fetch Priority API", url: "https://web.dev/articles/fetch-priority" }
 },
 
 {
@@ -2447,11 +2512,11 @@ const TERMS = [
     tagline: "Three resource hints with different scopes, priorities, and timing guarantees",
     category: "data",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes forward{0%{transform:translateX(0)}100%{transform:translateX(20px)}}</style><line x1="15" y1="35" x2="80" y2="35" stroke="var(--diagram-ink)" stroke-width="3" opacity="0.9"/><polygon points="78,29 92,35 78,41" fill="var(--diagram-ink)" opacity="0.9" style="animation:forward 1.5s ease-in-out infinite alternate"/><line x1="15" y1="60" x2="65" y2="60" stroke="var(--diagram-ink)" stroke-width="3" opacity="0.6"/><polygon points="63,54 77,60 63,66" fill="var(--diagram-ink)" opacity="0.6" style="animation:forward 2s ease-in-out infinite alternate"/><line x1="15" y1="85" x2="45" y2="85" stroke="var(--diagram-ink)" stroke-width="3" opacity="0.35"/><circle cx="50" cy="85" r="7" fill="none" stroke="var(--diagram-ink)" stroke-width="3" opacity="0.35"/></svg>`,
-    definition: `\`<link rel="preload">\` is a mandatory directive — it tells the browser to fetch a specific resource at high priority for the current page, and the browser must comply. Use it for critical assets discovered late (fonts, hero images fetched from CSS) that would otherwise be delayed. It requires an \`as\` attribute matching the resource type so the browser applies correct security policies and priority.\n\n\`<link rel="prefetch">\` is a hint for likely-needed future navigations, fetched at idle priority. The browser may ignore it under memory pressure. \`<link rel="preconnect">\` warms up the TCP+TLS connection to a third-party origin (e.g., fonts.googleapis.com) without fetching any resource — useful when you know a request is coming but don't yet know the exact URL. \`dns-prefetch\` is a cheaper fallback that only resolves DNS, skipping the TCP handshake.`,
+    definition: `\`<link rel="preload">\` is a mandatory directive — it tells the browser to fetch a specific resource at high priority for the current page, and the browser must comply. Use it for critical assets discovered late (fonts, hero images fetched from CSS) that would otherwise be delayed. It requires an \`as\` attribute matching the resource type so the browser applies correct security policies and priority.\n\n\`<link rel="prefetch">\` is a hint for likely-needed future navigations, fetched at idle priority. It is a suggestion, so the browser does not have to act on it. \`<link rel="preconnect">\` warms up the TCP+TLS connection to a third-party origin (e.g., fonts.googleapis.com) without fetching any resource — useful when you know a request is coming but don't yet know the exact URL. \`dns-prefetch\` is a cheaper fallback that only resolves DNS, skipping the TCP handshake.`,
     analogy: `Preload is booking your taxi the night before a flight — it's committed and confirmed. Prefetch is asking a friend to maybe drive you if they're free. Preconnect is loading your bag and waiting at the door so there's no delay once the taxi arrives.`,
     examples: [
         { title: "Preloading a webfont", text: "`<link rel=\"preload\" href=\"/fonts/Inter.woff2\" as=\"font\" crossorigin>` tells the browser to fetch the font immediately, even before the CSS that references it is parsed, eliminating a common flash-of-invisible-text delay." },
-        { title: "Preconnecting to an API origin", text: "`<link rel=\"preconnect\" href=\"https://api.example.com\">` in the `<head>` ensures the TCP and TLS handshake to the API origin completes before the JavaScript that calls `fetch('https://api.example.com/data')` runs." }
+        { title: "Preconnecting to an API origin", text: "`<link rel=\"preconnect\" href=\"https://api.example.com\" crossorigin>` in the `<head>` asks the browser to start the TCP and TLS handshake early. `crossorigin` is needed because a cross-origin `fetch()` uses CORS. The connection can then be ready before the JavaScript that calls `fetch('https://api.example.com/data')` runs." }
     ],
     useCases: [
         "Preload: late-discovered critical assets (custom fonts, LCP images in CSS background)",
@@ -2465,12 +2530,13 @@ const TERMS = [
             "All three require no JavaScript — purely declarative HTML"
         ],
         cons: [
-            "Unused preloads waste bandwidth and generate console warnings after 3 seconds",
+            "Unused preloads waste bandwidth and trigger a console warning in Chrome about 3 seconds after the page loads",
             "Preconnect to too many origins consumes TCP/TLS handshake resources unnecessarily",
-            "Prefetch is unreliable under memory pressure and should not be used for critical resources"
+            "Prefetch is only a low-priority hint and should not be used for critical resources"
         ]
     },
-    related: ["priority-hints", "render-blocking", "critical-rendering-path", "code-splitting", "dynamic-import"]
+    related: ["priority-hints", "render-blocking", "critical-rendering-path", "code-splitting", "dynamic-import"],
+    source: { title: "web.dev: Assist the browser with resource hints", url: "https://web.dev/learn/performance/resource-hints" }
 },
 
 {
@@ -2479,11 +2545,11 @@ const TERMS = [
     tagline: "Merging divergent local and server state after a connectivity gap",
     category: "data",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes merge{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}</style><rect x="15" y="20" width="35" height="30" rx="5" fill="var(--diagram-ink)" opacity="0.75"/><rect x="70" y="20" width="35" height="30" rx="5" fill="var(--diagram-ink)" opacity="0.55"/><line x1="32" y1="50" x2="52" y2="78" stroke="var(--diagram-ink)" stroke-width="3" opacity="0.6"/><line x1="88" y1="50" x2="68" y2="78" stroke="var(--diagram-ink)" stroke-width="3" opacity="0.6"/><rect x="40" y="78" width="40" height="25" rx="5" fill="var(--diagram-ink)" opacity="0.85" style="transform-origin:60px 90px;animation:merge 2s ease-in-out infinite"/></svg>`,
-    definition: `When a user edits data while offline and syncs it later, the server state may have changed during the gap, creating a conflict. Resolution strategies range from last-write-wins (simple, data-lossy) to operational transformation or CRDT-based merging (preserves all edits, complex). The right approach depends on the data type: for a counter, adding both deltas works; for free-form text, OT or CRDTs handle concurrent edits; for structured fields, field-level merging or user-visible conflict dialogs may be needed.\n\nA critical design choice is whether to detect conflicts or prevent them. Optimistic locking (version vectors or ETags) detects conflicts at sync time. Append-only event logs make conflicts structurally impossible — each edit is a new event rather than a mutation of shared state. Most real-world apps combine strategies: CRDT for text, last-write-wins for settings, and explicit conflict UI for high-stakes fields.`,
+    definition: `When a user edits data while offline and syncs it later, the server state may have changed during the gap, creating a conflict. Resolution strategies range from last-write-wins (simple, data-lossy) to operational transformation or CRDT-based merging (preserves all edits, complex). The right approach depends on the data type: for a counter, adding both deltas works; for free-form text, OT or CRDTs handle concurrent edits; for structured fields, field-level merging or user-visible conflict dialogs may be needed.\n\nA critical design choice is whether to detect conflicts or prevent them. Optimistic locking (version vectors or ETags) detects conflicts at sync time. Append-only event logs reduce conflicts because each edit is a new event and nothing is overwritten. The app must still order the events and handle events that contradict each other. Most real-world apps combine strategies: CRDT for text, last-write-wins for settings, and explicit conflict UI for high-stakes fields.`,
     analogy: `Two co-authors editing the same document in separate cabins over a weekend. When they reconnect, they must decide: use the newer version (last-write-wins), manually pick the best of each paragraph (user resolution), or apply a merge algorithm that accepts both changes wherever possible.`,
     examples: [
         { title: "Last-write-wins on profile fields", text: "A user updates their display name on mobile while offline. When syncing, the server's version (updated by a web session) is newer. LWW silently overwrites the mobile edit — acceptable for non-critical fields, unacceptable for financial data." },
-        { title: "Append-only task list", text: "A task app models changes as events (TaskCreated, TaskCompleted) rather than mutable records. Offline events are appended to the server log in order on reconnect — no merge logic needed because events don't overwrite each other." }
+        { title: "Append-only task list", text: "A task app models changes as events (TaskCreated, TaskCompleted) rather than mutable records. Offline events are appended to the server log on reconnect, so no edit is lost. The app still needs a rule for cases such as one person completing a task that another person deleted." }
     ],
     useCases: [
         "Collaborative editors where multiple users may edit the same document concurrently",
@@ -2493,7 +2559,7 @@ const TERMS = [
     tradeoffs: {
         pros: [
             "Offline-capable apps provide a much better experience on unreliable connections",
-            "Append-only event logs sidestep merge complexity entirely",
+            "Append-only event logs keep every edit, so nothing is silently overwritten",
             "Field-level merging preserves more user intent than full document replacement"
         ],
         cons: [
@@ -2502,7 +2568,8 @@ const TERMS = [
             "User-visible conflict dialogs work but interrupt the user's flow and often go unresolved"
         ]
     },
-    related: ["crdt", "indexeddb", "service-worker-lifecycle", "optimistic-rollback", "event-sourcing"]
+    related: ["crdt", "indexeddb", "service-worker-lifecycle", "optimistic-rollback", "event-sourcing"],
+    source: { title: "Microsoft: Event sourcing pattern", url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing" }
 },
 
 {
@@ -2511,30 +2578,31 @@ const TERMS = [
     tagline: "Data structures that merge concurrent edits without coordination or conflict",
     category: "data",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes join{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}@keyframes joinR{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}</style><circle cx="42" cy="55" r="28" fill="var(--diagram-ink)" opacity="0.55" style="animation:join 2s ease-in-out infinite"/><circle cx="78" cy="55" r="28" fill="var(--diagram-ink)" opacity="0.45" style="animation:joinR 2s ease-in-out infinite"/><circle cx="60" cy="55" r="14" fill="var(--diagram-ink)" opacity="0.85"/></svg>`,
-    definition: `Conflict-free Replicated Data Types (CRDTs) are data structures mathematically guaranteed to merge correctly regardless of the order in which concurrent operations are applied. Each operation is designed to be commutative, associative, and idempotent, so any two replicas that have seen the same set of operations converge to the same state — no central coordinator required.\n\nThe two main families are state-based CRDTs (merge full state snapshots) and operation-based CRDTs (broadcast individual ops). Common examples: a G-Counter accumulates increments and merges by taking the max per node; an LWW-Register applies last-write-wins per field via a logical clock; RGA (Replicated Growable Array) enables collaborative text editing by giving each character a unique identifier. Libraries like Automerge and Yjs implement CRDT-based data models usable in browser JavaScript.`,
+    definition: `Conflict-free Replicated Data Types (CRDTs) are data structures mathematically guaranteed to merge correctly regardless of the order in which concurrent operations are applied. In state-based CRDTs, the merge function is commutative, associative, and idempotent. In operation-based CRDTs, concurrent operations give the same result in any order. Any two replicas that have seen the same set of operations therefore converge to the same state, and no central coordinator is required.\n\nThe two main families are state-based CRDTs (merge full state snapshots) and operation-based CRDTs (broadcast individual ops). Common examples: a G-Counter accumulates increments and merges by taking the max per node; an LWW-Register applies last-write-wins per field via a logical clock; RGA (Replicated Growable Array) enables collaborative text editing by giving each character a unique identifier. Libraries like Automerge and Yjs implement CRDT-based data models usable in browser JavaScript.`,
     analogy: `Imagine two people counting votes in different rooms, each keeping a tally. When they reconvene, the final count is just the sum of both tallies — it doesn't matter who counted which votes or in what order. A G-Counter CRDT works exactly like this.`,
     examples: [
         { title: "Collaborative text with Yjs", text: "Yjs uses a CRDT called YATA to represent shared text documents. Two users typing simultaneously at different positions merge without conflict — both edits appear in the document, and all peers converge to the same final string." },
         { title: "Distributed shopping cart", text: "A G-Set CRDT models a shopping cart where items can only be added (not removed). Every client can add items offline; when syncing, the merged cart is the union of all sets. No item can be accidentally removed by a concurrent edit." }
     ],
     useCases: [
-        "Real-time collaborative text editors (Google Docs-style) requiring peer-to-peer merge",
+        "Real-time collaborative text editors that need to merge edits peer to peer",
         "Multi-device sync where a central server coordinating every write is too slow or unavailable",
         "Distributed counters, sets, and registers where eventual consistency is acceptable"
     ],
     tradeoffs: {
         pros: [
-            "Merges are always correct by construction — no conflict resolution code needed",
+            "Replicas always converge on the same result without custom conflict resolution code",
             "Works fully offline; convergence happens automatically on reconnect",
             "Peer-to-peer capable — no single server required to arbitrate conflicts"
         ],
         cons: [
-            "Tombstones (deleted items) accumulate in operation-based CRDTs, growing memory over time",
+            "Many CRDTs keep markers for deleted items (tombstones), which use more memory over time",
             "Not all data models map naturally to CRDT semantics — complex relational schemas are hard",
-            "Libraries like Yjs add meaningful bundle size (~50KB) even with tree shaking"
+            "Libraries add to page weight: Yjs is about 28 KB compressed"
         ]
     },
-    related: ["offline-conflict", "event-sourcing", "webrtc", "indexeddb", "sharedarraybuffer"]
+    related: ["offline-conflict", "event-sourcing", "webrtc", "indexeddb", "sharedarraybuffer"],
+    source: { title: "Wikipedia: Conflict-free replicated data type", url: "https://en.wikipedia.org/wiki/Conflict-free_replicated_data_type" }
 },
 
 {
@@ -2543,10 +2611,10 @@ const TERMS = [
     tagline: "Peer-to-peer audio, video, and data channels directly between browsers",
     category: "data",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes signal{0%,100%{opacity:0.2}50%{opacity:0.9}}</style><circle cx="35" cy="60" r="12" fill="var(--diagram-ink)" opacity="0.8"/><circle cx="85" cy="60" r="12" fill="var(--diagram-ink)" opacity="0.8"/><line x1="47" y1="60" x2="73" y2="60" stroke="var(--diagram-ink)" stroke-width="2.5" opacity="0.7"/><path d="M25,45 A25,25 0 0 0 25,75" fill="none" stroke="var(--diagram-ink)" stroke-width="2.5" opacity="0.5" style="animation:signal 2s ease-in-out infinite"/><path d="M14,36 A36,36 0 0 0 14,84" fill="none" stroke="var(--diagram-ink)" stroke-width="2" opacity="0.3" style="animation:signal 2.3s ease-in-out infinite"/><path d="M95,45 A25,25 0 0 1 95,75" fill="none" stroke="var(--diagram-ink)" stroke-width="2.5" opacity="0.5" style="animation:signal 2s ease-in-out infinite"/><path d="M106,36 A36,36 0 0 1 106,84" fill="none" stroke="var(--diagram-ink)" stroke-width="2" opacity="0.3" style="animation:signal 2.3s ease-in-out infinite"/></svg>`,
-    definition: `WebRTC (Web Real-Time Communication) is a browser API for establishing peer-to-peer connections for audio, video, and arbitrary data without a server in the media path. Connection setup uses ICE (Interactive Connectivity Establishment) to negotiate network paths through NATs and firewalls, requiring a signaling channel (typically WebSocket) to exchange SDP offers/answers and ICE candidates. Once connected, data flows directly peer-to-peer.\n\nThe RTCDataChannel provides a low-latency bidirectional channel for arbitrary binary or text data. It can be configured as reliable (TCP-like) or unreliable+ordered (UDP-like), making it suitable for file transfer and game state sync respectively. Most production deployments also use TURN servers as relay fallbacks for peer pairs that cannot establish a direct path through NATs.`,
+    definition: `WebRTC (Web Real-Time Communication) is a browser API for establishing peer-to-peer connections for audio, video, and arbitrary data without a server in the media path. Connection setup uses ICE (Interactive Connectivity Establishment) to negotiate network paths through NATs and firewalls, requiring a signaling channel (typically WebSocket) to exchange SDP offers/answers and ICE candidates. Once connected, data flows directly peer-to-peer.\n\nThe RTCDataChannel provides a low-latency bidirectional channel for arbitrary binary or text data. It can be configured as reliable (TCP-like) or unreliable and unordered (UDP-like), making it suitable for file transfer and game state sync respectively. Most production deployments also use TURN servers as relay fallbacks for peer pairs that cannot establish a direct path through NATs.`,
     analogy: `WebRTC is like arranging a direct phone call between two people. A receptionist (signaling server) facilitates the initial exchange of phone numbers, but once connected, the call is direct — the receptionist is no longer involved and doesn't hear anything.`,
     examples: [
-        { title: "Peer-to-peer file sharing", text: "A browser-based file transfer app uses RTCDataChannel to send a file directly between two users at LAN speeds. The server only handles signaling — the 500MB file never touches the server's bandwidth." },
+        { title: "Peer-to-peer file sharing", text: "A browser-based file transfer app uses RTCDataChannel to send a file directly between two users. When a direct path works, the server only handles signaling and the 500MB file never uses the server's bandwidth." },
         { title: "Video conferencing", text: "A video call uses RTCPeerConnection to send audio and video streams directly between participants. The server provides TURN relay for users behind restrictive NATs, but direct paths skip the relay entirely for most connections." }
     ],
     useCases: [
@@ -2561,12 +2629,13 @@ const TERMS = [
             "RTCDataChannel supports both reliable and unreliable delivery modes"
         ],
         cons: [
-            "Connection setup (ICE negotiation) is complex and can take 1–3 seconds",
+            "Connection setup (ICE negotiation) is complex and adds a delay before media flows",
             "TURN relay servers are required for users behind symmetric NATs, adding cost and latency",
-            "Peer-to-peer topologies scale poorly for large groups — SFU/MCU servers are needed beyond ~4 participants"
+            "Peer-to-peer topologies scale poorly for large groups — most group video calls use a media server such as an SFU"
         ]
     },
-    related: ["crdt", "offline-conflict", "sharedarraybuffer", "backpressure", "abortcontroller"]
+    related: ["crdt", "offline-conflict", "sharedarraybuffer", "backpressure", "abortcontroller"],
+    source: { title: "MDN: Introduction to WebRTC protocols", url: "https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Protocols" }
 },
 
 {
@@ -2575,11 +2644,11 @@ const TERMS = [
     tagline: "Signaling to a producer to slow down when a consumer can't keep up",
     category: "data",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes fill{0%{height:10px;y:90px}50%{height:40px;y:60px}100%{height:10px;y:90px}}</style><rect x="40" y="20" width="40" height="70" rx="5" fill="none" stroke="var(--diagram-ink)" stroke-width="3" opacity="0.7"/><rect x="43" y="23" width="34" height="64" rx="3" fill="var(--diagram-ink)" opacity="0.15"/><rect x="43" y="60" width="34" height="27" rx="3" fill="var(--diagram-ink)" opacity="0.7" style="animation:fill 3s ease-in-out infinite"/><polygon points="60,5 68,18 52,18" fill="var(--diagram-ink)" opacity="0.8"/><polygon points="60,105 52,98 68,98" fill="var(--diagram-ink)" opacity="0.4"/></svg>`,
-    definition: `Backpressure is a flow-control signal from a consumer to a producer saying "slow down — I can't process data as fast as you're sending it." The WHATWG Streams API models this through readable streams and writable streams connected by a \`TransformStream\`. A writable stream exposes a \`desiredSize\` property via its internal queue — when the queue fills, \`desiredSize\` goes negative and the write promise pauses, signaling the upstream readable to stop pulling.\n\nWithout backpressure, a fast producer can overwhelm a slow consumer, exhausting memory. This is common when streaming large responses from \`fetch()\` — if the transform processes data slower than the network delivers it, an unbounded queue grows without limit. Proper backpressure in Streams automatically handles this by pausing reads until the downstream queue drains.`,
+    definition: `Backpressure is a flow-control signal from a consumer to a producer saying "slow down — I can't process data as fast as you're sending it." The WHATWG Streams API models this through pipe chains: a readable stream feeds a writable stream, with optional transform streams between them. A stream's writer or controller has a \`desiredSize\` property that shows how much room is left in the queue. When it falls to zero or below, the writer's \`ready\` promise waits, and the pipe stops pulling from the source.\n\nWithout backpressure, a fast producer can overwhelm a slow consumer, exhausting memory. This can happen when code reads a large \`fetch()\` response quickly and stores chunks faster than it processes them. \`pipeTo()\` and \`pipeThrough()\` handle this automatically by pausing reads until the downstream queue drains.`,
     analogy: `It's like a conveyor belt feeding a packaging station. If the packager falls behind, boxes pile up. Backpressure is an automatic sensor that slows the conveyor when the pile reaches a certain height, and speeds it back up when the packager catches up.`,
     examples: [
         { title: "Streaming large file download", text: "A ReadableStream from fetch() piped through a TransformStream for decompression automatically slows the network read rate when the decompressor's internal queue fills — preventing out-of-memory errors on multi-gigabyte files." },
-        { title: "Server-Sent Events consumer", text: "An SSE consumer processing events slower than they arrive applies backpressure via a writable stream queue — the browser suspends reading from the TCP socket when the queue exceeds the high watermark." }
+        { title: "Event stream read with fetch()", text: "An app reads a server event stream with `fetch()` and pipes it to a slow writable stream. When the queues fill, the browser can suspend the download. The `EventSource` API has no such control: it delivers each message as an event." }
     ],
     useCases: [
         "Processing large streaming responses (CSV, NDJSON, binary) without loading the full body into memory",
@@ -2589,16 +2658,17 @@ const TERMS = [
     tradeoffs: {
         pros: [
             "Prevents memory exhaustion when producer outpaces consumer",
-            "Streams API handles backpressure automatically when using pipe()",
+            "Streams API handles backpressure automatically when using pipeTo() or pipeThrough()",
             "Enables processing of arbitrarily large data with bounded memory usage"
         ],
         cons: [
             "Manual backpressure implementation with custom producers requires careful desiredSize polling",
             "Pipelines with many transform steps can be hard to debug when flow stalls",
-            "Browser Streams API support for all features (TransformStream, backpressure) varies slightly across versions"
+            "Older browsers lack parts of the Streams API: Firefox added TransformStream in version 102"
         ]
     },
-    related: ["streaming-fetch", "abortcontroller", "http3-quic", "transferable-objects"]
+    related: ["streaming-fetch", "abortcontroller", "http3-quic", "transferable-objects"],
+    source: { title: "WHATWG: Streams standard", url: "https://streams.spec.whatwg.org/" }
 },
 
 {
@@ -2607,15 +2677,15 @@ const TERMS = [
     tagline: "Cancelling in-flight fetch requests and async operations via a shared signal",
     category: "data",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes stop{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}</style><circle cx="60" cy="60" r="38" fill="none" stroke="var(--diagram-ink)" stroke-width="5" opacity="0.75" style="transform-origin:60px 60px;animation:stop 2s ease-in-out infinite"/><rect x="42" y="50" width="36" height="20" rx="4" fill="var(--diagram-ink)" opacity="0.85"/></svg>`,
-    definition: `AbortController exposes an AbortSignal that can be passed to \`fetch()\` and other async APIs. Calling \`controller.abort()\` causes any pending operation holding that signal to reject with an \`AbortError\`, freeing network connections and stopping unnecessary work. The signal is shareable — one controller can cancel multiple simultaneous fetches.\n\nCommon patterns: cancel stale searches when the user types a new query (debounce + abort), cancel in-flight requests on component unmount in React to avoid setting state on unmounted components, and implement request timeouts with \`AbortSignal.timeout(ms)\`. AbortSignal also integrates with the Streams API — piping a readable stream with a signal aborts the pipe when the signal fires, triggering backpressure cleanup.`,
+    definition: `AbortController exposes an AbortSignal that can be passed to \`fetch()\` and other async APIs. Calling \`controller.abort()\` causes any pending operation holding that signal to reject with an \`AbortError\`, freeing network connections and stopping unnecessary work. The signal is shareable — one controller can cancel multiple simultaneous fetches.\n\nCommon patterns: cancel stale searches when the user types a new query (debounce + abort), cancel in-flight requests on component unmount in React to stop work that no one needs, and implement request timeouts with \`AbortSignal.timeout(ms)\`, which rejects with a \`TimeoutError\`. AbortSignal also integrates with the Streams API — piping a readable stream with a signal aborts the pipe when the signal fires.`,
     analogy: `It's like a walkie-talkie kill switch shared across multiple field teams. The moment you press it, every team on that channel stops their current task and returns to base. One signal, many receivers, instant stop.`,
     examples: [
         { title: "Cancelling stale search requests", text: "A search input creates a new AbortController on every keystroke and aborts the previous controller before firing the new request. Fast typists only process the final query's response — intermediate results never update the UI." },
-        { title: "React useEffect cleanup", text: "Passing an AbortSignal to fetch inside a useEffect and calling abort() in the cleanup function ensures that if the component unmounts before the response arrives, the fetch is cancelled and setState is never called on the dead component." }
+        { title: "React useEffect cleanup", text: "Passing an AbortSignal to fetch inside a useEffect and calling abort() in the cleanup function cancels the fetch if the component unmounts or its inputs change before the response arrives. This keeps an old response from replacing a newer one." }
     ],
     useCases: [
         "Cancelling in-flight search or autocomplete requests when superseded by new input",
-        "Cleaning up pending requests on React component unmount to prevent state updates",
+        "Cancelling pending requests when a React component unmounts",
         "Implementing request timeouts without setTimeout + manual promise rejection"
     ],
     tradeoffs: {
@@ -2625,12 +2695,13 @@ const TERMS = [
             "Single signal can be passed to fetch, streams, and custom async code simultaneously"
         ],
         cons: [
-            "AbortError must be explicitly caught and distinguished from real errors in catch blocks",
+            "AbortError and TimeoutError must be caught and distinguished from real errors in catch blocks",
             "Aborting does not guarantee the server stops processing — the request may already be handled",
             "Third-party libraries may not respect AbortSignal if they don't check signal.aborted internally"
         ]
     },
-    related: ["streaming-fetch", "backpressure", "race-conditions", "service-worker-lifecycle"]
+    related: ["streaming-fetch", "backpressure", "race-conditions", "service-worker-lifecycle"],
+    source: { title: "MDN: AbortController", url: "https://developer.mozilla.org/en-US/docs/Web/API/AbortController" }
 },
 
 {
@@ -2642,13 +2713,13 @@ const TERMS = [
     definition: `The fetch API exposes \`response.body\` as a \`ReadableStream\`. Instead of awaiting \`response.json()\` or \`response.text()\` (which buffer the entire body), you can read the stream incrementally using a reader and process chunks as they arrive. This enables progress indicators, streaming JSON parsing, and first-token display for LLM APIs — none of which are possible with the buffering helpers.\n\nThe typical pattern is \`const reader = response.body.getReader()\` followed by a loop calling \`reader.read()\` until done. Each call returns a \`{ done, value }\` object where \`value\` is a Uint8Array chunk. A TextDecoder converts chunks to strings. For structured responses, libraries like \`can-ndjson-stream\` or custom parsers split the stream on delimiters and parse each line independently.`,
     analogy: `Buffered fetch is waiting for the full newspaper to print before reading any of it. Streaming fetch is reading each section as it comes off the press — you're reading the sports section while the crossword is still printing.`,
     examples: [
-        { title: "LLM streaming response", text: "Calling an LLM API with streaming enabled returns a ReadableStream of Server-Sent Events. Reading chunks and appending each token to the UI gives the familiar token-by-token display — users see output start in under 100ms instead of waiting for the full response." },
+        { title: "LLM streaming response", text: "Calling an LLM API with streaming enabled returns a ReadableStream of Server-Sent Events. Reading chunks and appending each token to the UI gives the familiar token-by-token display — users see output start before the full response is ready." },
         { title: "Large NDJSON file processing", text: "Fetching a 200MB NDJSON export as a stream and splitting on newlines lets the app process and display rows as they arrive, with a progress indicator, rather than allocating 200MB of memory to parse the whole response at once." }
     ],
     useCases: [
         "Displaying streaming LLM or AI API responses token-by-token",
         "Processing large file downloads (CSV, JSON, NDJSON) without full memory allocation",
-        "Progress indicators for slow API calls that support chunked transfer encoding"
+        "Progress indicators for slow API calls that send their response in parts"
     ],
     tradeoffs: {
         pros: [
@@ -2662,7 +2733,8 @@ const TERMS = [
             "Streaming body is consumed once — piping to multiple consumers requires tee() or buffering"
         ]
     },
-    related: ["backpressure", "abortcontroller", "http3-quic", "service-worker-lifecycle", "transferable-objects"]
+    related: ["backpressure", "abortcontroller", "http3-quic", "service-worker-lifecycle", "transferable-objects"],
+    source: { title: "MDN: Using the Fetch API", url: "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" }
 },
 // ── Security & policies (7) ─────────────────────────────────────────────────
 
@@ -2676,14 +2748,15 @@ const TERMS = [
     analogy: `Think of it like calling ahead before visiting someone's office. You phone ahead (OPTIONS) to confirm the person is available and allows your type of visit. Only after getting the go-ahead do you actually show up.`,
     examples: [
         { title: "Triggering a preflight", text: "A React app on app.example.com calls PUT https://api.other.com/resource with Content-Type: application/json. The browser automatically sends OPTIONS first; if the server omits Access-Control-Allow-Methods: PUT, the real request is blocked." },
-        { title: "Caching to reduce latency", text: "Setting Access-Control-Max-Age: 86400 on the preflight response tells browsers to cache the permission for one day, eliminating the OPTIONS round trip on subsequent calls from the same origin." }
+        { title: "Caching to reduce latency", text: "Setting Access-Control-Max-Age: 86400 on the preflight response asks browsers to cache the permission for one day. Firefox allows up to 24 hours, but Chromium browsers cap the cache at two hours. Repeat calls skip the OPTIONS round trip while the cache lasts." }
     ],
-    useCases: ["Calling a third-party REST API from a browser SPA", "Sending Authorization headers to a microservice on a different subdomain", "Cross-origin WebSocket upgrade checks"],
+    useCases: ["Calling a third-party REST API from a browser SPA", "Sending Authorization headers to a microservice on a different subdomain"],
     tradeoffs: {
-        pros: ["Prevents unauthorized cross-origin state-changing requests", "Caching cuts repeated preflight overhead", "Decouples CORS policy from application logic via server headers"],
-        cons: ["Adds a full round-trip latency before non-simple requests", "Misconfigured wildcard origins defeat the protection entirely", "Opaque responses make debugging CORS errors harder in production"]
+        pros: ["Stops unapproved cross-origin PUT, DELETE, and JSON requests before they are sent (simple form-style POST requests skip the check)", "Caching cuts repeated preflight overhead", "Decouples CORS policy from application logic via server headers"],
+        cons: ["Adds a full round-trip latency before non-simple requests", "A server that approves every origin and also allows credentials exposes private data to any site", "JavaScript cannot read the reason for a CORS failure, so debugging requires the browser console"]
     },
-    related: ["samesite-cookies", "csrf-xss", "csp"]
+    related: ["samesite-cookies", "csrf-xss", "csp"],
+    source: { title: "MDN: Cross-Origin Resource Sharing (CORS)", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" }
 },
 
 {
@@ -2692,18 +2765,19 @@ const TERMS = [
     tagline: "Cookie attribute that controls whether cookies are sent on cross-site requests",
     category: "security",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes fade{0%,100%{opacity:0.3}50%{opacity:1}}.s1{animation:fade 2s infinite}.s2{animation:fade 2s infinite 0.7s}.s3{animation:fade 2s infinite 1.4s}</style><circle cx="60" cy="60" r="26" fill="none" stroke="var(--diagram-ink)" stroke-width="3"/><circle cx="60" cy="60" r="4" fill="var(--diagram-ink)"/><circle class="s1" cx="60" cy="34" r="5" fill="var(--diagram-ink)"/><circle class="s2" cx="83" cy="73" r="5" fill="var(--diagram-ink)"/><circle class="s3" cx="37" cy="73" r="5" fill="var(--diagram-ink)"/><text x="60" y="105" font-size="8" fill="var(--diagram-ink)" text-anchor="middle">Strict / Lax / None</text></svg>`,
-    definition: `SameSite is a cookie attribute with three modes. Strict: the cookie is never sent on any cross-site request, including top-level navigations from external links. Lax: the cookie is sent on top-level GET navigations but withheld from cross-origin sub-requests such as iframes, images, and fetch. None: the cookie is always sent but requires Secure.\n\nChrome defaulted to Lax in 2020 when SameSite is omitted. Choosing the right mode is the primary browser-native defense against CSRF. Strict blocks all cross-site cookie delivery; Lax preserves deep-link UX while blocking POST-based CSRF.`,
+    definition: `SameSite is a cookie attribute with three modes. Strict: the cookie is never sent on any cross-site request, including top-level navigations from external links. Lax: the cookie is sent on top-level GET navigations but withheld from cross-site sub-requests such as iframes, images, and fetch. None: the cookie is sent on cross-site requests too but requires Secure. Browsers may still block third-party cookies.\n\nChrome defaulted to Lax in 2020 when SameSite is omitted. OWASP treats SameSite as an extra layer of CSRF defense that does not replace CSRF tokens in most deployments. Strict blocks all cross-site cookie delivery; Lax preserves deep-link UX while blocking POST-based CSRF.`,
     analogy: `Strict is a bouncer who only lets in people from inside the building. Lax lets guests walk in through the front door but won't hand them anything if they're passed in through a side window. None leaves the door open to everyone who shows an ID.`,
     examples: [
         { title: "Protecting a banking app", text: "Set SameSite=Strict on session cookies. A forged link on evil.com that POSTs to bank.com will not carry the cookie, so the request is unauthenticated." },
-        { title: "Preserving OAuth redirects", text: "SameSite=Lax lets an OAuth redirect back to your site carry the state cookie (top-level GET), while still blocking cross-origin iframe or image requests from including it." }
+        { title: "Preserving OAuth redirects", text: "SameSite=Lax lets an OAuth redirect back to your site carry the state cookie (top-level GET), while still blocking cross-site iframe or image requests from including it." }
     ],
-    useCases: ["Session cookie protection against CSRF without tokens", "Third-party embeds that require cookies (SameSite=None; Secure)", "Restricting auth cookies to first-party navigation only"],
+    useCases: ["An extra layer of CSRF protection for session cookies alongside tokens", "Third-party embeds that require cookies (SameSite=None; Secure)", "Restricting auth cookies to first-party navigation only"],
     tradeoffs: {
         pros: ["Browser-enforced with no server-side token management", "Lax provides a practical default that blocks most CSRF vectors", "Strict gives strong protection for highly sensitive sessions"],
-        cons: ["Strict breaks cross-site deep links and OAuth flows", "None requires HTTPS, breaking local HTTP dev without workarounds", "Legacy browsers ignore the attribute entirely"]
+        cons: ["Strict breaks cross-site deep links and OAuth flows", "None requires HTTPS, except on localhost", "Some older browsers reject SameSite=None cookies or treat them as Strict"]
     },
-    related: ["csrf-xss", "cors-preflight", "csp"]
+    related: ["csrf-xss", "cors-preflight", "csp"],
+    source: { title: "MDN: Set-Cookie header", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie" }
 },
 
 {
@@ -2723,7 +2797,8 @@ const TERMS = [
         pros: ["CSRF tokens are transparent to users and highly effective", "CSP provides layered XSS defense even if encoding is missed", "Treating all user input as untrusted eliminates entire XSS classes"],
         cons: ["CSRF tokens add state to otherwise stateless APIs", "Over-permissive CSP policies give false security confidence", "DOM-based XSS bypasses server-side encoding entirely"]
     },
-    related: ["samesite-cookies", "cors-preflight", "csp", "trusted-types", "dom-clobbering"]
+    related: ["samesite-cookies", "cors-preflight", "csp", "trusted-types", "dom-clobbering"],
+    source: { title: "OWASP: Cross-Site Request Forgery Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html" }
 },
 
 {
@@ -2732,18 +2807,19 @@ const TERMS = [
     tagline: "An HTTP header that tells the browser which sources are allowed to load scripts, styles, and other resources",
     category: "security",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes shield{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}.sh{animation:shield 2s ease-in-out infinite;transform-origin:60px 55px;}</style><g class="sh"><path d="M60 18 L96 34 L96 62 C96 82 60 100 60 100 C60 100 24 82 24 62 L24 34 Z" fill="var(--diagram-ink)"/><text x="60" y="65" font-size="22" fill="#fff" text-anchor="middle">&#x2713;</text></g></svg>`,
-    definition: `CSP is delivered as a Content-Security-Policy response header or a meta http-equiv tag. It defines allowlists for script-src, style-src, img-src, connect-src, and other resource types. Browsers refuse to load or execute anything not covered by the policy.\n\nStrict CSP policies use nonces or hashes instead of host allowlists because domain-based allowlists are routinely bypassed via JSONP endpoints or CDN compromises. Report-Only mode lets you audit violations without breaking the page while iterating toward enforcement.`,
+    definition: `CSP is delivered as a Content-Security-Policy response header or a meta http-equiv tag. The meta tag does not support every feature: frame-ancestors and Report-Only mode need the header. It defines allowlists for script-src, style-src, img-src, connect-src, and other resource types. Browsers refuse to load or execute anything not covered by the policy.\n\nStrict CSP policies use nonces or hashes instead of host allowlists because attackers can bypass host allowlists in most configurations. Report-Only mode lets you audit violations without breaking the page while iterating toward enforcement.`,
     analogy: `CSP is a guest list for your page's resources. Only sources on the list get loaded. Anyone not on the list — including a script injected by an attacker — is turned away regardless of how legitimate they look.`,
     examples: [
         { title: "Nonce-based strict CSP", text: "The server generates a cryptographic nonce per response and sets Content-Security-Policy: script-src 'nonce-abc123'. Only script tags with nonce='abc123' execute. Injected scripts without the nonce are blocked." },
-        { title: "Report-Only rollout", text: "Set Content-Security-Policy-Report-Only with a report-uri to collect violations in production logs before switching to enforcement mode, revealing inline scripts and third-party resources that need allowlisting." }
+        { title: "Report-Only rollout", text: "Set Content-Security-Policy-Report-Only with a report-to endpoint (report-uri is the deprecated older directive) to collect violations in production logs before switching to enforcement mode, revealing inline scripts and third-party resources that need allowlisting." }
     ],
     useCases: ["Blocking XSS script execution even when input sanitization fails", "Restricting which APIs a page can connect to via connect-src", "Preventing clickjacking via frame-ancestors directive"],
     tradeoffs: {
-        pros: ["Second layer of defense that stops XSS payloads from executing", "Report-only mode enables safe iterative tightening", "frame-ancestors replaces the deprecated X-Frame-Options header"],
+        pros: ["Second layer of defense that stops XSS payloads from executing", "Report-only mode enables safe iterative tightening", "frame-ancestors offers more options than the older X-Frame-Options header"],
         cons: ["Nonce-based CSP requires per-request server-side rendering; breaks fully static sites", "Third-party scripts and tag managers constantly break strict policies", "Misconfigured unsafe-inline or unsafe-eval negates most protection"]
     },
-    related: ["csrf-xss", "trusted-types", "dom-clobbering", "cors-preflight"]
+    related: ["csrf-xss", "trusted-types", "dom-clobbering", "cors-preflight"],
+    source: { title: "MDN: Content Security Policy (CSP)", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP" }
 },
 
 {
@@ -2752,7 +2828,7 @@ const TERMS = [
     tagline: "A browser API that enforces safe DOM sink usage by requiring explicit type wrapping before injection",
     category: "security",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes lock{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}.lk{animation:lock 2s ease-in-out infinite;transform-origin:60px 60px;}</style><g class="lk"><rect x="38" y="58" width="44" height="34" rx="4" fill="var(--diagram-ink)"/><path d="M48 58 L48 46 Q60 34 72 46 L72 58" fill="none" stroke="var(--diagram-ink)" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="74" r="5" fill="#fff"/><line x1="60" y1="79" x2="60" y2="86" stroke="#fff" stroke-width="2.5"/></g></svg>`,
-    definition: `Trusted Types locks down dangerous DOM sinks — innerHTML, outerHTML, insertAdjacentHTML, and eval — so they only accept values wrapped by a registered policy object rather than raw strings. If a script tries to assign a plain string to innerHTML, the browser throws a TypeError.\n\nPolicies are created with trustedTypes.createPolicy(), and their createHTML/createScript methods are the only place sanitization or escaping logic lives. Combined with a CSP require-trusted-types-for directive, this eliminates the entire class of DOM XSS caused by unsanitized string assignment.`,
+    definition: `Trusted Types locks down dangerous DOM sinks — innerHTML, outerHTML, insertAdjacentHTML, and eval — so they only accept values wrapped by a registered policy object rather than raw strings. A site turns on enforcement with the CSP directive require-trusted-types-for. After that, the browser throws a TypeError if a script assigns a plain string to innerHTML.\n\nPolicies are created with trustedTypes.createPolicy(), and their createHTML/createScript methods are the only place sanitization or escaping logic lives. This greatly reduces the places where DOM XSS can occur, but a policy that does not sanitize its input is still unsafe.`,
     analogy: `Trusted Types is like requiring all wire transfers to go through a compliance officer rather than letting anyone type an account number directly into the system. The compliance officer (the policy) checks the value; the wire system (the DOM) won't accept raw input from anyone else.`,
     examples: [
         { title: "Creating a safe HTML policy", text: "trustedTypes.createPolicy('sanitize', { createHTML: s => DOMPurify.sanitize(s) }) wraps DOMPurify. All calls to element.innerHTML must now use this policy's output, centralizing sanitization in one auditable place." },
@@ -2760,10 +2836,11 @@ const TERMS = [
     ],
     useCases: ["Eliminating DOM XSS in large codebases with many innerHTML usages", "Centralizing HTML sanitization into one auditable policy", "Enforcing safe coding standards in team environments via CSP enforcement"],
     tradeoffs: {
-        pros: ["Prevents the entire DOM XSS class at the browser level, not just at code review", "Centralizes sanitization so it can be audited in one place", "Works alongside CSP for defense in depth"],
-        cons: ["Requires refactoring legacy code that assigns raw strings to DOM sinks", "Third-party libraries that use innerHTML internally need wrappers or replacements", "Browser support requires a polyfill in older environments"]
+        pros: ["The browser blocks unsafe string assignments at runtime", "Centralizes sanitization so it can be audited in one place", "Works alongside CSP for defense in depth"],
+        cons: ["Requires refactoring legacy code that assigns raw strings to DOM sinks", "Third-party libraries that use innerHTML internally need wrappers or replacements", "All major browsers have supported it only since February 2026, so older versions need a polyfill"]
     },
-    related: ["csp", "csrf-xss", "dom-clobbering", "prototype-pollution"]
+    related: ["csp", "csrf-xss", "dom-clobbering", "prototype-pollution"],
+    source: { title: "MDN: Trusted Types API", url: "https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API" }
 },
 
 {
@@ -2772,7 +2849,7 @@ const TERMS = [
     tagline: "An attack where HTML element IDs or names shadow JavaScript globals, corrupting application logic",
     category: "security",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes wobble{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}.wb{animation:wobble 1.6s ease-in-out infinite;transform-origin:60px 60px;}</style><g class="wb"><rect x="30" y="40" width="60" height="14" rx="3" fill="var(--diagram-ink)"/><rect x="38" y="56" width="44" height="10" rx="2" fill="var(--diagram-ink)" opacity="0.7"/><rect x="44" y="68" width="32" height="10" rx="2" fill="var(--diagram-ink)" opacity="0.4"/><text x="60" y="97" font-size="8" fill="var(--diagram-ink)" text-anchor="middle">id clobbers global</text></g></svg>`,
-    definition: `Browsers expose named HTML elements (id and name attributes) as properties on the window and document objects. An attacker who can inject arbitrary HTML — but not script — can create elements whose IDs collide with variable names the application reads. For example, an img tag with id="config" makes window.config an HTMLElement, breaking any code that reads config.apiUrl.\n\nThis is especially dangerous in apps that check window.something for feature flags or configuration objects. Mitigations include avoiding global variable lookups for config, using hasOwnProperty checks, and sanitizing HTML input with a library that strips id and name attributes from untrusted content.`,
+    definition: `Browsers expose named HTML elements (id and name attributes) as properties on the window and document objects. An attacker who can inject arbitrary HTML — but not script — can create elements whose IDs collide with variable names the application reads. For example, an img tag with id="config" makes window.config an HTMLElement, breaking any code that reads config.apiUrl.\n\nThis is especially dangerous in apps that check window.something for feature flags or configuration objects. Mitigations include avoiding global variable lookups for config, checking the type of window properties (for example with instanceof), and sanitizing HTML input with a library that strips or prefixes id and name attributes in untrusted content.`,
     analogy: `It's like someone placing a cardboard cutout of a security guard in a hallway. Your code looks for a guard, finds the shape, and assumes it's real — but the impostor has none of the guard's actual capabilities or properties.`,
     examples: [
         { title: "Clobbering a config object", text: "An app reads window.APP_CONFIG.featureFlags. An attacker injects a form with id='APP_CONFIG' and an input with name='featureFlags'. window.APP_CONFIG is now an HTMLFormElement, breaking the feature flag checks." },
@@ -2783,7 +2860,8 @@ const TERMS = [
         pros: ["Understanding DOM clobbering drives safer global variable patterns", "Sanitizers that strip id/name fully block the attack surface", "Moving config out of window globals eliminates the risk class"],
         cons: ["Many sanitizers allow id and name by default, leaving apps exposed", "Hard to detect in code review because the attack is in injected HTML, not JS", "Legacy code with heavy window global usage is difficult to audit fully"]
     },
-    related: ["csrf-xss", "csp", "trusted-types", "prototype-pollution"]
+    related: ["csrf-xss", "csp", "trusted-types", "prototype-pollution"],
+    source: { title: "OWASP: DOM Clobbering Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/DOM_Clobbering_Prevention_Cheat_Sheet.html" }
 },
 
 {
@@ -2792,18 +2870,19 @@ const TERMS = [
     tagline: "An attack that injects properties into Object.prototype, causing those properties to appear on all plain objects",
     category: "security",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes spread{0%{r:4}50%{r:8}100%{r:4}}.sp{animation:spread 1.8s ease-in-out infinite;}</style><circle cx="60" cy="40" r="10" fill="var(--diagram-ink)"/><circle cx="30" cy="75" r="8" fill="var(--diagram-ink)" opacity="0.8"/><circle cx="90" cy="75" r="8" fill="var(--diagram-ink)" opacity="0.8"/><circle class="sp" cx="60" cy="40" r="4" fill="#fff" opacity="0.5"/><line x1="52" y1="48" x2="36" y2="68" stroke="var(--diagram-ink)" stroke-width="2"/><line x1="68" y1="48" x2="84" y2="68" stroke="var(--diagram-ink)" stroke-width="2"/><text x="60" y="105" font-size="7" fill="var(--diagram-ink)" text-anchor="middle">__proto__ -&gt; Object.prototype</text></svg>`,
-    definition: `JavaScript objects inherit from Object.prototype via the prototype chain. If an attacker can control the key in a deep merge or path-based setter — such as user-supplied JSON with __proto__ or constructor.prototype — they can write arbitrary properties onto Object.prototype itself. Every plain object in the process then inherits those properties.\n\nThis can bypass security checks, corrupt application logic, or escalate to RCE in server-side Node.js when polluted properties reach child_process options. Mitigations: use Object.create(null) for merge targets, validate keys against a blocklist, and prefer structuredClone over manual deep merge.`,
+    definition: `JavaScript objects inherit from Object.prototype via the prototype chain. If an attacker can control the key in a deep merge or path-based setter — such as user-supplied JSON with __proto__ or constructor.prototype — they can write arbitrary properties onto Object.prototype itself. Every plain object in the process then inherits those properties.\n\nThis can bypass security checks, corrupt application logic, or escalate to RCE in server-side Node.js when polluted properties reach child_process options. Mitigations: use Object.create(null) for merge targets, validate keys against a blocklist, and use Map or Set for untrusted keys.`,
     analogy: `It's like writing a new rule in a company-wide policy manual that applies retroactively to every employee. Any subsequent check against that policy finds the attacker's rule as if it were always there.`,
     examples: [
         { title: "Deep merge pollution", text: "Merging an empty object with JSON.parse('{\"__proto__\":{\"isAdmin\":true}}') writes isAdmin onto Object.prototype. Every subsequent object literal in the app now has isAdmin: true on its prototype chain." },
-        { title: "Node.js RCE via spawn options", text: "Polluting Object.prototype.shell = true causes a merge-then-spawn pattern to pass shell: true to child_process, enabling shell metacharacter injection in what appeared to be a sandboxed command." }
+        { title: "Node.js RCE via spawn options", text: "In Node.js versions that read inherited options, a polluted Object.prototype.shell can change how child_process runs a command and let an attacker run code. Current Node.js source copies the options into an object with no prototype, which blocks this path." }
     ],
     useCases: ["Auditing deep merge utility functions for key validation", "Choosing Object.create(null) maps for untrusted key-value storage", "Using JSON schema validation to reject __proto__ and constructor keys at API boundaries"],
     tradeoffs: {
         pros: ["Awareness drives safer merge and clone patterns across the codebase", "Object.create(null) fully eliminates the prototype chain as an attack surface", "Schema validation at ingress blocks the attack before data reaches merge logic"],
         cons: ["Many popular utility libraries were historically vulnerable before patching", "Pollution is global and persistent for the lifetime of the process", "Silent failures — polluted properties shadow legitimate undefined checks without throwing"]
     },
-    related: ["dom-clobbering", "csrf-xss", "trusted-types", "csp"]
+    related: ["dom-clobbering", "csrf-xss", "trusted-types", "csp"],
+    source: { title: "MDN: JavaScript prototype pollution", url: "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/Prototype_pollution" }
 },
 
 
@@ -2812,21 +2891,22 @@ const TERMS = [
 {
     id: "scheduler-priorities",
     term: "Scheduler priorities",
-    tagline: "A mechanism for ordering async work units so high-priority tasks preempt low-priority ones",
+    tagline: "A mechanism for ordering async work units so high-priority tasks run before low-priority ones",
     category: "architecture",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes pulse{0%,100%{opacity:0.4}50%{opacity:1}}.p1{animation:pulse 1s infinite}.p2{animation:pulse 1s infinite 0.33s}.p3{animation:pulse 1s infinite 0.66s}</style><rect class="p1" x="10" y="20" width="100" height="16" rx="3" fill="var(--diagram-ink)"/><rect class="p2" x="10" y="44" width="70" height="16" rx="3" fill="var(--diagram-ink)" opacity="0.7"/><rect class="p3" x="10" y="68" width="40" height="16" rx="3" fill="var(--diagram-ink)" opacity="0.4"/><text x="60" y="102" font-size="8" fill="var(--diagram-ink)" text-anchor="middle">urgent / normal / idle</text></svg>`,
-    definition: `Schedulers assign priority levels to units of work so the runtime can decide which tasks run first. React's scheduler uses five levels: ImmediatePriority (synchronous), UserBlockingPriority (input handlers), NormalPriority (state updates), LowPriority (data prefetch), and IdlePriority (non-visible work). Higher-priority tasks interrupt lower-priority ones mid-execution via time-slicing.\n\nThe browser's own scheduler (scheduler.postTask API) exposes user-visible, user-blocking, and background buckets, mirroring React's model. Correct priority assignment prevents input jank caused by expensive background work monopolizing the main thread.`,
+    definition: `Schedulers assign priority levels to units of work so the runtime can decide which tasks run first. React's scheduler uses five levels: ImmediatePriority (synchronous), UserBlockingPriority (input handlers), NormalPriority (state updates), LowPriority (data prefetch), and IdlePriority (non-visible work). React splits rendering into small slices and checks between slices for more urgent work. A single running piece of JavaScript cannot be interrupted.\n\nThe browser's own scheduler (scheduler.postTask API) has three levels: user-blocking, user-visible (the default), and background. Correct priority assignment prevents input jank caused by expensive background work monopolizing the main thread.`,
     analogy: `It's like an emergency room triage system. A walk-in with a sprained ankle waits while a trauma patient is treated immediately. The work gets done in order of urgency, not order of arrival.`,
     examples: [
-        { title: "React transition vs. urgent update", text: "Wrapping a search filter update in startTransition marks it NormalPriority. A keystroke landing during the filter render is ImmediatePriority — React interrupts the filter work, handles the keystroke, then resumes." },
-        { title: "scheduler.postTask for background work", text: "Using scheduler.postTask(() => buildIndex(), { priority: 'background' }) defers a search index build until the browser has idle time, keeping scroll and click handlers responsive." }
+        { title: "React transition vs. urgent update", text: "Wrapping a search filter update in startTransition marks it NormalPriority. A keystroke landing during the filter render is an urgent update: React interrupts the filter work, handles the keystroke, then resumes." },
+        { title: "scheduler.postTask for background work", text: "Using scheduler.postTask(() => buildIndex(), { priority: 'background' }) runs a search index build after higher-priority tasks. A long build should still be split into chunks so that scroll and click handlers stay responsive." }
     ],
-    useCases: ["Keeping input and animation responsive while expensive renders run", "Deferring analytics, prefetch, and reporting to idle time", "Implementing work-stealing patterns in concurrent rendering frameworks"],
+    useCases: ["Keeping input and animation responsive while expensive renders run", "Deferring analytics, prefetch, and reporting to idle time", "Splitting long jobs into chunks that yield to user input"],
     tradeoffs: {
-        pros: ["Eliminates input jank caused by long synchronous work", "Idle-priority tasks run without any user-visible impact", "Composable with React's concurrent features via startTransition"],
-        cons: ["Priority inversion bugs are hard to diagnose when priorities are assigned incorrectly", "Scheduler API browser support is still limited; polyfills add complexity", "Overuse of high priorities recreates the starvation problem the scheduler is meant to solve"]
+        pros: ["Reduces input jank when long work is split into chunks", "Idle-priority tasks run without any user-visible impact", "Composable with React's concurrent features via startTransition"],
+        cons: ["Priority inversion bugs are hard to diagnose when priorities are assigned incorrectly", "Safari does not support the Scheduler API (Chrome, Edge, and Firefox 142 or later do), so sites need a fallback", "Overuse of high priorities recreates the starvation problem the scheduler is meant to solve"]
     },
-    related: ["priority-inversion", "render-waterfalls", "long-tasks", "event-loop-tasks", "task-starvation", "time-slicing", "concurrent-rendering"]
+    related: ["priority-inversion", "render-waterfalls", "long-tasks", "event-loop-tasks", "task-starvation", "time-slicing", "concurrent-rendering"],
+    source: { title: "MDN: Prioritized Task Scheduling API", url: "https://developer.mozilla.org/en-US/docs/Web/API/Prioritized_Task_Scheduling_API" }
 },
 
 {
@@ -2839,14 +2919,15 @@ const TERMS = [
     analogy: `It's like a restaurant where each waiter can only take your order after the previous table has been fully served and paid. Instead of serving tables in parallel, everyone waits in a single queue.`,
     examples: [
         { title: "Component-level fetch chain", text: "A page component fetches user data, then renders a Profile component that fetches settings, which renders an Avatar component that fetches the image URL — three serial round trips before the full page appears." },
-        { title: "Parallel fetch hoisting", text: "Moving all three fetches into the route loader fires them concurrently: Promise.all([fetchUser(), fetchSettings(), fetchImage()]). Total latency is the longest individual fetch, not the sum of all three." }
+        { title: "Parallel fetch hoisting", text: "Moving all three fetches into the route loader fires them concurrently: Promise.all([fetchUser(), fetchSettings(), fetchImage()]). Total latency is the longest individual fetch, not the sum of all three. This works only if no fetch needs the result of another." }
     ],
     useCases: ["Diagnosing slow page loads caused by deeply nested data-fetching components", "Designing router-level data loading to parallelize fetches", "Justifying server components that co-locate data loading with rendering"],
     tradeoffs: {
-        pros: ["Eliminating waterfalls via parallel loading can halve perceived load time", "Route-level loaders make data dependencies explicit and auditable", "Streaming SSR with Suspense converts sequential waterfalls into parallel streams"],
+        pros: ["Eliminating waterfalls via parallel loading can cut load time to that of the slowest request", "Route-level loaders make data dependencies explicit and auditable", "Streaming SSR with Suspense shows finished parts of the page while slower data loads"],
         cons: ["Hoisting fetches couples parent components to child data requirements", "Parallel fetches increase server load if each request is expensive", "Over-fetching at the route level can load data for components that conditionally never render"]
     },
-    related: ["scheduler-priorities", "suspense-boundaries", "streaming-ssr", "server-components", "selective-hydration", "critical-rendering-path"]
+    related: ["scheduler-priorities", "suspense-boundaries", "streaming-ssr", "server-components", "selective-hydration", "critical-rendering-path"],
+    source: { title: "React: useEffect", url: "https://react.dev/reference/react/useEffect" }
 },
 
 {
@@ -2855,7 +2936,7 @@ const TERMS = [
     tagline: "Running server-side rendering at CDN edge nodes close to users rather than in a central origin server",
     category: "architecture",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes ripple{0%{r:6;opacity:1}100%{r:28;opacity:0}}.rp{animation:ripple 2s ease-out infinite;}</style><circle cx="60" cy="60" r="8" fill="var(--diagram-ink)"/><circle class="rp" cx="60" cy="60" r="6" fill="none" stroke="var(--diagram-ink)" stroke-width="2"/><circle cx="20" cy="40" r="5" fill="var(--diagram-ink)" opacity="0.6"/><circle cx="100" cy="40" r="5" fill="var(--diagram-ink)" opacity="0.6"/><circle cx="20" cy="80" r="5" fill="var(--diagram-ink)" opacity="0.6"/><circle cx="100" cy="80" r="5" fill="var(--diagram-ink)" opacity="0.6"/><line x1="60" y1="52" x2="24" y2="44" stroke="var(--diagram-ink)" stroke-width="1.2" opacity="0.5"/><line x1="60" y1="52" x2="96" y2="44" stroke="var(--diagram-ink)" stroke-width="1.2" opacity="0.5"/><line x1="60" y1="68" x2="24" y2="76" stroke="var(--diagram-ink)" stroke-width="1.2" opacity="0.5"/><line x1="60" y1="68" x2="96" y2="76" stroke="var(--diagram-ink)" stroke-width="1.2" opacity="0.5"/></svg>`,
-    definition: `Edge rendering runs HTML generation in CDN workers (Cloudflare Workers, Vercel Edge Runtime, Fastly Compute) that are geographically distributed near users. Instead of a request traveling to a central origin datacenter, it hits a nearby edge node that renders the page and returns HTML — often in under 50ms.\n\nEdge rendering suits content that varies per user (locale, A/B test, auth state) but cannot be fully statically cached, and where origin round-trip latency is a meaningful contributor to TTFB. Constraints include limited Node.js API surface, no filesystem access, and cold-start sensitivity in some runtimes.`,
+    definition: `Edge rendering runs HTML generation in CDN workers (such as Cloudflare Workers or Fastly Compute) that are geographically distributed near users. Instead of a request traveling to a central origin datacenter, it hits a nearby edge node that renders the page and returns HTML. Vercel also has an Edge runtime, but it now recommends Node.js instead, and Next.js deprecated the edge setting in version 16.3.\n\nEdge rendering suits content that varies per user (locale, A/B test, auth state) but cannot be fully statically cached, and where origin round-trip latency is a meaningful contributor to TTFB. Constraints differ by provider. They include partial support for Node.js APIs and no permanent file storage.`,
     analogy: `It's the difference between a single central kitchen cooking for an entire city versus neighborhood pop-up kitchens each serving their local area. The food arrives faster because it doesn't have to travel as far.`,
     examples: [
         { title: "Personalized page at the edge", text: "A Cloudflare Worker reads a geo header and auth cookie, fetches user preferences from a nearby KV store, renders a personalized homepage HTML string, and returns it — all without hitting the origin server." },
@@ -2864,9 +2945,10 @@ const TERMS = [
     useCases: ["Serving personalized or localized content with low TTFB globally", "Running auth-gated SSR without a round trip to a central server", "A/B testing and feature flagging without client-side flicker"],
     tradeoffs: {
         pros: ["Dramatically reduces TTFB for geographically distributed users", "Eliminates client-side flicker for personalization and A/B tests", "Scales horizontally across CDN PoPs without managing server infrastructure"],
-        cons: ["Limited runtime environment — no native Node.js modules, restricted filesystem", "Cold starts add latency for infrequently hit routes", "Accessing centralized databases from the edge can negate the latency benefit"]
+        cons: ["Limited runtime environment: some Node.js APIs are missing, and files do not persist between requests", "Provider support can change: Vercel now steers projects from its Edge runtime to Node.js", "Accessing centralized databases from the edge can negate the latency benefit"]
     },
-    related: ["render-waterfalls", "streaming-ssr", "server-components", "speculative-prerendering", "critical-rendering-path", "lcp"]
+    related: ["render-waterfalls", "streaming-ssr", "server-components", "speculative-prerendering", "critical-rendering-path", "lcp"],
+    source: { title: "Cloudflare: How Workers works", url: "https://developers.cloudflare.com/workers/reference/how-workers-works/" }
 },
 
 {
@@ -2875,18 +2957,19 @@ const TERMS = [
     tagline: "Composing a page from independently deployed UI fragments owned by separate teams",
     category: "architecture",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes assemble{0%,100%{transform:translate(0,0)}50%{transform:translate(2px,-2px)}}.a{animation:assemble 2s ease-in-out infinite}.b{animation:assemble 2s ease-in-out infinite 0.5s}.c{animation:assemble 2s ease-in-out infinite 1s}</style><rect class="a" x="10" y="15" width="44" height="36" rx="3" fill="var(--diagram-ink)"/><rect class="b" x="66" y="15" width="44" height="36" rx="3" fill="var(--diagram-ink)" opacity="0.75"/><rect class="c" x="10" y="65" width="100" height="36" rx="3" fill="var(--diagram-ink)" opacity="0.5"/><text x="32" y="38" font-size="7" fill="#fff" text-anchor="middle">team A</text><text x="88" y="38" font-size="7" fill="#fff" text-anchor="middle">team B</text><text x="60" y="88" font-size="7" fill="#fff" text-anchor="middle">team C (shell)</text></svg>`,
-    definition: `Micro-frontends split a web application into vertical slices, each owned by a different team with its own deployment pipeline, framework choice, and release cadence. An orchestrator (shell application) composes the slices at runtime via iframes, Web Components, module federation, or server-side include.\n\nModule federation (Webpack 5) is the dominant approach: each micro-frontend exposes modules from its own bundle, and the shell loads them at runtime without bundling them at build time. Teams deploy independently; the shell fetches the latest remote entry manifest on each page load.`,
+    definition: `Micro-frontends split a web application into vertical slices, each owned by a different team with its own deployment pipeline, framework choice, and release cadence. An orchestrator (shell application) composes the slices at runtime via iframes, Web Components, module federation, or server-side include.\n\nModule federation is one common approach. It started in Webpack 5, and tools such as Rspack and Vite now support it. Each micro-frontend exposes modules from its own bundle, and the shell loads them at runtime without bundling them at build time. Teams deploy independently; the shell fetches the latest remote entry manifest on each page load.`,
     analogy: `It's like a newspaper where different sections (sports, business, opinion) are written and laid out by separate editorial teams, then assembled into one edition at print time. Each team owns their section end-to-end.`,
     examples: [
         { title: "Module federation shell", text: "A shell app defines remotes: { checkout: 'checkout@https://checkout.cdn.com/remoteEntry.js' }. At runtime it loads the checkout team's latest bundle without the shell team needing to rebuild or redeploy." },
-        { title: "Web Component boundary", text: "The recommendations team ships <recs-widget> as a custom element with a shadow DOM. The shell places the tag in its layout; the recommendations team owns all CSS and state inside it, with no style leakage either direction." }
+        { title: "Web Component boundary", text: "The recommendations team ships <recs-widget> as a custom element with a shadow DOM. The shell places the tag in its layout; the recommendations team owns all CSS and state inside it. Page style rules do not reach inside, but inherited properties such as font and color still do." }
     ],
     useCases: ["Independent deployment of large application features by separate teams", "Incremental migration from a monolithic frontend to a new framework", "Isolating third-party widgets with their own release cycle from the host page"],
     tradeoffs: {
         pros: ["Teams deploy and scale independently without coordinating releases", "Enables gradual framework migration one slice at a time", "Failures in one micro-frontend can be isolated from the rest of the page"],
         cons: ["Duplicate framework bundles (multiple React instances) inflate page weight", "Cross-team shared state and routing require explicit contracts", "End-to-end testing across independently deployed services is significantly harder"]
     },
-    related: ["module-federation", "web-components-interop", "custom-elements-lifecycle", "shadow-dom", "render-waterfalls", "scheduler-priorities"]
+    related: ["module-federation", "web-components-interop", "custom-elements-lifecycle", "shadow-dom", "render-waterfalls", "scheduler-priorities"],
+    source: { title: "Martin Fowler site: Micro frontends", url: "https://martinfowler.com/articles/micro-frontends.html" }
 },
 
 {
@@ -2895,38 +2978,40 @@ const TERMS = [
     tagline: "A high-priority task is blocked waiting for a resource held by a lower-priority task",
     category: "architecture",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes swap{0%{transform:translateY(0)}40%{transform:translateY(18px)}60%{transform:translateY(18px)}100%{transform:translateY(0)}.swapb{0%{transform:translateY(0)}40%{transform:translateY(-18px)}60%{transform:translateY(-18px)}100%{transform:translateY(0)}}}.ta{animation:swap 2s ease-in-out infinite;}.tb{animation:swap 2s ease-in-out infinite 0s reverse;}</style><rect class="ta" x="20" y="22" width="80" height="18" rx="3" fill="var(--diagram-ink)"/><rect class="tb" x="20" y="52" width="80" height="18" rx="3" fill="var(--diagram-ink)" opacity="0.5"/><text x="60" y="35" font-size="7" fill="#fff" text-anchor="middle">high priority (blocked)</text><text x="60" y="65" font-size="7" fill="#fff" text-anchor="middle">low priority (holds lock)</text><text x="60" y="100" font-size="8" fill="var(--diagram-ink)" text-anchor="middle">inverted order</text></svg>`,
-    definition: `Priority inversion occurs when a high-priority task cannot proceed because it is waiting on a resource, lock, or promise that is held or owned by a low-priority task. In JavaScript, this manifests when a high-priority microtask or render is queued behind a low-priority macro-task that hasn't yielded.\n\nCommon patterns: a user-blocking render awaiting a Promise created by an idle-priority data sync, or a React high-priority update blocked on a context value that is being set by a low-priority background subscription. Solutions include scheduler.yield(), priority inheritance, or redesigning the shared dependency to not block.`,
+    definition: `Priority inversion occurs when a high-priority task cannot proceed because it is waiting on a resource, lock, or promise that is held or owned by a low-priority task. In JavaScript, this manifests when urgent work waits for the result of a low-priority task that is still in the queue, or for a long task that hasn't yielded.\n\nCommon patterns: a click handler that awaits a Promise from a background data sync, or a user-blocking task that needs data from a background task. Solutions include raising the priority of the task that others wait for (priority inheritance), splitting long tasks with scheduler.yield(), or redesigning the shared dependency to not block.`,
     analogy: `It's like a fire truck stuck behind a slow-moving street sweeper on a one-lane road. The sweeper has no way to let the truck pass, so the high-urgency vehicle is delayed by something that could have pulled over.`,
     examples: [
-        { title: "Promise chain inversion", text: "An ImmediatePriority React update awaits a shared Promise that was created inside a background analytics flush. The analytics work holds the resolved value until it completes, starving the user-blocking render." },
-        { title: "Context update inversion", text: "A high-priority input handler reads from a context whose provider is scheduled at NormalPriority. React cannot batch the input response until the provider's update has committed, inverting the intended priority order." }
+        { title: "Promise chain inversion", text: "A click handler awaits a shared Promise from a task posted with background priority. Other user-visible tasks keep running before the background task, so the click waits for all of them." },
+        { title: "Raising the priority of a queued task", text: "An app posts a data sync with a TaskController signal at background priority. When a user opens a panel that needs the data, the app calls setPriority('user-blocking') so the sync runs sooner." }
     ],
     useCases: ["Diagnosing input jank in apps with shared async state between background and foreground work", "Designing priority-aware data-fetching pipelines that don't block high-priority renders", "Avoiding shared Promise chains between tasks of different scheduler priorities"],
     tradeoffs: {
-        pros: ["Identifying priority inversion explains otherwise inexplicable jank under low CPU load", "scheduler.yield() lets long tasks voluntarily preempt themselves to unblock higher-priority work", "Isolating priorities in separate async chains prevents the problem structurally"],
+        pros: ["Identifying priority inversion can explain jank that is otherwise hard to trace", "scheduler.yield() lets long tasks pause so that higher-priority work can run", "Isolating priorities in separate async chains prevents the problem structurally"],
         cons: ["Hard to observe without specialized profiler tooling that shows priority annotations", "Priority inheritance (promoting a task to unblock another) can cause other tasks to starve", "Over-splitting tasks into many small high-priority units re-creates starvation at a finer grain"]
     },
-    related: ["scheduler-priorities", "task-starvation", "event-loop-tasks", "long-tasks", "tearing", "race-conditions", "concurrent-rendering"]
+    related: ["scheduler-priorities", "task-starvation", "event-loop-tasks", "long-tasks", "tearing", "race-conditions", "concurrent-rendering"],
+    source: { title: "Wikipedia: Priority inversion", url: "https://en.wikipedia.org/wiki/Priority_inversion" }
 },
 
 {
     id: "deterministic-rendering",
     term: "Deterministic rendering",
-    tagline: "Given the same props and state, a component always produces the same output with no side effects during render",
+    tagline: "Given the same props, state, and context, a component always produces the same output with no side effects during render",
     category: "architecture",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes eq{0%,100%{opacity:1}50%{opacity:0.4}}.eq{animation:eq 1.6s ease-in-out infinite;}</style><rect x="10" y="30" width="40" height="30" rx="4" fill="var(--diagram-ink)" opacity="0.7"/><text x="30" y="50" font-size="10" fill="#fff" text-anchor="middle">f(s)</text><text class="eq" x="60" y="50" font-size="14" fill="var(--diagram-ink)" text-anchor="middle">=</text><rect x="70" y="30" width="40" height="30" rx="4" fill="var(--diagram-ink)" opacity="0.7"/><text x="90" y="50" font-size="10" fill="#fff" text-anchor="middle">f(s)</text><text x="60" y="90" font-size="8" fill="var(--diagram-ink)" text-anchor="middle">same input, same output</text></svg>`,
-    definition: `Deterministic rendering means a component is a pure function of its inputs: same props plus same state always yields the same JSX, with no mutations, random values, or observable side effects occurring during the render phase. React's concurrent mode relies on this — it may call render multiple times for the same update when time-slicing.\n\nNon-determinism in render (reading Date.now(), incrementing an external counter, writing to a ref) causes subtle bugs when React re-renders are triggered unexpectedly. StrictMode deliberately double-invokes render functions in development to surface these violations.`,
+    definition: `Deterministic rendering means a component is a pure function of its inputs: the same props, state, and context always yield the same JSX, with no mutations, random values, or observable side effects occurring during the render phase. React's concurrent rendering relies on this — it may call render multiple times for the same update when time-slicing.\n\nNon-determinism in render (reading Date.now(), incrementing an external counter, writing to a ref) causes subtle bugs when React re-renders are triggered unexpectedly. StrictMode deliberately double-invokes render functions in development to surface these violations.`,
     analogy: `It's like a pure mathematical function. f(x) = x * 2 always returns the same result for the same x, no matter how many times you call it or in what order. A component render should work the same way.`,
     examples: [
-        { title: "Non-deterministic render bug", text: "A component reads new Date() during render to set a 'last updated' label. With concurrent React, the double-invoke in StrictMode shows a two-millisecond gap between the two renders, confirming the non-determinism." },
+        { title: "Non-deterministic render bug", text: "A component reads new Date() during render to set a 'last updated' label. In development, StrictMode renders the component twice, and the two renders can produce different times. That difference reveals the non-determinism." },
         { title: "Fixing with useEffect", text: "Moving the Date.now() call into a useEffect with an empty dependency array fires it once after mount, keeping the render phase pure and deterministic." }
     ],
     useCases: ["Enabling concurrent React features that rely on interruptible, re-playable renders", "Simplifying testing — pure render functions are testable with just props and state", "Making server-side rendering output match client hydration without mismatches"],
     tradeoffs: {
-        pros: ["Pure renders are trivially testable and predictable", "Required for React concurrent mode, time-slicing, and Suspense to work correctly", "StrictMode double-invoke detects violations cheaply in development"],
-        cons: ["Moving all side effects to useEffect requires understanding the React lifecycle deeply", "Third-party libraries that mutate globals inside render break the guarantee silently", "Overly strict purity rules can complicate legitimate memoization patterns"]
+        pros: ["Pure renders are trivially testable and predictable", "React needs pure renders for concurrent rendering, time-slicing, and Suspense to work correctly", "StrictMode double-invoke detects violations cheaply in development"],
+        cons: ["Side effects must move to event handlers or, as a last resort, useEffect, which takes practice", "Third-party libraries that mutate globals inside render break the guarantee silently", "Overly strict purity rules can complicate legitimate memoization patterns"]
     },
-    related: ["concurrent-rendering", "fiber-architecture", "reconciliation-algorithm", "idempotent-ui", "tearing", "stale-closure", "time-slicing"]
+    related: ["concurrent-rendering", "fiber-architecture", "reconciliation-algorithm", "idempotent-ui", "tearing", "stale-closure", "time-slicing"],
+    source: { title: "React: Components and Hooks must be pure", url: "https://react.dev/reference/rules/components-and-hooks-must-be-pure" }
 },
 
 {
@@ -2935,10 +3020,10 @@ const TERMS = [
     tagline: "An action that produces the same result whether it is applied once or multiple times",
     category: "architecture",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes repeat{0%{transform:translateX(0);opacity:1}50%{transform:translateX(16px);opacity:0.5}100%{transform:translateX(0);opacity:1}}.rp{animation:repeat 1.8s ease-in-out infinite;}</style><rect x="30" y="44" width="60" height="28" rx="5" fill="var(--diagram-ink)"/><text x="60" y="62" font-size="9" fill="#fff" text-anchor="middle">submit</text><g class="rp"><line x1="20" y1="58" x2="28" y2="58" stroke="var(--diagram-ink)" stroke-width="2.5"/><polygon points="28,54 34,58 28,62" fill="var(--diagram-ink)"/></g><text x="60" y="96" font-size="8" fill="var(--diagram-ink)" text-anchor="middle">1x = 2x = Nx</text></svg>`,
-    definition: `An idempotent UI action is one where submitting it multiple times has the same effect as submitting it once. In practice, this means protecting mutations against duplicate execution caused by double-clicks, network retries, or optimistic update rollbacks that re-apply.\n\nPatterns include disabling the submit button after the first click, using a server-generated idempotency key in the request (so the server deduplicates), or making the underlying operation naturally idempotent (SET rather than INCREMENT). React's optimistic update pattern relies on rollback being idempotent when a mutation fails.`,
-    analogy: `It's like a light switch versus a light dimmer. Pressing the switch once or a hundred times still leaves the light in the same state. A non-idempotent action is like a counter — each press changes the value.`,
+    definition: `An idempotent UI action is one where submitting it multiple times has the same effect as submitting it once. In practice, this means protecting mutations against duplicate execution caused by double-clicks, network retries, or optimistic update rollbacks that re-apply.\n\nPatterns include disabling the submit button after the first click, sending a client-generated idempotency key with the request (so the server can recognize a retry), or making the underlying operation naturally idempotent (SET rather than INCREMENT). React's \`useOptimistic\` hook handles a related problem: if the action fails, the UI shows the original value again.`,
+    analogy: `It's like the call button for an elevator. Pressing it once or a hundred times still calls one elevator. A non-idempotent action is like a counter: each press changes the value.`,
     examples: [
-        { title: "Idempotency key on a payment", text: "The client generates a UUID per checkout session and includes it as X-Idempotency-Key. If the network drops and the client retries, the server returns the original response rather than charging twice." },
+        { title: "Idempotency key on a payment", text: "The client generates a UUID per checkout session and includes it as the Idempotency-Key header. If the network drops and the client retries, the server returns the original response rather than charging twice." },
         { title: "Disabling after first submit", text: "A form sets isSubmitting=true on first submit, disabling the button. Even if the user clicks rapidly or the network is slow, only one request fires. The button re-enables only on success or error." }
     ],
     useCases: ["Preventing duplicate charges or record creation from double-clicks or retries", "Designing mutation APIs that are safe to retry in offline-first apps", "Building optimistic updates that can be rolled back cleanly without compounding side effects"],
@@ -2946,7 +3031,8 @@ const TERMS = [
         pros: ["Idempotency keys offload duplicate detection to the server, making clients simpler", "Naturally idempotent operations (PUT, DELETE) eliminate entire retry-safety categories", "Makes optimistic update rollback straightforward — just revert to prior state"],
         cons: ["Generating and storing idempotency keys per request adds client-side complexity", "Server-side deduplication requires storage (cache or DB) with appropriate TTL", "Disabling UI during submission degrades UX for operations that legitimately need multiple submissions"]
     },
-    related: ["optimistic-rollback", "race-conditions", "offline-conflict", "deterministic-rendering", "event-sourcing", "abortcontroller"]
+    related: ["optimistic-rollback", "race-conditions", "offline-conflict", "deterministic-rendering", "event-sourcing", "abortcontroller"],
+    source: { title: "Stripe: Idempotent requests", url: "https://docs.stripe.com/api/idempotent_requests" }
 },
 
 {
@@ -2955,18 +3041,19 @@ const TERMS = [
     tagline: "A parallel representation of the DOM that assistive technologies use to navigate and announce page content",
     category: "architecture",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes highlight{0%,100%{fill:var(--diagram-ink)}50%{fill:#6a7f6e}}.hl{animation:highlight 2s ease-in-out infinite;}</style><circle class="hl" cx="60" cy="22" r="8" fill="var(--diagram-ink)"/><circle cx="30" cy="55" r="7" fill="var(--diagram-ink)" opacity="0.8"/><circle cx="90" cy="55" r="7" fill="var(--diagram-ink)" opacity="0.8"/><circle cx="16" cy="85" r="6" fill="var(--diagram-ink)" opacity="0.6"/><circle cx="44" cy="85" r="6" fill="var(--diagram-ink)" opacity="0.6"/><circle cx="76" cy="85" r="6" fill="var(--diagram-ink)" opacity="0.6"/><circle cx="104" cy="85" r="6" fill="var(--diagram-ink)" opacity="0.6"/><line x1="60" y1="30" x2="34" y2="48" stroke="var(--diagram-ink)" stroke-width="1.5"/><line x1="60" y1="30" x2="86" y2="48" stroke="var(--diagram-ink)" stroke-width="1.5"/><line x1="30" y1="62" x2="20" y2="79" stroke="var(--diagram-ink)" stroke-width="1.5"/><line x1="30" y1="62" x2="42" y2="79" stroke="var(--diagram-ink)" stroke-width="1.5"/><line x1="90" y1="62" x2="78" y2="79" stroke="var(--diagram-ink)" stroke-width="1.5"/><line x1="90" y1="62" x2="102" y2="79" stroke="var(--diagram-ink)" stroke-width="1.5"/></svg>`,
-    definition: `The browser builds an accessibility tree in parallel with the DOM, containing only elements that are meaningful to assistive technologies such as screen readers. Each node carries a computed accessible name, role, state (checked, expanded, disabled), and value. The tree omits presentational elements (role="presentation", aria-hidden="true") and generic containers with no semantic role.\n\nJavaScript-heavy SPAs frequently break the accessibility tree by rendering content into non-semantic containers, updating visible text without updating the accessible name, or removing focus from a modal's trigger when it closes. Tools like axe-core inspect the tree to surface these violations.`,
+    definition: `The browser builds an accessibility tree from the DOM, containing only elements that are meaningful to assistive technologies such as screen readers. Each node carries a computed accessible name, role, state (checked, expanded, disabled), and value. The tree leaves out anything marked aria-hidden="true". An element with role="presentation" loses its meaning in the tree, but its text stays available.\n\nJavaScript-heavy SPAs can break the accessibility tree by rendering controls as non-semantic containers or by updating visible text without updating an aria-label. Tools like axe-core can detect some of these problems automatically.`,
     analogy: `The accessibility tree is like the table of contents and chapter headings in a book. Sighted users can skim the visual layout, but someone listening to the book read aloud relies entirely on the structural outline to navigate.`,
     examples: [
-        { title: "Custom button missing role", text: "A div styled as a button has no role='button' and no tabindex. It does not appear in the accessibility tree as interactive, so a keyboard or screen reader user cannot discover or activate it." },
+        { title: "Custom button missing role", text: "A div styled as a button has no role='button' and no tabindex. The accessibility tree does not present it as a button, and a keyboard user cannot move focus to it. A screen reader may read its text without saying that it is a control." },
         { title: "Dynamic content update", text: "A live search results region updates its children on each keystroke. Without role='status' or aria-live='polite', the screen reader never announces the new results even though they appear visually." }
     ],
     useCases: ["Auditing SPAs for screen reader compatibility using the accessibility tree in DevTools", "Verifying that dynamic DOM updates are reflected correctly in the tree", "Building custom interactive widgets (comboboxes, trees, dialogs) with correct ARIA roles and states"],
     tradeoffs: {
-        pros: ["Semantic HTML populates the accessibility tree correctly with zero extra code", "Browser DevTools accessibility panel shows the computed tree for rapid inspection", "axe-core and similar tools automate tree validation in CI"],
-        cons: ["Custom components built from divs and spans require extensive ARIA markup to be accessible", "JavaScript updates that only change visual style don't automatically update the tree", "aria-hidden misuse can hide interactive content from screen readers without any visual indication"]
+        pros: ["Semantic HTML populates the accessibility tree correctly with zero extra code", "Browser DevTools accessibility panel shows the computed tree for rapid inspection", "axe-core and similar tools can run in CI. Its maker says it finds 57% of WCAG issues on average"],
+        cons: ["Custom components built from divs and spans require extensive ARIA markup to be accessible", "Changes that only affect color or position do not tell a screen reader user that anything changed", "aria-hidden misuse can hide interactive content from screen readers without any visual indication"]
     },
-    related: ["aria-live-regions", "custom-elements-lifecycle", "shadow-dom", "web-components-interop", "deterministic-rendering"]
+    related: ["aria-live-regions", "custom-elements-lifecycle", "shadow-dom", "web-components-interop", "deterministic-rendering"],
+    source: { title: "MDN: Accessibility tree", url: "https://developer.mozilla.org/en-US/docs/Glossary/Accessibility_tree" }
 },
 
 {
@@ -2975,7 +3062,7 @@ const TERMS = [
     tagline: "A mechanism that tells assistive technologies to announce DOM changes without the user explicitly navigating to them",
     category: "architecture",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes wave{0%{r:6;opacity:1}100%{r:22;opacity:0}}.w1{animation:wave 1.6s ease-out infinite}.w2{animation:wave 1.6s ease-out infinite 0.5s}.w3{animation:wave 1.6s ease-out infinite 1s}</style><circle cx="60" cy="60" r="8" fill="var(--diagram-ink)"/><circle class="w1" cx="60" cy="60" r="6" fill="none" stroke="var(--diagram-ink)" stroke-width="2"/><circle class="w2" cx="60" cy="60" r="6" fill="none" stroke="var(--diagram-ink)" stroke-width="1.5"/><circle class="w3" cx="60" cy="60" r="6" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/><text x="60" y="100" font-size="8" fill="var(--diagram-ink)" text-anchor="middle">aria-live announcement</text></svg>`,
-    definition: `An ARIA live region (aria-live="polite" or aria-live="assertive") monitors a DOM subtree and instructs the screen reader to announce any text changes to the user, even without focus. Polite waits until the user finishes the current utterance; assertive interrupts immediately. aria-atomic="true" announces the entire region on any change; aria-relevant controls which change types (additions, removals, text) trigger announcements.\n\nCommon bugs: injecting content into a live region before it is mounted (announcements only fire for changes to an already-live region, not initial content), using assertive for non-urgent updates (causes announcement interruption fatigue), and nesting live regions (behavior is undefined across screen readers).`,
+    definition: `An ARIA live region (aria-live="polite" or aria-live="assertive") monitors a DOM subtree and instructs the screen reader to announce any text changes to the user, even without focus. Polite waits until the user finishes the current utterance; assertive interrupts immediately. aria-atomic="true" announces the entire region on any change; aria-relevant controls which change types (additions, removals, text) trigger announcements. By default, removals are not announced.\n\nCommon bugs: injecting content into a live region before it is mounted (screen readers generally announce only changes to an existing region, although most also announce initial content in role="alert") and using assertive for non-urgent updates, which interrupts the user.`,
     analogy: `A live region is like a newsroom ticker that a radio announcer monitors. Whenever new text appears on the ticker, the announcer reads it aloud at the next available pause — or immediately if it is marked urgent — without the listener having to ask for an update.`,
     examples: [
         { title: "Status announcement after form submit", text: "A form submit success message is injected into a div with aria-live='polite'. The screen reader finishes reading the current field label, then announces 'Form submitted successfully' without the user navigating away." },
@@ -2986,7 +3073,8 @@ const TERMS = [
         pros: ["Provides screen reader users the same real-time feedback sighted users get from visual changes", "Polite mode avoids disrupting the current reading flow", "aria-atomic ensures partial updates read as coherent sentences, not fragmented words"],
         cons: ["Assertive mode interrupts all current speech, which is disruptive if overused", "Live regions must exist in the DOM before content is injected — easy to get wrong in SPAs", "Behavior varies across screen reader and browser combinations, requiring manual testing"]
     },
-    related: ["accessibility-tree", "custom-elements-lifecycle", "deterministic-rendering", "suspense-boundaries", "event-loop-tasks"]
+    related: ["accessibility-tree", "custom-elements-lifecycle", "deterministic-rendering", "suspense-boundaries", "event-loop-tasks"],
+    source: { title: "MDN: ARIA live regions", url: "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions" }
 },
 
 

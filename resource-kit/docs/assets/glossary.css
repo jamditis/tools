@@ -218,7 +218,8 @@
  * Adds a top border to visually separate from short definition.
  */
 .glossary-tooltip.expanded .tooltip-full {
-  max-height: 200px;
+  max-height: 320px;
+  overflow-y: auto;
   opacity: 1;
   padding-top: 0;
   border-top: 1px solid var(--border, #334155);

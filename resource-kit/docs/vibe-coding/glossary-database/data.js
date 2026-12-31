@@ -49,8 +49,9 @@ B-Trees are the backbone of most relational database indexes. They keep data sor
         analogy: `Think of a library's card catalog system. Instead of having one card per drawer (like a binary tree), each drawer holds many cards in sorted order. When you look for a book, you pick the right cabinet, then the right drawer, then scan through the cards. The system stays organized no matter how many books are added.`,
         examples: [{"title": "MySQL InnoDB", "text": "InnoDB uses B+ Trees (a B-Tree variant) for both primary key indexes and secondary indexes, organizing all table data within the tree structure itself."}, {"title": "PostgreSQL Default Index", "text": "When you CREATE INDEX in PostgreSQL without specifying a type, it creates a B-Tree index, ideal for equality and range queries on the indexed columns."}],
         useCases: ["Range queries (WHERE price BETWEEN 10 AND 50)", "Ordered retrieval (ORDER BY timestamp)", "Equality lookups (WHERE id = 42)", "General-purpose database indexing"],
-        tradeoffs: { pros: ["Excellent read performance for range and point queries", "Self-balancing ensures consistent O(log n) performance", "Well-suited for disk-based storage with block reads"], cons: ["Write amplification from rebalancing on inserts", "Less efficient than hash indexes for pure equality lookups", "Can fragment over time requiring maintenance"] },
-        related: ["b-plus-tree", "lsm-tree", "hash-index", "page"]
+        tradeoffs: { pros: ["Excellent read performance for range and point queries", "Self-balancing ensures consistent O(log n) performance", "Well-suited for disk-based storage with block reads"], cons: ["Write amplification from rebalancing on inserts", "Can be slower than a hash index for equality lookups on large tables", "Can fragment over time requiring maintenance"] },
+        related: ["b-plus-tree", "lsm-tree", "hash-index", "page"],
+        source: { title: "Wikipedia: B-tree", url: "https://en.wikipedia.org/wiki/B-tree" }
     },
     {
         id: "lsm-tree",
@@ -83,10 +84,11 @@ B-Trees are the backbone of most relational database indexes. They keep data sor
 
 This approach trades some read performance for dramatically better write performance, making LSM-Trees the preferred storage engine for write-heavy workloads like time-series data, event logging, and messaging systems.`,
         analogy: `Imagine you are sorting mail. Instead of filing each letter into the correct folder immediately, you stack incoming letters on your desk. When the stack gets tall, you sort it and place the sorted batch in a filing cabinet. Periodically, you merge multiple sorted batches together to keep things manageable. It is faster to batch the sorting than to file each letter individually.`,
-        examples: [{"title": "RocksDB", "text": "Facebook's RocksDB uses LSM-Trees as its core storage engine, powering systems that handle millions of writes per second."}, {"title": "Apache Cassandra", "text": "Cassandra uses LSM-Trees to achieve its high write throughput, making it ideal for time-series data and logging workloads."}],
+        examples: [{"title": "RocksDB", "text": "Facebook's RocksDB uses LSM-Trees as its core storage engine, and Facebook built a MySQL storage engine called MyRocks on top of it."}, {"title": "Apache Cassandra", "text": "Cassandra uses LSM-Trees to achieve its high write throughput, making it ideal for time-series data and logging workloads."}],
         useCases: ["Write-heavy workloads (event logging, metrics)", "Time-series databases", "Key-value stores needing fast ingestion", "Systems where write latency matters more than read latency"],
         tradeoffs: { pros: ["Extremely fast writes due to sequential I/O", "Efficient use of disk bandwidth", "Good compression ratios from sorted runs"], cons: ["Read amplification - may need to check multiple levels", "Write amplification during compaction", "Background compaction can cause latency spikes"] },
-        related: ["b-tree", "sstable", "wal", "buffer-pool"]
+        related: ["b-tree", "sstable", "wal", "buffer-pool"],
+        source: { title: "Wikipedia: Log-structured merge-tree", url: "https://en.wikipedia.org/wiki/Log-structured_merge-tree" }
     },
     {
         id: "wal",
@@ -117,10 +119,11 @@ This approach trades some read performance for dramatically better write perform
 
 The WAL is fundamental to database durability, the D in ACID. By ensuring every change is logged before it is applied, databases can guarantee that committed transactions survive crashes, power failures, and other unexpected interruptions.`,
         analogy: `Think of a chef who writes down every recipe modification in a notebook before actually changing the printed recipe card. If the kitchen loses power mid-update, the chef can look at the notebook and redo any changes that were not completed on the cards.`,
-        examples: [{"title": "PostgreSQL WAL", "text": "PostgreSQL writes all changes to its WAL before modifying data pages, enabling point-in-time recovery and streaming replication."}, {"title": "SQLite Journal", "text": "SQLite uses a rollback journal (or WAL mode) to ensure atomic transactions, even on systems where writes can be interrupted."}],
+        examples: [{"title": "PostgreSQL WAL", "text": "PostgreSQL writes all changes to its WAL before modifying data pages, enabling point-in-time recovery and streaming replication."}, {"title": "SQLite WAL mode", "text": "SQLite uses a rollback journal by default. It saves the original data so that a failed change can be undone. The optional WAL mode does the reverse and writes the changes to a separate log first."}, {"title": "ARIES algorithm", "text": "The ARIES recovery algorithm, used by IBM Db2, Microsoft SQL Server and many other databases, is built on write-ahead logging."}],
         useCases: ["Crash recovery in databases", "Replication via log shipping", "Point-in-time recovery", "Ensuring durability of committed transactions"],
-        tradeoffs: { pros: ["Guarantees durability even after crashes", "Enables replication by shipping log entries", "Sequential writes are fast on disk"], cons: ["Doubles write volume (log + data)", "Log must be managed and archived", "Recovery time depends on log size"] },
-        related: ["acid", "write-ahead-logging", "point-in-time-recovery", "replication"]
+        tradeoffs: { pros: ["Guarantees durability even after crashes", "Enables replication by shipping log entries", "Sequential writes are fast on disk"], cons: ["Changes go to the log and later to the data files", "Log must be managed and archived", "Recovery time depends on log size"] },
+        related: ["acid", "savepoint", "point-in-time-recovery", "replication"],
+        source: { title: "PostgreSQL: Write-ahead logging", url: "https://www.postgresql.org/docs/current/wal-intro.html" }
     },
     {
         id: "page",
@@ -154,7 +157,8 @@ When the database needs to access a row, it reads the entire page containing tha
         examples: [{"title": "PostgreSQL 8KB Pages", "text": "PostgreSQL uses 8KB pages by default. Each table and index is stored as a collection of these pages, and the buffer pool caches recently used pages in memory."}, {"title": "InnoDB 16KB Pages", "text": "MySQL InnoDB uses 16KB pages, which can hold more rows per page but also mean more data is read for each I/O operation."}],
         useCases: ["Fundamental unit of disk I/O in databases", "Buffer pool management", "Understanding query performance (page reads)", "Storage layout optimization"],
         tradeoffs: { pros: ["Efficient disk I/O by batching reads/writes", "Simple memory management with fixed-size blocks", "Aligns well with OS and hardware page sizes"], cons: ["Small rows waste space within pages (internal fragmentation)", "Large rows may span multiple pages (overflow)", "Page size is usually fixed at database creation"] },
-        related: ["buffer-pool", "b-tree", "heap-file", "row-store"]
+        related: ["buffer-pool", "b-tree", "heap-file", "row-store"],
+        source: { title: "PostgreSQL: Database page layout", url: "https://www.postgresql.org/docs/current/storage-page-layout.html" }
     },
     {
         id: "buffer-pool",
@@ -188,10 +192,11 @@ When the database needs to access a row, it reads the entire page containing tha
 
 Buffer pool management is critical to database performance. A well-tuned buffer pool keeps frequently accessed pages (hot pages) in memory, dramatically reducing the number of expensive disk reads.`,
         analogy: `The buffer pool is like a researcher's desk. Instead of walking to the archive room every time they need a document, they keep the most frequently referenced documents on their desk. When the desk gets full and a new document is needed, the least recently used one goes back to the archive.`,
-        examples: [{"title": "InnoDB Buffer Pool", "text": "MySQL's InnoDB buffer pool often consumes 70-80% of available server memory, caching both data and index pages for maximum performance."}, {"title": "PostgreSQL Shared Buffers", "text": "PostgreSQL's shared_buffers setting controls the size of its buffer pool. A typical recommendation is 25% of total system RAM."}],
+        examples: [{"title": "InnoDB Buffer Pool", "text": "On a dedicated server, MySQL's InnoDB buffer pool is often given up to 80% of physical memory, caching both data and index pages for maximum performance."}, {"title": "PostgreSQL Shared Buffers", "text": "PostgreSQL's shared_buffers setting controls the size of its buffer pool. A typical recommendation is 25% of total system RAM."}],
         useCases: ["Reducing disk I/O for frequently accessed data", "Caching index pages for fast lookups", "Improving query performance without schema changes", "Managing memory vs. disk tradeoffs"],
         tradeoffs: { pros: ["Dramatic speed improvement for hot data", "Transparent to queries - no code changes needed", "Reduces wear on storage devices"], cons: ["Consumes significant RAM", "Cold start after restart requires warming up", "Eviction policy affects which queries benefit"] },
-        related: ["page", "caching-layer", "row-store", "column-store"]
+        related: ["page", "caching-layer", "row-store", "column-store"],
+        source: { title: "MySQL 8.4: InnoDB buffer pool", url: "https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/innodb-buffer-pool.html" }
     },
     {
         id: "column-store",
@@ -235,7 +240,8 @@ Column stores shine in OLAP (Online Analytical Processing) workloads like aggreg
         examples: [{"title": "ClickHouse", "text": "ClickHouse is a columnar database designed for real-time analytics, capable of scanning billions of rows per second by reading only the columns needed."}, {"title": "Amazon Redshift", "text": "Redshift uses columnar storage with automatic compression, making it highly efficient for data warehouse queries that aggregate large datasets."}],
         useCases: ["Data warehousing and analytics (OLAP)", "Aggregation queries (SUM, AVG, COUNT)", "Scanning large datasets for few columns", "Time-series analysis and reporting"],
         tradeoffs: { pros: ["Excellent compression ratios (similar values cluster)", "Fast analytical queries touching few columns", "Efficient vectorized processing"], cons: ["Slow for row-level operations (INSERT single rows)", "Poor for transactional workloads (OLTP)", "Updating individual rows is expensive"] },
-        related: ["row-store", "materialized-view", "query-plan"]
+        related: ["row-store", "materialized-view", "query-plan"],
+        source: { title: "ClickHouse: What is ClickHouse?", url: "https://clickhouse.com/docs/intro" }
     },
     {
         id: "row-store",
@@ -282,12 +288,13 @@ Column stores shine in OLAP (Online Analytical Processing) workloads like aggreg
 </svg>`,
         definition: `A row store is the traditional way databases organize data on disk: all columns of a single row are stored together, one row after another. This layout is optimal for transactional workloads where you typically read or write entire rows at a time.
 
-Row stores are the default for OLTP (Online Transaction Processing) databases like PostgreSQL, MySQL, and Oracle. When you INSERT a new customer record or SELECT * FROM users WHERE id = 42, a row store can read or write the entire row in a single disk operation.`,
+Row stores are the default for OLTP (Online Transaction Processing) databases like PostgreSQL, MySQL, and Oracle. When you INSERT a new customer record or SELECT * FROM users WHERE id = 42, a row store finds all the columns of that row together, so it usually reads only a few disk blocks.`,
         analogy: `Think of a filing cabinet where each folder contains one complete patient record -- name, address, medical history, insurance info all together. When a patient visits, you pull out one folder and have everything. This is great for individual lookups but slow if you need to find the average age of all patients.`,
         examples: [{"title": "PostgreSQL Heap Storage", "text": "PostgreSQL stores table data in heap files where each page contains multiple complete rows. This makes transactional operations on individual rows very efficient."}, {"title": "MySQL InnoDB", "text": "InnoDB clusters rows together by primary key in a B+ Tree structure, making point lookups and range scans on the primary key extremely fast."}],
         useCases: ["Transactional workloads (OLTP)", "CRUD operations on individual records", "Applications needing all columns of selected rows", "Systems with frequent INSERT/UPDATE/DELETE"],
         tradeoffs: { pros: ["Fast for reading/writing entire rows", "Ideal for transactional workloads", "Simple to reason about storage layout"], cons: ["Wasteful for queries needing few columns from many rows", "Poor compression compared to columnar stores", "Less efficient for large analytical scans"] },
-        related: ["column-store", "heap-file", "page", "b-tree"]
+        related: ["column-store", "heap-file", "page", "b-tree"],
+        source: { title: "Amazon Redshift: Columnar storage", url: "https://docs.aws.amazon.com/redshift/latest/dg/c_columnar_storage_disk_mem_mgmnt.html" }
     },
     {
         id: "heap-file",
@@ -316,9 +323,10 @@ Row stores are the default for OLTP (Online Transaction Processing) databases li
 Heap files are the simplest storage structure and the default for many databases. While they make INSERT operations fast (just append), finding a specific row without an index requires scanning the entire file, making them dependent on indexes for efficient reads.`,
         analogy: `A heap file is like a pile of papers on a desk. New documents are just dropped on top. Finding a specific document means looking through the entire pile. It is fast to add new papers but slow to find anything without some kind of index or tab system.`,
         examples: [{"title": "PostgreSQL Heap Tables", "text": "PostgreSQL stores all regular tables as heap files. Rows are placed wherever there is free space, tracked by a free space map."}, {"title": "Unindexed Table Scans", "text": "When you query a heap file without an index, the database must perform a sequential scan, reading every page to find matching rows."}],
-        useCases: ["Default table storage in most databases", "Tables with no particular ordering requirement", "Fast bulk inserts without index overhead", "Staging tables for data loading"],
+        useCases: ["Default table storage in PostgreSQL and Oracle", "Tables with no particular ordering requirement", "Fast bulk inserts without index overhead", "Staging tables for data loading"],
         tradeoffs: { pros: ["Very fast inserts (just append)", "Simple implementation", "No ordering overhead"], cons: ["Full table scan for unindexed lookups", "No inherent ordering for range queries", "Can develop dead space from deleted rows"] },
-        related: ["page", "row-store", "b-tree", "buffer-pool"]
+        related: ["page", "row-store", "b-tree", "buffer-pool"],
+        source: { title: "Microsoft Learn: Heaps", url: "https://learn.microsoft.com/en-us/sql/relational-databases/indexes/heaps-tables-without-clustered-indexes" }
     },
     {
         id: "sstable",
@@ -358,7 +366,8 @@ SSTables are the on-disk component of LSM-Trees. When a memtable fills up, it is
         examples: [{"title": "LevelDB", "text": "Google's LevelDB writes SSTables as immutable files on disk, using a leveled compaction strategy to merge them efficiently."}, {"title": "Apache HBase", "text": "HBase stores data as SSTables (called HFiles), periodically compacting them to maintain read performance."}],
         useCases: ["On-disk storage for LSM-Tree databases", "Write-optimized storage engines", "Key-value stores needing sorted access", "Time-series data storage"],
         tradeoffs: { pros: ["Immutability simplifies concurrency", "Sorted order enables binary search", "Efficient sequential merges"], cons: ["Reads may check multiple SSTables", "Compaction uses CPU and I/O", "Space amplification until compaction runs"] },
-        related: ["lsm-tree", "bloom-filter", "b-tree", "wal"]
+        related: ["lsm-tree", "bloom-filter", "b-tree", "wal"],
+        source: { title: "Apache Cassandra: Storage engine", url: "https://cassandra.apache.org/doc/latest/cassandra/architecture/storage-engine.html" }
     },
     {
         id: "b-plus-tree",
@@ -391,14 +400,15 @@ SSTables are the on-disk component of LSM-Trees. When a memtable fills up, it is
 <line class="bpt-link" x1="77" y1="77" x2="80" y2="77" stroke="#6b8f71" stroke-width="2"/>
 <text x="55" y="100" text-anchor="middle" font-size="6" fill="#6b8f71" opacity="0.7" font-family="sans-serif">leaf chain &#8594;</text>
 </svg>`,
-        definition: `A B+ Tree is a variant of the B-Tree where all data resides in the leaf nodes, and the leaf nodes are linked together in a doubly-linked list. Internal nodes contain only keys used for navigation, not data. This structure makes range scans extremely efficient because once you find the starting leaf, you can simply follow the linked list.
+        definition: `A B+ Tree is a variant of the B-Tree where all data resides in the leaf nodes, and the leaf nodes are usually linked together in a list. Internal nodes contain only keys used for navigation, not data. This structure makes range scans extremely efficient because once you find the starting leaf, you can simply follow the linked list.
 
 B+ Trees are the most common index structure in relational databases. The separation of navigation keys (internal nodes) from data (leaf nodes) means internal nodes can hold more keys, making the tree shorter and faster to traverse.`,
         analogy: `Think of a textbook with a table of contents (internal nodes) and chapters (leaf nodes). The table of contents only has page numbers to help you find the right chapter, but the actual content is in the chapters. The chapters are in order and you can read them sequentially -- just like following the leaf-level linked list.`,
         examples: [{"title": "InnoDB Clustered Index", "text": "In InnoDB, the primary key index is a B+ Tree where leaf nodes contain the actual row data, making the table itself a B+ Tree."}, {"title": "PostgreSQL Index Scans", "text": "PostgreSQL B-Tree indexes are B+ Trees. Range queries like WHERE date BETWEEN '2024-01-01' AND '2024-12-31' efficiently traverse the leaf chain."}],
         useCases: ["Range queries and ordered scans", "Primary key indexes in relational databases", "Any workload needing both point lookups and range traversals", "Index-only scans where all needed data is in the index"],
         tradeoffs: { pros: ["Excellent range scan performance via leaf links", "Internal nodes hold more keys (no data), making tree shorter", "Consistent performance for point and range queries"], cons: ["Slightly more complex than plain B-Trees", "Leaf-level updates may cascade rebalancing", "Extra pointer overhead in leaf nodes"] },
-        related: ["b-tree", "covering-index", "composite-index", "hash-index"]
+        related: ["b-tree", "covering-index", "composite-index", "hash-index"],
+        source: { title: "Wikipedia: B+ tree", url: "https://en.wikipedia.org/wiki/B%2B_tree" }
     },
     {
         id: "hash-index",
@@ -431,12 +441,13 @@ B+ Trees are the most common index structure in relational databases. The separa
 </svg>`,
         definition: `A hash index maps keys to locations using a hash function, providing constant-time O(1) lookups for exact-match queries. The hash function computes a bucket number from the key, and the data (or a pointer to it) is stored in that bucket.
 
-Hash indexes are the fastest possible index for equality lookups (WHERE id = 42), but they cannot support range queries (WHERE id > 10) because the hash function destroys the natural ordering of keys.`,
+Hash indexes can be very fast for equality lookups (WHERE id = 42), but they cannot support range queries (WHERE id > 10) because the hash function destroys the natural ordering of keys.`,
         analogy: `A hash index works like a coat check. You hand over your coat (the key), receive a numbered ticket (the hash), and can retrieve your coat instantly by presenting the ticket. But you cannot ask for all coats between ticket 5 and 10 -- the ticket numbers have no relationship to the coats themselves.`,
-        examples: [{"title": "PostgreSQL Hash Index", "text": "PostgreSQL supports hash indexes for equality-only lookups. CREATE INDEX idx ON users USING hash (email) is faster than a B-Tree for pure equality checks."}, {"title": "In-Memory Hash Tables", "text": "Redis and Memcached use hash tables internally to provide O(1) key-value lookups, making them ideal for caching layers."}],
+        examples: [{"title": "PostgreSQL Hash Index", "text": "PostgreSQL supports hash indexes for equality-only lookups. CREATE INDEX idx ON users USING hash (email) can be faster than a B-Tree for equality checks on large tables."}, {"title": "In-Memory Hash Tables", "text": "Redis and Memcached use hash tables internally to provide O(1) key-value lookups, making them ideal for caching layers."}],
         useCases: ["Exact-match lookups (WHERE email = 'user@example.com')", "In-memory key-value caches", "Hash joins during query execution", "Deduplication checks"],
-        tradeoffs: { pros: ["O(1) average-case lookups -- fastest possible", "Simple implementation", "Low overhead per entry"], cons: ["Cannot support range queries or ORDER BY", "Hash collisions degrade performance", "Not suitable for partial key matching or LIKE queries"] },
-        related: ["b-plus-tree", "bloom-filter", "inverted-index"]
+        tradeoffs: { pros: ["O(1) average-case lookups", "Simple implementation", "Low overhead per entry"], cons: ["Cannot support range queries or ORDER BY", "Hash collisions degrade performance", "Not suitable for partial key matching or LIKE queries"] },
+        related: ["b-plus-tree", "bloom-filter", "inverted-index"],
+        source: { title: "PostgreSQL: Hash indexes", url: "https://www.postgresql.org/docs/current/hash-index.html" }
     },
     {
         id: "bitmap-index",
@@ -479,10 +490,11 @@ Hash indexes are the fastest possible index for equality lookups (WHERE id = 42)
 
 Bitmap indexes are extremely space-efficient for low-cardinality columns (columns with few distinct values like status, gender, or color). They also support lightning-fast logical operations -- combining conditions with AND, OR, NOT translates directly to bitwise operations on the arrays.`,
         analogy: `Imagine a classroom attendance chart. Each column is a student, each row is a day. A filled circle means present, empty means absent. To find days when both Alice AND Bob were present, you just look for rows where both columns have filled circles. Bitmap indexes work the same way with 1s and 0s.`,
-        examples: [{"title": "Oracle Bitmap Index", "text": "Oracle Database supports bitmap indexes natively, commonly used in data warehouses for filtering on low-cardinality dimensions like region, product category, or fiscal quarter."}, {"title": "Apache Druid", "text": "Druid uses bitmap indexes internally to accelerate GROUP BY and filter operations on dimension columns."}],
+        examples: [{"title": "Oracle Bitmap Index", "text": "Oracle Database supports bitmap indexes natively, commonly used in data warehouses for filtering on low-cardinality dimensions like region, product category, or fiscal quarter."}, {"title": "Apache Druid", "text": "Druid uses bitmap indexes internally to speed up filters on string dimension columns. GROUP BY queries read the stored column values."}],
         useCases: ["Low-cardinality columns (status, type, category)", "Data warehouse dimension filtering", "Multi-predicate queries (AND/OR combinations)", "Counting and aggregation queries"],
-        tradeoffs: { pros: ["Extremely compact for low-cardinality data", "Bitwise operations enable fast multi-condition filtering", "Efficient COUNT operations"], cons: ["Poor for high-cardinality columns (too many bitmaps)", "Expensive to update (each INSERT touches multiple bitmaps)", "Not suitable for OLTP workloads with frequent writes"] },
-        related: ["inverted-index", "bloom-filter", "column-store"]
+        tradeoffs: { pros: ["Extremely compact for low-cardinality data", "Bitwise operations enable fast multi-condition filtering", "Efficient COUNT operations"], cons: ["Poor for high-cardinality columns (too many bitmaps)", "Expensive to update (in Oracle, changing one row can lock many others)", "Not suitable for OLTP workloads with frequent writes"] },
+        related: ["inverted-index", "bloom-filter", "column-store"],
+        source: { title: "Oracle Database: Indexes", url: "https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/indexes-and-index-organized-tables.html" }
     },
     {
         id: "inverted-index",
@@ -521,10 +533,11 @@ Bitmap indexes are extremely space-efficient for low-cardinality columns (column
 
 Inverted indexes are the backbone of full-text search engines. They enable sub-second searches across millions of documents by pre-computing the mapping from every word to its locations.`,
         analogy: `An inverted index is like the index at the back of a textbook. Instead of reading every page to find where 'database' is mentioned, you look up 'database' in the back index and it tells you pages 12, 45, and 89. The book index inverts the relationship from content-to-location.`,
-        examples: [{"title": "Elasticsearch", "text": "Elasticsearch builds inverted indexes on every field by default, enabling complex full-text queries with relevance scoring across billions of documents."}, {"title": "PostgreSQL GIN Index", "text": "PostgreSQL's GIN (Generalized Inverted Index) supports full-text search, JSONB queries, and array containment checks using inverted index structures."}],
+        examples: [{"title": "Elasticsearch", "text": "Elasticsearch indexes every field by default. It stores text fields in inverted indexes and numeric fields in a different structure called a BKD tree. The inverted indexes enable complex full-text queries with relevance scoring across billions of documents."}, {"title": "PostgreSQL GIN Index", "text": "PostgreSQL's GIN (Generalized Inverted Index) supports full-text search, JSONB queries, and array containment checks using inverted index structures."}],
         useCases: ["Full-text search engines", "Document retrieval systems", "Log analysis and searching", "Auto-complete and suggestion features"],
         tradeoffs: { pros: ["Lightning-fast text search across large corpora", "Supports complex boolean queries (AND/OR/NOT)", "Enables relevance ranking and scoring"], cons: ["Index must be rebuilt or updated when documents change", "Significant storage overhead for large vocabularies", "Tokenization and analysis choices affect search quality"] },
-        related: ["full-text-search", "bloom-filter", "bitmap-index"]
+        related: ["full-text-search", "bloom-filter", "bitmap-index"],
+        source: { title: "Wikipedia: Inverted index", url: "https://en.wikipedia.org/wiki/Inverted_index" }
     },
     {
         id: "covering-index",
@@ -553,10 +566,11 @@ Inverted indexes are the backbone of full-text search engines. They enable sub-s
 
 Covering indexes are a powerful optimization technique. By including commonly queried columns in the index, you trade storage space for query speed, avoiding the expensive random I/O of looking up rows in the heap.`,
         analogy: `Imagine looking up a phone number. With a regular index (like a name index), you find the person's name, then go to their full record to get the phone number. A covering index is like a phone book that lists both the name and phone number right in the index -- no need to look anywhere else.`,
-        examples: [{"title": "PostgreSQL Index-Only Scan", "text": "CREATE INDEX idx ON orders (customer_id) INCLUDE (total, status) allows queries selecting only total and status for a customer to skip the table entirely."}, {"title": "MySQL Covering Index", "text": "In MySQL, if SELECT a, b FROM t WHERE a = 1 uses an index on (a, b), InnoDB reads only the index tree, never touching the data pages."}],
+        examples: [{"title": "PostgreSQL Index-Only Scan", "text": "CREATE INDEX idx ON orders (customer_id) INCLUDE (total, status) allows queries selecting only total and status for a customer to skip the table. PostgreSQL still checks the table for rows on recently changed pages."}, {"title": "MySQL Covering Index", "text": "In MySQL, if SELECT a, b FROM t WHERE a = 1 uses an index on (a, b), InnoDB can answer from the index alone. It cannot do this while another transaction is changing the table."}],
         useCases: ["Frequently run queries with known column sets", "Dashboard and reporting queries", "Eliminating expensive table lookups", "Reducing I/O for high-traffic queries"],
         tradeoffs: { pros: ["Eliminates random I/O for table lookups", "Dramatically faster index-only scans", "Reduces buffer pool pressure"], cons: ["Larger index size (stores extra columns)", "More data to maintain on writes", "Must be designed for specific query patterns"] },
-        related: ["composite-index", "b-plus-tree", "query-plan", "explain-analyze"]
+        related: ["composite-index", "b-plus-tree", "query-plan", "explain-analyze"],
+        source: { title: "PostgreSQL: Index-only scans and covering indexes", url: "https://www.postgresql.org/docs/current/indexes-index-only-scans.html" }
     },
     {
         id: "composite-index",
@@ -581,14 +595,15 @@ Covering indexes are a powerful optimization technique. By including commonly qu
 <path d="M70,55 L74,55" stroke="#6b8f71" stroke-width="2"/>
 <text x="55" y="110" text-anchor="middle" font-size="6" fill="var(--diagram-ink)" opacity="0.5" font-family="sans-serif">left-to-right order</text>
 </svg>`,
-        definition: `A composite index (also called a multi-column index or compound index) is an index built on two or more columns. The columns are ordered, and the index sorts first by the first column, then by the second within each group of the first, and so on. This leftmost prefix property is crucial -- the index can only be used efficiently starting from the leftmost column.
+        definition: `A composite index (also called a multi-column index or compound index) is an index built on two or more columns. The columns are ordered, and the index sorts first by the first column, then by the second within each group of the first, and so on. This leftmost prefix property is crucial -- the index works best when a query filters on the leftmost column. PostgreSQL and MySQL can sometimes work around a missing first column with a method called skip scan, mostly when that column has few distinct values.
 
 Composite indexes are essential for queries that filter or sort on multiple columns. A well-designed composite index can serve many different query patterns, as long as the query uses the leftmost prefix of the index columns.`,
         analogy: `A composite index is like a phone book sorted by last name, then first name, then middle initial. You can look up everyone named 'Smith', or 'Smith, John', or 'Smith, John, A.' efficiently. But you cannot efficiently look up just first names -- you need the last name (the leftmost column) first.`,
         examples: [{"title": "Multi-Column WHERE", "text": "CREATE INDEX idx ON orders (customer_id, order_date) speeds up WHERE customer_id = 5 AND order_date > '2024-01-01' and also WHERE customer_id = 5 alone."}, {"title": "Sort Optimization", "text": "An index on (department, salary) can optimize both WHERE department = 'eng' ORDER BY salary and GROUP BY department queries."}],
         useCases: ["Queries filtering on multiple columns", "Sorting by multiple columns", "Covering frequently-run multi-column queries", "Replacing multiple single-column indexes"],
         tradeoffs: { pros: ["Serves multiple query patterns from one index", "More selective than single-column indexes", "Can act as a covering index for included columns"], cons: ["Column order matters critically (leftmost prefix rule)", "Larger than single-column indexes", "Wrong column order makes the index useless for some queries"] },
-        related: ["covering-index", "b-plus-tree", "query-plan"]
+        related: ["covering-index", "b-plus-tree", "query-plan"],
+        source: { title: "PostgreSQL: Multicolumn indexes", url: "https://www.postgresql.org/docs/current/indexes-multicolumn.html" }
     },
     {
         id: "full-text-search",
@@ -623,11 +638,12 @@ Composite indexes are essential for queries that filter or sort on multiple colu
         definition: `Full-text search is the ability to search for words or phrases within text content, returning results ranked by relevance. Unlike simple LIKE queries that do exact substring matching, full-text search understands language -- it handles stemming (finding 'running' when searching 'run'), stop words, and relevance ranking.
 
 Full-text search systems tokenize text into terms, build inverted indexes, and use algorithms like TF-IDF or BM25 to rank results by how well they match the query.`,
-        analogy: `Full-text search is like asking a librarian to find books about 'cooking pasta.' The librarian does not just look for the exact phrase -- they know that cookbooks mentioning 'Italian cuisine,' 'noodles,' or 'spaghetti recipes' are also relevant, and they rank the most relevant books first.`,
+        analogy: `Full-text search is like asking a librarian to find books about 'cooking pasta.' The librarian does not just look for the exact phrase. They also pull books that say 'cook' or 'cooked,' and they put the books that mention these words most at the top of the pile.`,
         examples: [{"title": "PostgreSQL tsvector", "text": "PostgreSQL's built-in full-text search uses tsvector and tsquery types with GIN indexes to search documents efficiently: WHERE doc_tsv @@ to_tsquery('database & performance')."}, {"title": "Elasticsearch", "text": "Elasticsearch provides distributed full-text search with features like fuzzy matching, auto-complete, and complex relevance tuning across petabytes of data."}],
         useCases: ["Search boxes in web applications", "Document and content management systems", "Log searching and analysis", "E-commerce product search"],
-        tradeoffs: { pros: ["Natural language understanding (stemming, synonyms)", "Relevance ranking returns best matches first", "Handles typos and variations"], cons: ["More complex to set up than simple LIKE queries", "Indexes require significant storage", "Relevance tuning requires expertise"] },
-        related: ["inverted-index", "bloom-filter", "bitmap-index"]
+        tradeoffs: { pros: ["Natural language understanding (stemming, synonyms)", "Relevance ranking returns best matches first", "Finds variations of a word, and some engines also handle typos"], cons: ["More complex to set up than simple LIKE queries", "Indexes require significant storage", "Relevance tuning requires expertise"] },
+        related: ["inverted-index", "bloom-filter", "bitmap-index"],
+        source: { title: "Elastic: How full-text search works", url: "https://www.elastic.co/docs/solutions/search/full-text/how-full-text-works" }
     },
     {
         id: "bloom-filter",
@@ -665,10 +681,11 @@ Full-text search systems tokenize text into terms, build inverted indexes, and u
 
 Bloom filters are used to avoid expensive lookups. Before querying a database or reading a file, you check the Bloom filter first. If it says 'no,' you skip the lookup entirely. If it says 'maybe,' you proceed with the actual lookup. This dramatically reduces unnecessary I/O.`,
         analogy: `A Bloom filter is like a bouncer at a club with a guest list. The bouncer can definitively say 'you are NOT on the list' and turn you away. But sometimes they might say 'you might be on the list, let me check' -- and after checking, it turns out you are not. They never turn away someone who is actually on the list.`,
-        examples: [{"title": "LevelDB/RocksDB", "text": "LSM-Tree databases use Bloom filters to check if a key exists in an SSTable before reading it from disk, avoiding unnecessary I/O for missing keys."}, {"title": "Chrome Safe Browsing", "text": "Google Chrome uses Bloom filters to check URLs against a list of known malicious sites, avoiding a network lookup for most safe URLs."}],
+        examples: [{"title": "LevelDB/RocksDB", "text": "LSM-Tree databases use Bloom filters to check if a key exists in an SSTable before reading it from disk, avoiding unnecessary I/O for missing keys."}, {"title": "Chrome Safe Browsing", "text": "Google Chrome previously used a Bloom filter to check URLs against a list of known malicious sites, avoiding a network lookup for most safe URLs."}],
         useCases: ["Avoiding disk reads for non-existent keys", "Spam detection and content filtering", "Cache hit/miss prediction", "Network packet filtering"],
         tradeoffs: { pros: ["Extremely space-efficient (bits, not full entries)", "O(k) lookup time where k is the number of hash functions", "No false negatives -- if it says no, it is definitely no"], cons: ["False positives occur at a tunable rate", "Cannot delete elements (without counting variant)", "Cannot enumerate the stored elements"] },
-        related: ["hash-index", "lsm-tree", "sstable"]
+        related: ["hash-index", "lsm-tree", "sstable"],
+        source: { title: "Wikipedia: Bloom filter", url: "https://en.wikipedia.org/wiki/Bloom_filter" }
     },
     {
         id: "acid",
@@ -703,7 +720,8 @@ Together, these properties make relational databases trustworthy for critical ap
         examples: [{"title": "Bank Transfer", "text": "BEGIN; UPDATE accounts SET balance = balance - 100 WHERE id = 1; UPDATE accounts SET balance = balance + 100 WHERE id = 2; COMMIT; -- Either both updates happen or neither does."}, {"title": "E-Commerce Order", "text": "Creating an order, reducing inventory, and charging the customer must all succeed together. If payment fails, inventory should not be reduced."}],
         useCases: ["Financial transactions and banking systems", "E-commerce order processing", "Healthcare record updates", "Any system requiring data integrity guarantees"],
         tradeoffs: { pros: ["Strong data integrity guarantees", "Simplifies application logic (database handles consistency)", "Well-understood model with decades of research"], cons: ["Performance overhead from locking and logging", "Can limit scalability in distributed systems", "Strict isolation can cause contention under high concurrency"] },
-        related: ["isolation-levels", "mvcc", "two-phase-locking", "wal"]
+        related: ["isolation-levels", "mvcc", "two-phase-locking", "wal"],
+        source: { title: "Wikipedia: ACID", url: "https://en.wikipedia.org/wiki/ACID" }
     },
     {
         id: "mvcc",
@@ -733,14 +751,15 @@ Together, these properties make relational databases trustworthy for critical ap
 </g>
 <line x1="15" y1="88" x2="57" y2="56" stroke="var(--diagram-ink)" stroke-width="0.5" stroke-dasharray="2 2" opacity="0.4"/>
 </svg>`,
-        definition: `Multi-Version Concurrency Control (MVCC) allows multiple transactions to access the database concurrently without blocking each other. Instead of locking rows when reading, the database maintains multiple versions of each row. Each transaction sees a consistent snapshot of the data as it existed when the transaction started.
+        definition: `Multi-Version Concurrency Control (MVCC) allows multiple transactions to read and write the same data at the same time with less blocking. Instead of locking rows when reading, the database maintains multiple versions of each row. Each query sees a consistent snapshot of the data. The isolation level sets whether that snapshot dates from the start of the query or the start of the transaction.
 
-MVCC is the key innovation that allows modern databases to handle many concurrent readers and writers efficiently. Readers never block writers, and writers never block readers, because each sees its own consistent version of the data.`,
-        analogy: `MVCC is like Google Docs version history. Multiple people can view and edit the document simultaneously. Each person sees a consistent version, and old versions are kept until they are no longer needed. You can always go back and see exactly what the document looked like at any point in time.`,
-        examples: [{"title": "PostgreSQL MVCC", "text": "PostgreSQL creates a new version of a row on every UPDATE, keeping old versions visible to active transactions. VACUUM later reclaims space from obsolete versions."}, {"title": "InnoDB Undo Log", "text": "MySQL InnoDB uses undo logs to reconstruct old versions of rows for transactions that need to see past data, based on their snapshot timestamp."}],
+MVCC is the key innovation that allows modern databases to handle many concurrent readers and writers efficiently. Readers do not block writers, and writers do not block readers. Two transactions that change the same row can still block each other.`,
+        analogy: `MVCC is like Google Docs version history. Multiple people can view and edit the document simultaneously. Each person sees a consistent version, and old versions are kept until they are no longer needed. The database then deletes them, so it does not keep a full history.`,
+        examples: [{"title": "PostgreSQL MVCC", "text": "PostgreSQL creates a new version of a row on every UPDATE, keeping old versions visible to active transactions. VACUUM later reclaims space from obsolete versions."}, {"title": "InnoDB Undo Log", "text": "MySQL InnoDB uses undo logs to reconstruct old versions of rows for transactions that need to see past data, based on their read view."}],
         useCases: ["High-concurrency OLTP systems", "Read-heavy workloads with concurrent writes", "Long-running analytical queries alongside transactions", "Implementing snapshot isolation"],
         tradeoffs: { pros: ["Readers never block writers and vice versa", "High throughput under concurrent access", "Enables consistent snapshot reads"], cons: ["Old versions consume storage until cleaned up", "Garbage collection (VACUUM) adds overhead", "More complex than simple locking"] },
-        related: ["isolation-levels", "acid", "optimistic-concurrency", "two-phase-locking"]
+        related: ["isolation-levels", "acid", "optimistic-concurrency", "two-phase-locking"],
+        source: { title: "PostgreSQL docs: MVCC introduction", url: "https://www.postgresql.org/docs/current/mvcc-intro.html" }
     },
     {
         id: "two-phase-locking",
@@ -768,12 +787,13 @@ MVCC is the key innovation that allows modern databases to handle many concurren
 </svg>`,
         definition: `Two-Phase Locking (2PL) is a concurrency control protocol that guarantees serializability. A transaction goes through two phases: a growing phase where it acquires locks but never releases any, and a shrinking phase where it releases locks but never acquires new ones. Once a lock is released, no new locks can be obtained.
 
-This protocol prevents transactions from interleaving in ways that produce inconsistent results. It is called pessimistic because it assumes conflicts will happen and prevents them by acquiring locks upfront.`,
-        analogy: `Two-phase locking is like a museum that requires you to collect all your access badges before entering any rooms. In the first phase (growing), you collect badges for every room you will visit. In the second phase (shrinking), you return badges as you leave rooms. Once you return a badge, you cannot get another one.`,
-        examples: [{"title": "Strict 2PL", "text": "Most databases use Strict 2PL, where all locks are held until the transaction commits or aborts. This prevents cascading aborts and simplifies recovery."}, {"title": "SELECT FOR UPDATE", "text": "In PostgreSQL, SELECT ... FOR UPDATE acquires row-level exclusive locks, a practical application of 2PL for coordinating concurrent access."}],
+This protocol prevents transactions from interleaving in ways that produce inconsistent results. It is called pessimistic because it assumes conflicts will happen and makes each transaction lock data before it uses the data.`,
+        analogy: `Two-phase locking is like a museum that gives you an access badge for each room. In the first phase (growing), you collect badges as you need them and return none. In the second phase (shrinking), you return badges as you finish with rooms. Once you return a badge, you cannot get another one.`,
+        examples: [{"title": "Strict 2PL", "text": "Strict 2PL holds write locks until the transaction commits or aborts. Strong strict 2PL also holds read locks until then. Both prevent cascading aborts and simplify recovery."}, {"title": "SELECT FOR UPDATE", "text": "In PostgreSQL, SELECT ... FOR UPDATE acquires row-level exclusive locks, a practical application of 2PL for coordinating concurrent access."}],
         useCases: ["Guaranteeing serializable transaction isolation", "Preventing write-write conflicts", "Financial systems requiring strict consistency", "Coordinating access to shared resources"],
-        tradeoffs: { pros: ["Guarantees serializability (strongest isolation)", "Well-understood and proven correct", "Prevents all anomalies (dirty reads, phantoms, etc.)"], cons: ["Can cause deadlocks (circular lock waits)", "Reduces concurrency due to lock contention", "Long transactions hold locks for extended periods"] },
-        related: ["acid", "deadlock", "isolation-levels", "mvcc"]
+        tradeoffs: { pros: ["Guarantees serializability (strongest isolation)", "Well-understood and proven correct", "Strict forms prevent dirty reads, and range locks prevent phantoms"], cons: ["Can cause deadlocks (circular lock waits)", "Reduces concurrency due to lock contention", "Long transactions hold locks for extended periods"] },
+        related: ["acid", "deadlock", "isolation-levels", "mvcc"],
+        source: { title: "Wikipedia: Two-phase locking", url: "https://en.wikipedia.org/wiki/Two-phase_locking" }
     },
     {
         id: "isolation-levels",
@@ -803,14 +823,15 @@ This protocol prevents transactions from interleaving in ways that produce incon
 <line x1="10" y1="94" x2="108" y2="94" stroke="var(--diagram-ink)" stroke-width="0.5" opacity="0.3"/>
 <text x="60" y="108" text-anchor="middle" font-size="5" fill="var(--diagram-ink)" opacity="0.4" font-family="sans-serif">isolation &#8594; stronger</text>
 </svg>`,
-        definition: `Isolation levels define the degree to which concurrent transactions are isolated from each other. The SQL standard defines four levels, from weakest to strongest: Read Uncommitted (can see uncommitted changes), Read Committed (only sees committed data), Repeatable Read (sees a consistent snapshot), and Serializable (full isolation, as if transactions ran one at a time).
+        definition: `Isolation levels define the degree to which concurrent transactions are isolated from each other. The SQL standard defines four levels, from weakest to strongest: Read Uncommitted (can see uncommitted changes), Read Committed (only sees committed data), Repeatable Read (rows already read do not change, but new matching rows can appear), and Serializable (full isolation, as if transactions ran one at a time).
 
 Choosing an isolation level is a tradeoff between correctness and performance. Higher isolation prevents more anomalies but requires more locking or versioning overhead, reducing concurrency.`,
-        analogy: `Isolation levels are like privacy settings on a shared document. At the lowest setting, you can see everyone's unsaved drafts. At Read Committed, you only see saved versions. At Repeatable Read, the document is frozen at the moment you opened it. At Serializable, it is as if you are the only person editing.`,
-        examples: [{"title": "PostgreSQL Default", "text": "PostgreSQL defaults to Read Committed, where each statement sees the latest committed data. SET TRANSACTION ISOLATION LEVEL SERIALIZABLE upgrades to full isolation."}, {"title": "MySQL InnoDB Default", "text": "InnoDB defaults to Repeatable Read with MVCC, providing snapshot isolation that prevents non-repeatable reads and phantom reads in most cases."}],
+        analogy: `Isolation levels are like privacy settings on a shared document. At the lowest setting, you can see everyone's unsaved drafts. At Read Committed, you only see saved versions. At Repeatable Read, the passages you have already read stay the same, but new ones can appear. At Serializable, it is as if you are the only person editing.`,
+        examples: [{"title": "PostgreSQL Default", "text": "PostgreSQL defaults to Read Committed, where each statement sees the latest committed data. SET TRANSACTION ISOLATION LEVEL SERIALIZABLE upgrades to full isolation."}, {"title": "MySQL InnoDB Default", "text": "InnoDB defaults to Repeatable Read with MVCC, providing consistent snapshot reads that prevent non-repeatable reads and phantom reads in most cases."}],
         useCases: ["Choosing the right consistency/performance tradeoff", "Preventing specific anomalies (dirty reads, phantoms)", "Financial applications requiring serializable isolation", "Read-heavy applications using read committed for performance"],
         tradeoffs: { pros: ["Configurable tradeoff between safety and speed", "Lower levels offer better concurrency", "Higher levels prevent data anomalies"], cons: ["Higher isolation means more contention and lower throughput", "Serializable can cause transaction aborts under contention", "Understanding anomalies requires expertise"] },
-        related: ["acid", "mvcc", "two-phase-locking", "deadlock"]
+        related: ["acid", "mvcc", "two-phase-locking", "deadlock"],
+        source: { title: "PostgreSQL docs: Transaction isolation", url: "https://www.postgresql.org/docs/current/transaction-iso.html" }
     },
     {
         id: "deadlock",
@@ -845,12 +866,13 @@ Choosing an isolation level is a tradeoff between correctness and performance. H
 </svg>`,
         definition: `A deadlock occurs when two or more transactions each hold a lock that the other needs, creating a circular dependency. Neither transaction can proceed because each is waiting for the other to release its lock. The database must detect the deadlock and abort one transaction to break the cycle.
 
-Deadlocks are an inherent risk of pessimistic concurrency control. While they can be minimized through careful lock ordering and short transactions, they cannot be completely eliminated in systems that use locking.`,
+Deadlocks are an inherent risk of pessimistic concurrency control. The best defense is to make every application acquire locks in the same order. That is hard to guarantee in a large system, so applications should be ready to retry aborted transactions.`,
         analogy: `A deadlock is like two cars meeting on a narrow bridge from opposite directions. Neither can move forward because the other is in the way, and neither will reverse. Eventually, someone (the database) must force one car to back up so the other can pass.`,
         examples: [{"title": "Classic Deadlock", "text": "Transaction A locks row 1 then requests row 2. Transaction B locks row 2 then requests row 1. Both are stuck waiting for each other."}, {"title": "PostgreSQL Deadlock Detection", "text": "PostgreSQL automatically detects deadlocks and aborts one transaction with ERROR: deadlock detected, allowing the other to proceed."}],
         useCases: ["Understanding concurrency issues in databases", "Debugging transaction failures", "Designing lock ordering strategies", "Implementing retry logic for aborted transactions"],
         tradeoffs: { pros: ["Database detects and resolves deadlocks automatically", "Short transactions reduce deadlock probability", "Consistent lock ordering can prevent most deadlocks"], cons: ["Aborted transactions must be retried by the application", "Detection overhead (timeout or wait-for graph)", "Can cascade if many transactions are involved"] },
-        related: ["two-phase-locking", "isolation-levels", "optimistic-concurrency", "acid"]
+        related: ["two-phase-locking", "isolation-levels", "optimistic-concurrency", "acid"],
+        source: { title: "PostgreSQL docs: Deadlocks", url: "https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-DEADLOCKS" }
     },
     {
         id: "optimistic-concurrency",
@@ -888,10 +910,11 @@ Deadlocks are an inherent risk of pessimistic concurrency control. While they ca
 
 OCC works best when conflicts are rare -- most transactions operate on different data and succeed at validation. Under high contention, the abort-and-retry cost can make OCC less efficient than pessimistic locking.`,
         analogy: `Optimistic concurrency is like two editors working on different sections of an article simultaneously without locking the file. When they save, the system checks if their changes conflict. If both edited the same paragraph, one must redo their work. If they edited different parts, both changes are accepted.`,
-        examples: [{"title": "HTTP ETags", "text": "Web APIs use ETags for optimistic concurrency: GET returns an ETag, PUT includes If-Match: <etag>. If the resource changed, the server returns 412 Precondition Failed."}, {"title": "CockroachDB", "text": "CockroachDB uses optimistic concurrency by default, allowing transactions to proceed without locks and detecting conflicts at commit time."}],
+        examples: [{"title": "HTTP ETags", "text": "Web APIs use ETags for optimistic concurrency: GET returns an ETag, PUT includes If-Match: <etag>. If the resource changed, the server returns 412 Precondition Failed."}, {"title": "CockroachDB", "text": "CockroachDB mixes the two approaches. Its writes place locks called write intents, and a conflict can make a transaction wait or restart. FoundationDB is fully optimistic: it takes no locks and aborts conflicting transactions at commit time."}],
         useCases: ["Low-contention workloads where conflicts are rare", "Web applications with long user think-time", "Distributed systems where locking is expensive", "APIs implementing conditional updates"],
         tradeoffs: { pros: ["No lock overhead during execution", "High throughput when conflicts are rare", "No deadlock risk"], cons: ["Wasted work when transactions abort", "Poor performance under high contention", "Retry logic must be implemented by the application"] },
-        related: ["mvcc", "two-phase-locking", "deadlock", "acid"]
+        related: ["mvcc", "two-phase-locking", "deadlock", "acid"],
+        source: { title: "Wikipedia: Optimistic concurrency control", url: "https://en.wikipedia.org/wiki/Optimistic_concurrency_control" }
     },
     {
         id: "savepoint",
@@ -932,51 +955,8 @@ Savepoints are useful for complex transactions that involve multiple steps where
         examples: [{"title": "Error Recovery", "text": "BEGIN; INSERT INTO orders ...; SAVEPOINT sp1; INSERT INTO order_items ...; -- if this fails: ROLLBACK TO sp1; -- try alternative; COMMIT;"}, {"title": "Nested Logic", "text": "In Django, the atomic() context manager uses savepoints to allow partial rollbacks within a larger transaction."}],
         useCases: ["Partial error recovery within transactions", "Try-catch patterns in SQL", "ORM nested transaction support", "Batch processing where some items may fail"],
         tradeoffs: { pros: ["Fine-grained rollback without aborting entire transaction", "Enables error recovery patterns in SQL", "Standard SQL feature supported by all major databases"], cons: ["Adds complexity to transaction management", "Each savepoint consumes resources (undo log entries)", "Deeply nested savepoints can be confusing"] },
-        related: ["acid", "write-ahead-logging", "isolation-levels"]
-    },
-    {
-        id: "write-ahead-logging",
-        term: "Write-Ahead Logging",
-        tagline: "Recording changes before applying them",
-        category: "transactions",
-        svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-<style>
-  .wlog-step { animation: wlog-seq 4s ease-in-out infinite; }
-  .wlog-step:nth-child(1) { animation-delay: 0s; }
-  .wlog-step:nth-child(2) { animation-delay: 1.3s; }
-  .wlog-step:nth-child(3) { animation-delay: 2.6s; }
-  @keyframes wlog-seq { 0%,25% { fill-opacity: 0.3; stroke-opacity: 0.3; } 30%,60% { fill-opacity: 0.8; stroke-opacity: 1; } 65%,100% { fill-opacity: 0.3; stroke-opacity: 0.3; } }
-</style>
-<text x="60" y="14" text-anchor="middle" font-size="6" fill="var(--diagram-ink)" opacity="0.5" font-family="sans-serif">1. Log 2. Apply 3. Confirm</text>
-<g class="wlog-step">
-  <rect x="8" y="25" width="30" height="55" rx="3" fill="none" stroke="var(--diagram-ink)" stroke-width="1.5"/>
-  <line x1="14" y1="35" x2="32" y2="35" stroke="var(--diagram-ink)" stroke-width="1" opacity="0.5"/>
-  <line x1="14" y1="42" x2="32" y2="42" stroke="var(--diagram-ink)" stroke-width="1" opacity="0.5"/>
-  <line x1="14" y1="49" x2="32" y2="49" stroke="var(--diagram-ink)" stroke-width="1" opacity="0.5"/>
-  <line x1="14" y1="56" x2="28" y2="56" stroke="var(--diagram-ink)" stroke-width="1" opacity="0.5"/>
-  <text x="23" y="73" text-anchor="middle" font-size="5" fill="var(--diagram-ink)" font-family="sans-serif">LOG</text>
-</g>
-<path d="M42,52 L48,52" stroke="var(--diagram-ink)" stroke-width="1" marker-end="url(#wlog-a)" opacity="0.4"/>
-<g class="wlog-step">
-  <rect x="50" y="30" width="25" height="45" rx="3" fill="var(--diagram-ink)" opacity="0.2" stroke="var(--diagram-ink)" stroke-width="1.5"/>
-  <text x="62" y="56" text-anchor="middle" font-size="5" fill="var(--diagram-ink)" font-family="sans-serif">DATA</text>
-</g>
-<path d="M78,52 L84,52" stroke="var(--diagram-ink)" stroke-width="1" marker-end="url(#wlog-a)" opacity="0.4"/>
-<g class="wlog-step">
-  <circle cx="97" cy="52" r="14" fill="none" stroke="var(--diagram-ink)" stroke-width="1.5"/>
-  <path d="M91,52 L95,56 L103,47" stroke="var(--diagram-ink)" stroke-width="2" fill="none"/>
-</g>
-<defs><marker id="wlog-a" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto"><path d="M0,0 L6,2 L0,4Z" fill="var(--diagram-ink)"/></marker></defs>
-<text x="60" y="105" text-anchor="middle" font-size="6" fill="var(--diagram-ink)" opacity="0.5" font-family="sans-serif">log before data</text>
-</svg>`,
-        definition: `Write-Ahead Logging (WAL) is the protocol that ensures every modification is first recorded in a durable log before the actual data pages are modified. If the system crashes between logging and applying, the log can be replayed to complete the operation. If the change was not logged, it is as if it never happened.
-
-WAL is the foundational technique for achieving durability and atomicity in databases. It enables crash recovery, replication (by shipping log records), and point-in-time recovery (by replaying logs to a specific timestamp).`,
-        analogy: `Write-ahead logging is like a surgeon dictating every step of an operation into a recorder before making each cut. If something goes wrong and the surgery needs to be resumed by another surgeon, they can listen to the recording and know exactly what was done and what remains.`,
-        examples: [{"title": "PostgreSQL WAL", "text": "PostgreSQL's WAL ensures that even if the server crashes mid-transaction, committed data is recoverable by replaying WAL segments during startup."}, {"title": "ARIES Algorithm", "text": "The ARIES recovery algorithm, used by most commercial databases, is built on write-ahead logging principles for crash recovery."}],
-        useCases: ["Crash recovery in all major databases", "Streaming replication via log shipping", "Point-in-time recovery (PITR)", "Ensuring atomicity of transactions"],
-        tradeoffs: { pros: ["Guarantees durability of committed transactions", "Enables replication and PITR", "Sequential log writes are fast"], cons: ["Doubles write I/O (log + data)", "Log files must be managed and archived", "Recovery time depends on the amount of unaplied log"] },
-        related: ["wal", "acid", "replication", "point-in-time-recovery"]
+        related: ["acid", "wal", "isolation-levels"],
+        source: { title: "PostgreSQL docs: SAVEPOINT", url: "https://www.postgresql.org/docs/current/sql-savepoint.html" }
     },
     {
         id: "cap-theorem",
@@ -1004,14 +984,15 @@ WAL is the foundational technique for achieving durability and atomicity in data
 <text x="95" y="82" text-anchor="middle" font-size="10" fill="white" font-family="sans-serif" font-weight="bold">P</text>
 <text x="60" y="110" text-anchor="middle" font-size="6" fill="var(--diagram-ink)" opacity="0.5" font-family="sans-serif">pick two</text>
 </svg>`,
-        definition: `The CAP theorem states that a distributed system can provide at most two of three guarantees simultaneously: Consistency (every read receives the most recent write), Availability (every request receives a response), and Partition tolerance (the system continues operating despite network partitions).
+        definition: `The CAP theorem states that a distributed system can provide at most two of three guarantees simultaneously: Consistency (every read receives the most recent write), Availability (every request to a working node receives a response), and Partition tolerance (the system continues operating despite network partitions).
 
 Since network partitions are inevitable in distributed systems, the practical choice is between CP (consistent but may be unavailable during partitions) and AP (available but may return stale data during partitions). This theorem fundamentally shapes the design of distributed databases.`,
         analogy: `The CAP theorem is like a trilemma at a restaurant: fast service, cheap prices, and high quality -- you can pick any two but not all three. Similarly, in distributed systems, when the network splits, you must choose between responding with possibly stale data (availability) or refusing to respond until nodes agree (consistency).`,
-        examples: [{"title": "CP: etcd/ZooKeeper", "text": "These coordination services choose consistency -- during a network partition, minority nodes refuse requests to prevent stale reads, sacrificing availability."}, {"title": "AP: Cassandra/DynamoDB", "text": "These databases choose availability -- during a partition, all nodes accept reads and writes, with eventual consistency resolving conflicts later."}],
+        examples: [{"title": "CP: etcd/ZooKeeper", "text": "These coordination services choose consistency -- during a network partition, nodes cut off from the majority cannot accept writes. ZooKeeper reads can still be stale unless the client calls sync first."}, {"title": "AP: Cassandra", "text": "Cassandra favors availability. If one replica is enough for each read and write, both sides of a partition can keep working and reconcile later. Quorum settings give up some of that availability."}],
         useCases: ["Choosing a distributed database architecture", "Understanding system behavior during network failures", "Designing for partition tolerance", "Evaluating consistency vs. availability tradeoffs"],
         tradeoffs: { pros: ["Provides clear framework for distributed system design", "Helps set realistic expectations for system behavior", "Guides architectural decisions"], cons: ["Oversimplifies the spectrum of consistency models", "Does not address latency tradeoffs", "Real systems often provide tunable consistency"] },
-        related: ["eventual-consistency", "quorum", "raft", "two-phase-commit"]
+        related: ["eventual-consistency", "quorum", "raft", "two-phase-commit"],
+        source: { title: "Wikipedia: CAP theorem", url: "https://en.wikipedia.org/wiki/CAP_theorem" }
     },
     {
         id: "raft",
@@ -1049,7 +1030,8 @@ One server is elected leader, and all changes go through it. The leader replicat
         examples: [{"title": "etcd", "text": "etcd, the key-value store underlying Kubernetes, uses Raft to replicate configuration data across multiple nodes with strong consistency."}, {"title": "CockroachDB", "text": "CockroachDB uses Raft to replicate data across nodes, ensuring that each range of data has a consistent replicated log."}],
         useCases: ["Distributed key-value stores", "Configuration management (etcd, Consul)", "Distributed databases requiring strong consistency", "Replicated state machines"],
         tradeoffs: { pros: ["Much easier to understand than Paxos", "Well-proven in production systems", "Clear separation of concerns (election, replication, safety)"], cons: ["Requires a leader, creating a bottleneck", "Unavailable during leader election", "Writes require majority acknowledgment (latency)"] },
-        related: ["paxos", "leader-election", "quorum", "replication"]
+        related: ["paxos", "leader-election", "quorum", "replication"],
+        source: { title: "The Raft consensus algorithm", url: "https://raft.github.io/" }
     },
     {
         id: "paxos",
@@ -1096,12 +1078,13 @@ One server is elected leader, and all changes go through it. The leader replicat
 </svg>`,
         definition: `Paxos is the foundational consensus algorithm for achieving agreement among distributed processes. It operates in rounds, where a proposer sends a proposal to acceptors, who promise not to accept older proposals and eventually accept a value. Once a majority accepts, the value is chosen and learned by all.
 
-Paxos guarantees safety (all nodes agree on the same value) but is notoriously difficult to understand and implement correctly. It was invented by Leslie Lamport in 1989 and has influenced virtually every consensus system since.`,
+Paxos guarantees safety (all nodes agree on the same value) but is notoriously difficult to understand and implement correctly. Leslie Lamport first described it in 1989, and the paper was published in 1998. It has influenced many later consensus systems.`,
         analogy: `Paxos is like a parliamentary voting system. A minister (proposer) introduces a bill with a sequence number. Members of parliament (acceptors) promise to consider the highest-numbered bill and vote on it. Once a majority votes yes, the bill passes and everyone is notified (learners).`,
         examples: [{"title": "Google Chubby", "text": "Google's Chubby lock service, which underpins many Google systems, uses a Paxos variant for distributed consensus."}, {"title": "Apache ZooKeeper", "text": "ZooKeeper uses a Paxos-like protocol (Zab) for atomic broadcast, ensuring all nodes see the same sequence of state changes."}],
         useCases: ["Distributed lock services", "Atomic broadcast in distributed systems", "Replicated state machines", "Leader election protocols"],
-        tradeoffs: { pros: ["Proven correct with formal proofs", "Foundation of distributed consensus theory", "Handles arbitrary failures in minority of nodes"], cons: ["Extremely difficult to understand and implement", "Live-lock possible with competing proposers", "Multiple rounds of messages add latency"] },
-        related: ["raft", "leader-election", "quorum", "two-phase-commit"]
+        tradeoffs: { pros: ["Proven correct with formal proofs", "Foundation of distributed consensus theory", "Keeps working when a minority of nodes crash"], cons: ["Extremely difficult to understand and implement", "Live-lock possible with competing proposers", "Multiple rounds of messages add latency"] },
+        related: ["raft", "leader-election", "quorum", "two-phase-commit"],
+        source: { title: "Wikipedia: Paxos", url: "https://en.wikipedia.org/wiki/Paxos_(computer_science)" }
     },
     {
         id: "vector-clock",
@@ -1137,14 +1120,15 @@ Paxos guarantees safety (all nodes agree on the same value) but is notoriously d
 <line class="vc-arrow" x1="62" y1="27" x2="78" y2="53" stroke="var(--diagram-ink)" stroke-width="1"/>
 <text x="60" y="112" text-anchor="middle" font-size="6" fill="var(--diagram-ink)" opacity="0.5" font-family="sans-serif">causal ordering</text>
 </svg>`,
-        definition: `A vector clock is a mechanism for tracking causality (the happens-before relationship) between events in a distributed system. Each node maintains a vector of counters, one per node. When a node performs an action, it increments its own counter. When sending a message, it includes its vector. The receiver merges by taking the element-wise maximum.
+        definition: `A vector clock is a mechanism for tracking causality (the happens-before relationship) between events in a distributed system. Each node maintains a vector of counters, one per node. When a node performs an action, it increments its own counter. When sending a message, it includes its vector. The receiver increments its own counter and keeps the higher value for every node.
 
 Vector clocks allow you to determine if one event causally preceded another, or if two events are concurrent (happened independently). This is essential for conflict detection in distributed databases.`,
         analogy: `Vector clocks are like attendance sheets at a multi-classroom school. Each classroom has a tally of events. When a student moves between classrooms, they bring the tally from their old classroom. By comparing tallies, the principal can figure out which events happened before others, and which happened at the same time in different rooms.`,
-        examples: [{"title": "Amazon DynamoDB", "text": "DynamoDB uses vector clocks to detect conflicting writes to the same key, allowing the application or a conflict resolution strategy to choose the winner."}, {"title": "Riak", "text": "Riak uses vector clocks (and later dotted version vectors) to track object versions and detect concurrent modifications across replicas."}],
+        examples: [{"title": "Amazon Dynamo", "text": "Dynamo, the internal Amazon system described in a 2007 paper, used vector clocks to detect conflicting versions of an object. The later DynamoDB service sends writes through a leader and does not need them."}, {"title": "Riak", "text": "Riak uses vector clocks (and later dotted version vectors) to track object versions and detect concurrent modifications across replicas."}],
         useCases: ["Conflict detection in distributed databases", "Determining causal ordering of events", "Eventually consistent systems", "Distributed debugging and logging"],
         tradeoffs: { pros: ["Accurately captures causal relationships", "Detects true concurrency (no false conflicts)", "No central coordinator needed"], cons: ["Vector size grows with number of nodes", "Cannot determine wall-clock ordering", "Requires application-level conflict resolution"] },
-        related: ["eventual-consistency", "gossip-protocol", "cap-theorem"]
+        related: ["eventual-consistency", "gossip-protocol", "cap-theorem"],
+        source: { title: "Wikipedia: Vector clock", url: "https://en.wikipedia.org/wiki/Vector_clock" }
     },
     {
         id: "gossip-protocol",
@@ -1181,7 +1165,8 @@ Gossip protocols are robust, scalable, and decentralized. They do not require a 
         examples: [{"title": "Cassandra Failure Detection", "text": "Cassandra uses gossip to share node health and status information. Each node gossips with a few peers every second, quickly detecting failed nodes."}, {"title": "HashiCorp Serf", "text": "Serf uses a SWIM-based gossip protocol for cluster membership and failure detection, handling thousands of nodes efficiently."}],
         useCases: ["Failure detection in clusters", "Cluster membership management", "Disseminating configuration changes", "Aggregate computation (distributed averaging)"],
         tradeoffs: { pros: ["Highly fault-tolerant (no single point of failure)", "Scales well to large clusters", "Simple to implement"], cons: ["Eventual convergence (not immediate)", "Redundant message exchanges waste bandwidth", "Non-deterministic propagation delay"] },
-        related: ["eventual-consistency", "leader-election", "vector-clock", "health-check"]
+        related: ["eventual-consistency", "leader-election", "vector-clock", "health-check"],
+        source: { title: "Wikipedia: Gossip protocol", url: "https://en.wikipedia.org/wiki/Gossip_protocol" }
     },
     {
         id: "two-phase-commit",
@@ -1220,9 +1205,10 @@ Gossip protocols are robust, scalable, and decentralized. They do not require a 
 2PC provides atomicity across multiple nodes but has a critical weakness: if the coordinator fails after Phase 1, participants may be left in an uncertain state, holding locks until the coordinator recovers. This is the blocking problem.`,
         analogy: `Two-Phase Commit is like a wedding ceremony. In Phase 1, the officiant asks each partner 'Do you take...?' (prepare). If both say 'I do' (yes vote), Phase 2 proceeds: 'I now pronounce you...' (commit). If either says no, the wedding is called off (abort). But if the officiant faints between the vows and the pronouncement, everyone is stuck waiting.`,
         examples: [{"title": "XA Transactions", "text": "The XA standard implements 2PC for distributed transactions across multiple databases, allowing a Java application to atomically update both MySQL and PostgreSQL."}, {"title": "Google Spanner", "text": "Spanner uses 2PC with Paxos groups for cross-shard transactions, combining consensus with distributed commit for global consistency."}],
-        useCases: ["Distributed transactions across multiple databases", "Ensuring atomicity in microservice architectures", "Cross-shard transactions", "Financial systems requiring distributed consistency"],
-        tradeoffs: { pros: ["Guarantees atomic commit across all participants", "Well-understood protocol with decades of use", "Standard support (XA) in most databases"], cons: ["Blocking: coordinator failure can stall participants", "High latency (two round-trips minimum)", "Locks held during the protocol reduce concurrency"] },
-        related: ["acid", "raft", "paxos", "cap-theorem"]
+        useCases: ["Distributed transactions across multiple databases", "Cross-shard transactions", "Financial systems requiring distributed consistency"],
+        tradeoffs: { pros: ["Guarantees atomic commit across all participants", "Well-understood protocol with decades of use", "XA standard supported by many relational databases and message brokers"], cons: ["Blocking: coordinator failure can stall participants", "High latency (two round-trips minimum)", "Locks held during the protocol reduce concurrency"] },
+        related: ["acid", "raft", "paxos", "cap-theorem"],
+        source: { title: "Wikipedia: Two-phase commit protocol", url: "https://en.wikipedia.org/wiki/Two-phase_commit_protocol" }
     },
     {
         id: "quorum",
@@ -1258,7 +1244,8 @@ The quorum concept is central to consistency in replicated systems. The formula 
         examples: [{"title": "Cassandra Quorum Read", "text": "With replication factor 3, a QUORUM read contacts 2 of 3 replicas, ensuring at least one has the latest write (since QUORUM writes also require 2 of 3)."}, {"title": "Raft Majority", "text": "In Raft, a log entry is committed only when a majority of nodes have written it, ensuring durability even if a minority fails."}],
         useCases: ["Distributed database read/write consistency", "Consensus algorithm agreement", "Fault-tolerant voting in replicated systems", "Tunable consistency (adjusting W and R)"],
         tradeoffs: { pros: ["Guarantees consistency through overlapping sets", "Tolerates minority node failures", "Tunable: adjust W and R for latency vs. consistency"], cons: ["Higher quorum = higher latency (more nodes to wait for)", "Requires majority available (cannot operate with only minority)", "Cross-datacenter quorums add significant latency"] },
-        related: ["raft", "paxos", "cap-theorem", "eventual-consistency"]
+        related: ["raft", "paxos", "cap-theorem", "eventual-consistency"],
+        source: { title: "Werner Vogels: Eventually consistent", url: "https://www.allthingsdistributed.com/2008/12/eventually_consistent.html" }
     },
     {
         id: "leader-election",
@@ -1292,12 +1279,13 @@ The quorum concept is central to consistency in replicated systems. The formula 
 </svg>`,
         definition: `Leader election is the process by which distributed nodes select one among them to act as coordinator or leader. The leader typically handles all writes, makes decisions, and coordinates activities. If the leader fails, the remaining nodes elect a new leader to ensure continuous operation.
 
-Leader election is a fundamental primitive in distributed systems, used by consensus algorithms (Raft, Paxos), distributed databases, and coordination services. The challenge is ensuring that exactly one leader is elected, even in the face of network partitions and node failures.`,
-        analogy: `Leader election is like a group of friends choosing who drives. One person is picked as the designated driver. If the driver gets tired, the group quickly picks someone else. The key rule: there must be exactly one driver at any time -- never zero and never two.`,
+Leader election is a fundamental primitive in distributed systems, used by consensus algorithms (Raft, Paxos), distributed databases, and coordination services. The challenge is to keep two nodes from acting as leader at once during network partitions and node failures. A system can have no leader for a short time while it elects a new one.`,
+        analogy: `Leader election is like a group of friends choosing who drives. One person is picked as the designated driver. If the driver gets tired, the group quickly picks someone else. The car may stop while they choose, but two people must never drive at once.`,
         examples: [{"title": "Raft Leader Election", "text": "In Raft, if a follower does not receive a heartbeat from the leader within a timeout, it becomes a candidate and requests votes from other nodes."}, {"title": "ZooKeeper Ephemeral Nodes", "text": "ZooKeeper uses ephemeral sequential nodes for leader election: the node with the lowest sequence number becomes the leader, and watchers detect leader failure."}],
         useCases: ["Consensus algorithm coordination", "Distributed database write routing", "Task scheduling in clusters", "Preventing split-brain in failover systems"],
         tradeoffs: { pros: ["Simplifies coordination (one decision-maker)", "Enables strong consistency through the leader", "Well-understood algorithms available"], cons: ["Leader is a single point of bottleneck", "Brief unavailability during election", "Split-brain risk if election is not implemented correctly"] },
-        related: ["raft", "paxos", "failover", "quorum"]
+        related: ["raft", "paxos", "failover", "quorum"],
+        source: { title: "Amazon Builders' Library: Leader election", url: "https://aws.amazon.com/builders-library/leader-election-in-distributed-systems/" }
     },
     {
         id: "eventual-consistency",
@@ -1328,12 +1316,13 @@ Leader election is a fundamental primitive in distributed systems, used by conse
 </svg>`,
         definition: `Eventual consistency is a consistency model where, given enough time without new updates, all replicas of a data item will converge to the same value. During the convergence period, different replicas may return different values for the same query.
 
-Eventual consistency is the weakest consistency guarantee but enables the highest availability and lowest latency in distributed systems. It is the natural consequence of choosing availability over consistency in the CAP theorem during network partitions.`,
+Eventual consistency is a weak consistency guarantee that allows high availability and low latency in distributed systems. It is the natural consequence of choosing availability over consistency in the CAP theorem during network partitions.`,
         analogy: `Eventual consistency is like updating a company phone directory. When someone changes their number, it takes time for the change to reach all printed copies and email lists. For a while, some people have the old number and some have the new one. Eventually, everyone has the updated number.`,
-        examples: [{"title": "Amazon S3", "text": "S3 provides eventual consistency for overwrite PUTS and DELETES. After updating an object, a read might briefly return the old version before all replicas converge."}, {"title": "DNS", "text": "The Domain Name System is eventually consistent. When you update a DNS record, it can take hours for all DNS servers worldwide to reflect the change (TTL-based propagation)."}],
+        examples: [{"title": "Amazon DynamoDB", "text": "DynamoDB reads are eventually consistent by default, so a read just after a write may return old data. Applications can request strongly consistent reads. Amazon S3 was once a common example, but it has had strong consistency since December 2020."}, {"title": "DNS", "text": "The Domain Name System is eventually consistent. When you update a DNS record, it can take hours for all DNS servers worldwide to reflect the change (TTL-based propagation)."}],
         useCases: ["Globally distributed systems prioritizing availability", "Social media feeds and timelines", "Shopping cart implementations", "DNS and CDN content distribution"],
-        tradeoffs: { pros: ["Highest availability and lowest latency", "No coordination overhead between replicas", "Scales horizontally with ease"], cons: ["Stale reads during convergence window", "Conflict resolution may be needed", "Harder to reason about application correctness"] },
-        related: ["cap-theorem", "vector-clock", "gossip-protocol", "quorum"]
+        tradeoffs: { pros: ["High availability and low latency", "No coordination overhead between replicas", "Scales horizontally with ease"], cons: ["Stale reads during convergence window", "Conflict resolution may be needed", "Harder to reason about application correctness"] },
+        related: ["cap-theorem", "vector-clock", "gossip-protocol", "quorum"],
+        source: { title: "Werner Vogels: Eventually consistent", url: "https://www.allthingsdistributed.com/2008/12/eventually_consistent.html" }
     },
     {
         id: "normalization",
@@ -1369,14 +1358,15 @@ Eventual consistency is the weakest consistency guarantee but enables the highes
 <text x="60" y="80" text-anchor="middle" font-size="5" fill="var(--diagram-ink)" opacity="0.5" font-family="sans-serif">1NF &#8594; 2NF &#8594; 3NF</text>
 <text x="60" y="100" text-anchor="middle" font-size="6" fill="var(--diagram-ink)" opacity="0.5" font-family="sans-serif">decompose tables</text>
 </svg>`,
-        definition: `Normalization is the process of organizing database tables to minimize redundancy and dependency. By decomposing large tables into smaller, related tables and defining relationships between them, normalization ensures that each piece of data is stored in exactly one place.
+        definition: `Normalization is the process of organizing database tables to reduce redundancy and inconsistent dependencies. By decomposing large tables into smaller, related tables and defining relationships between them, normalization ensures that each piece of data is stored in exactly one place.
 
 The normal forms (1NF, 2NF, 3NF, BCNF) represent progressively stricter rules. Most practical databases aim for Third Normal Form (3NF), where every non-key column depends only on the primary key, not on other non-key columns.`,
         analogy: `Normalization is like organizing a messy address book. Instead of writing a friend's address on every page where they are mentioned, you write it once in a dedicated contacts section and reference it elsewhere. If they move, you update one entry instead of hunting through every page.`,
         examples: [{"title": "3NF Example", "text": "Instead of storing customer_name, customer_email in every order row, create a customers table and reference it with a customer_id foreign key in the orders table."}, {"title": "Eliminating Update Anomalies", "text": "Without normalization, changing a customer's email requires updating every order row. With normalization, you update one row in the customers table."}],
         useCases: ["Designing relational database schemas", "Eliminating update anomalies", "Reducing data redundancy", "Ensuring data integrity"],
         tradeoffs: { pros: ["Eliminates data redundancy", "Prevents update, insert, and delete anomalies", "Reduces storage requirements"], cons: ["More tables means more joins in queries", "Can reduce read performance for complex queries", "Over-normalization makes simple queries complex"] },
-        related: ["denormalization", "foreign-key", "primary-key", "entity-relationship"]
+        related: ["denormalization", "foreign-key", "primary-key", "entity-relationship"],
+        source: { title: "Microsoft Learn: Database normalization description", url: "https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description" }
     },
     {
         id: "denormalization",
@@ -1411,7 +1401,8 @@ Denormalization is a pragmatic response to the reality that normalized schemas, 
         examples: [{"title": "E-Commerce Product Listing", "text": "Store the category name directly in the products table alongside the category_id, avoiding a join when displaying product listings."}, {"title": "Materialized Aggregates", "text": "Store a pre-computed order_count on the customer row instead of counting orders every time a customer profile is loaded."}],
         useCases: ["Read-heavy applications with known query patterns", "Data warehousing and reporting", "Caching computed values in the database", "Reducing expensive join operations"],
         tradeoffs: { pros: ["Dramatically faster reads (fewer or no joins)", "Simpler queries for common access patterns", "Reduces load on the database for frequent queries"], cons: ["Redundant data must be kept in sync", "More complex write logic", "Risk of data inconsistency if updates are missed"] },
-        related: ["normalization", "materialized-view", "caching-layer"]
+        related: ["normalization", "materialized-view", "caching-layer"],
+        source: { title: "Wikipedia: Denormalization", url: "https://en.wikipedia.org/wiki/Denormalization" }
     },
     {
         id: "entity-relationship",
@@ -1453,12 +1444,13 @@ Entities become tables, attributes become columns, and relationships become fore
         examples: [{"title": "University Database", "text": "Entities: Student, Course, Professor. Relationships: Student enrolls-in Course (M:N), Professor teaches Course (1:N). This ER model translates directly to tables."}, {"title": "E-Commerce ER Model", "text": "Customer, Order, Product, Category entities connected by relationships: Customer places Order (1:N), Order contains Product (M:N through OrderItems)."}],
         useCases: ["Database schema design", "Documenting existing database structures", "Communication between developers and stakeholders", "Planning migrations and refactors"],
         tradeoffs: { pros: ["Clear visual representation of data structure", "Technology-agnostic conceptual model", "Helps identify relationships before implementation"], cons: ["Can become unwieldy for very large schemas", "Multiple valid designs for the same domain", "Gap between conceptual model and physical implementation"] },
-        related: ["normalization", "foreign-key", "primary-key", "polymorphic-association"]
+        related: ["normalization", "foreign-key", "primary-key", "polymorphic-association"],
+        source: { title: "Wikipedia: Entity-relationship model", url: "https://en.wikipedia.org/wiki/Entity%E2%80%93relationship_model" }
     },
     {
         id: "foreign-key",
         term: "Foreign Key",
-        tagline: "Column referencing another table's primary key",
+        tagline: "Column that points to a row in another table",
         category: "modeling",
         svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
 <style>
@@ -1491,14 +1483,15 @@ Entities become tables, attributes become columns, and relationships become fore
   <line x1="60" y1="98" x2="65" y2="98" stroke="var(--diagram-ink)" stroke-width="1.5"/>
 </g>
 </svg>`,
-        definition: `A foreign key is a column (or set of columns) in one table that references the primary key of another table. It creates a link between the two tables, enforcing referential integrity -- the database guarantees that the foreign key value always points to an existing row in the referenced table.
+        definition: `A foreign key is a column (or set of columns) in one table that references the primary key, or another unique column, of another table. It creates a link between the two tables, enforcing referential integrity -- the database guarantees that each foreign key value points to an existing row in the referenced table, unless the value is null.
 
 Foreign keys are the mechanism that turns separate tables into a connected relational model. They prevent orphaned records (e.g., an order referencing a non-existent customer) and can define cascading behaviors for updates and deletes.`,
         analogy: `A foreign key is like a hyperlink in a document. The link (foreign key) points to a specific page (primary key in another table). The system ensures the linked page exists -- if you try to create a link to a non-existent page, it will not allow it.`,
         examples: [{"title": "Orders to Customers", "text": "ALTER TABLE orders ADD CONSTRAINT fk_customer FOREIGN KEY (customer_id) REFERENCES customers(id); -- prevents orphan orders"}, {"title": "Cascade Delete", "text": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE -- when an order is deleted, all its line items are automatically deleted too."}],
         useCases: ["Enforcing referential integrity between tables", "Defining parent-child relationships", "Cascading updates and deletes", "Documenting data relationships"],
         tradeoffs: { pros: ["Prevents orphaned and inconsistent data", "Self-documenting relationships", "Enables cascade operations"], cons: ["Adds overhead to INSERT/UPDATE/DELETE operations", "Can cause issues in distributed databases (cross-shard references)", "Complicates bulk data loading"] },
-        related: ["primary-key", "normalization", "entity-relationship", "join"]
+        related: ["primary-key", "normalization", "entity-relationship", "join"],
+        source: { title: "PostgreSQL: Constraints", url: "https://www.postgresql.org/docs/current/ddl-constraints.html" }
     },
     {
         id: "primary-key",
@@ -1531,11 +1524,12 @@ Foreign keys are the mechanism that turns separate tables into a connected relat
         definition: `A primary key is a column or combination of columns that uniquely identifies each row in a table. It must be unique (no two rows share the same value) and not null (every row must have a value). Most tables have a single-column primary key, often an auto-incrementing integer or a UUID.
 
 The primary key determines the physical storage order of data in clustered indexes (like InnoDB). Choosing the right primary key affects query performance, storage efficiency, and how foreign keys reference the table.`,
-        analogy: `A primary key is like a Social Security Number or passport number. Everyone has exactly one, no two people share the same number, and it uniquely identifies each person in the system. Without it, there would be no reliable way to distinguish between people with the same name.`,
+        analogy: `A primary key is like a library card number. Every cardholder gets one, no two cardholders share the same number, and the number identifies each person in the system. Without it, there would be no reliable way to distinguish between people with the same name.`,
         examples: [{"title": "Auto-Increment", "text": "CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT); -- id is automatically assigned 1, 2, 3, ... for each new row."}, {"title": "UUID Primary Key", "text": "CREATE TABLE events (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), data JSONB); -- globally unique identifiers, good for distributed systems."}],
         useCases: ["Uniquely identifying every row in a table", "Foreign key references from other tables", "Defining the physical storage order (clustered index)", "JOIN conditions between related tables"],
         tradeoffs: { pros: ["Guarantees row uniqueness", "Foundation for referential integrity", "Enables efficient lookups"], cons: ["Auto-increment can reveal row count (security concern)", "UUID primary keys can cause index fragmentation", "Composite primary keys increase join complexity"] },
-        related: ["foreign-key", "b-plus-tree", "normalization", "entity-relationship"]
+        related: ["foreign-key", "b-plus-tree", "normalization", "entity-relationship"],
+        source: { title: "PostgreSQL: Constraints", url: "https://www.postgresql.org/docs/current/ddl-constraints.html" }
     },
     {
         id: "schema-migration",
@@ -1568,14 +1562,15 @@ The primary key determines the physical storage order of data in clustered index
 <text x="60" y="90" text-anchor="middle" font-size="5" fill="var(--diagram-ink)" opacity="0.4" font-family="sans-serif">up() / down()</text>
 <text x="60" y="105" text-anchor="middle" font-size="6" fill="var(--diagram-ink)" opacity="0.5" font-family="sans-serif">versioned changes</text>
 </svg>`,
-        definition: `Schema migration is the process of making incremental, versioned changes to a database schema over time. Each migration is a script with an 'up' method (apply the change) and a 'down' method (revert it). Migrations are applied in order and tracked in a migrations table.
+        definition: `Schema migration is the process of making incremental, versioned changes to a database schema over time. Each migration is a script that applies a change. Many tools also support a 'down' or 'undo' script that reverts it. Migrations are applied in order and tracked in a migrations table.
 
 Schema migrations solve the problem of keeping database structure in sync with application code across environments (development, staging, production). They provide a repeatable, auditable history of every structural change made to the database.`,
         analogy: `Schema migrations are like version-controlled blueprints for a building. Each migration is an amendment: 'add a window here,' 'remove that wall.' You can apply amendments in order to get to the current design, or roll back to see what the building looked like at any point.`,
-        examples: [{"title": "Rails Migration", "text": "rails generate migration AddEmailToUsers email:string creates a migration that adds an email column to the users table, with a matching rollback."}, {"title": "Flyway", "text": "Flyway uses numbered SQL scripts (V1__create_users.sql, V2__add_email.sql) to manage database schema changes in Java applications."}],
+        examples: [{"title": "Rails Migration", "text": "rails generate migration AddEmailToUsers email:string creates a migration that adds an email column to the users table, with a matching rollback."}, {"title": "Flyway", "text": "Flyway uses numbered SQL scripts (V1__create_users.sql, V2__add_email.sql) to manage database schema changes. Undo scripts are optional and need the paid Teams edition."}],
         useCases: ["Evolving database schemas alongside application code", "Deploying schema changes across environments", "Rolling back problematic schema changes", "Auditing database structure history"],
-        tradeoffs: { pros: ["Versioned, repeatable schema changes", "Rollback capability for failed changes", "Works with version control (git)"], cons: ["Large tables can take long to migrate (locks)", "Down migrations are often imperfect", "Coordinate carefully in team environments"] },
-        related: ["normalization", "primary-key", "foreign-key"]
+        tradeoffs: { pros: ["Versioned, repeatable schema changes", "Many tools can reverse a change that was applied", "Works with version control (git)"], cons: ["Large tables can take long to migrate (locks)", "Down migrations are often imperfect", "Coordinate carefully in team environments"] },
+        related: ["normalization", "primary-key", "foreign-key"],
+        source: { title: "Redgate Flyway: Migrations", url: "https://documentation.red-gate.com/flyway/flyway-concepts/migrations" }
     },
     {
         id: "polymorphic-association",
@@ -1613,7 +1608,8 @@ This pattern is common in ORMs like ActiveRecord and Django. While flexible, it 
         examples: [{"title": "Rails Polymorphic", "text": "In Rails: Comment belongs_to :commentable, polymorphic: true. The comments table has commentable_type (e.g., 'Post', 'Photo') and commentable_id columns."}, {"title": "Activity Feeds", "text": "An activities table with subject_type and subject_id can reference User, Post, Comment, or any model, enabling a unified activity feed."}],
         useCases: ["Comment systems (commentable on posts, photos, videos)", "Activity feeds and audit logs", "Tagging systems (tags on any model)", "Notification systems targeting different entities"],
         tradeoffs: { pros: ["Flexible: one table handles relationships to many types", "Reduces number of join tables needed", "Simple to add new target types"], cons: ["No database-level foreign key constraint", "Queries across types can be complex", "Risk of orphaned records without application validation"] },
-        related: ["foreign-key", "entity-relationship", "normalization"]
+        related: ["foreign-key", "entity-relationship", "normalization"],
+        source: { title: "Ruby on Rails guides: Active Record associations", url: "https://guides.rubyonrails.org/association_basics.html" }
     },
     {
         id: "time-series-data",
@@ -1648,10 +1644,11 @@ This pattern is common in ORMs like ActiveRecord and Django. While flexible, it 
 
 Time-series data has unique characteristics: it is append-heavy (new data is always arriving), rarely updated, and queries typically focus on recent data or time ranges. Specialized time-series databases optimize for these patterns with time-based partitioning, compression, and automatic data retention.`,
         analogy: `Time-series data is like a medical chart that tracks a patient's vital signs over time. Each reading has a timestamp and values (heart rate, blood pressure, temperature). Doctors mostly look at recent readings and trends, rarely going back to change historical entries.`,
-        examples: [{"title": "InfluxDB", "text": "InfluxDB stores metrics with timestamps, tags, and fields. A typical point: cpu,host=server01 usage=75.2 1609459200 (metric, tags, value, timestamp)."}, {"title": "Prometheus", "text": "Prometheus scrapes time-series metrics from services at regular intervals, storing them in a custom time-series database optimized for this pattern."}],
+        examples: [{"title": "InfluxDB", "text": "InfluxDB stores metrics with timestamps, tags, and fields. A typical point: cpu,host=server01 usage=75.2 1609459200000000000 (measurement, tag, field, and timestamp in nanoseconds)."}, {"title": "Prometheus", "text": "Prometheus scrapes time-series metrics from services at regular intervals, storing them in a custom time-series database optimized for this pattern."}],
         useCases: ["Infrastructure monitoring (CPU, memory, network)", "IoT sensor data collection", "Financial market data (tick data, OHLCV)", "Application performance monitoring"],
-        tradeoffs: { pros: ["Optimized for high write throughput", "Excellent compression of sequential timestamp data", "Natural time-based partitioning and retention"], cons: ["Not suitable for general-purpose relational queries", "Updates to historical data are expensive or unsupported", "Specialized query languages (PromQL, Flux)"] },
-        related: ["lsm-tree", "partitioning", "column-store"]
+        tradeoffs: { pros: ["Optimized for high write throughput", "Excellent compression of sequential timestamp data", "Natural time-based partitioning and retention"], cons: ["Not suitable for general-purpose relational queries", "Updates to historical data are expensive or unsupported", "Some systems use their own query language, such as PromQL"] },
+        related: ["lsm-tree", "partitioning", "column-store"],
+        source: { title: "Wikipedia: Time series database", url: "https://en.wikipedia.org/wiki/Time_series_database" }
     },
     {
         id: "query-plan",
@@ -1690,8 +1687,9 @@ The query plan is represented as a tree of operations: table scans, index lookup
         analogy: `A query plan is like a GPS navigation route. The GPS (optimizer) considers multiple possible routes (plans), estimates traffic and distance (cost), and selects the fastest one. You can view the chosen route (EXPLAIN) to understand why it picked a particular path.`,
         examples: [{"title": "PostgreSQL EXPLAIN", "text": "EXPLAIN SELECT * FROM orders JOIN customers USING (customer_id) WHERE order_date > '2024-01-01'; shows the chosen plan with estimated costs."}, {"title": "Plan Choices", "text": "For a WHERE clause, the optimizer might choose a sequential scan (small table), index scan (selective condition), or bitmap scan (moderate selectivity)."}],
         useCases: ["Diagnosing slow queries", "Understanding index usage", "Optimizing join strategies", "Verifying the optimizer's choices"],
-        tradeoffs: { pros: ["Optimizer usually picks the best plan automatically", "Multiple strategies available for each query", "Cost-based optimization considers data statistics"], cons: ["Stale statistics can lead to bad plans", "Complex queries may have too many plan options", "Optimizer cannot account for caching effects"] },
-        related: ["explain-analyze", "join", "b-plus-tree", "covering-index"]
+        tradeoffs: { pros: ["Optimizer usually picks the best plan automatically", "Multiple strategies available for each query", "Cost-based optimization considers data statistics"], cons: ["Stale statistics can lead to bad plans", "Complex queries may have too many plan options", "Optimizer can only estimate caching effects"] },
+        related: ["explain-analyze", "join", "b-plus-tree", "covering-index"],
+        source: { title: "PostgreSQL: Using EXPLAIN", url: "https://www.postgresql.org/docs/current/using-explain.html" }
     },
     {
         id: "explain-analyze",
@@ -1728,7 +1726,8 @@ This is the most powerful tool for diagnosing slow queries. By comparing estimat
         examples: [{"title": "PostgreSQL", "text": "EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT) SELECT ... shows execution time, buffer hits/misses, and actual vs. estimated row counts for each operation."}, {"title": "Finding Slow Nodes", "text": "If Seq Scan on orders shows actual time: 500ms and rows: 10000000, you know a full table scan is the bottleneck and an index might help."}],
         useCases: ["Diagnosing slow queries", "Validating that indexes are being used", "Identifying bad row count estimates", "Comparing query optimization strategies"],
         tradeoffs: { pros: ["Shows actual execution metrics, not just estimates", "Reveals discrepancies between estimated and actual rows", "Identifies the most expensive operations in a query"], cons: ["Actually executes the query (use with caution on write queries)", "Adds overhead to measure timing", "Output can be complex for multi-join queries"] },
-        related: ["query-plan", "join", "covering-index", "composite-index"]
+        related: ["query-plan", "join", "covering-index", "composite-index"],
+        source: { title: "PostgreSQL: EXPLAIN", url: "https://www.postgresql.org/docs/current/sql-explain.html" }
     },
     {
         id: "join",
@@ -1764,7 +1763,8 @@ Joins are fundamental to relational databases. They allow you to query normalize
         examples: [{"title": "INNER JOIN", "text": "SELECT orders.id, customers.name FROM orders INNER JOIN customers ON orders.customer_id = customers.id; -- only orders with valid customers"}, {"title": "LEFT JOIN", "text": "SELECT users.name, orders.total FROM users LEFT JOIN orders ON users.id = orders.user_id; -- all users, NULL total for those without orders"}],
         useCases: ["Querying related data across normalized tables", "Reporting with data from multiple sources", "Finding missing relationships (LEFT JOIN ... WHERE right.id IS NULL)", "Combining reference data with transactional data"],
         tradeoffs: { pros: ["Enables normalized schema design", "Flexible combinations of data", "Multiple join types for different needs"], cons: ["Can be slow without proper indexes on join columns", "Complex multi-table joins are hard to reason about", "Cartesian products from incorrect joins can be devastating"] },
-        related: ["foreign-key", "query-plan", "subquery", "hash-index"]
+        related: ["foreign-key", "query-plan", "subquery", "hash-index"],
+        source: { title: "PostgreSQL: Table expressions", url: "https://www.postgresql.org/docs/current/queries-table-expressions.html" }
     },
     {
         id: "subquery",
@@ -1794,12 +1794,13 @@ Joins are fundamental to relational databases. They allow you to query normalize
 </svg>`,
         definition: `A subquery is a query nested inside another SQL query. It can appear in the SELECT clause (scalar subquery), the FROM clause (derived table), or the WHERE clause (filtering subquery). Subqueries can be correlated (referencing columns from the outer query) or uncorrelated (independent of the outer query).
 
-Subqueries allow you to break complex logic into smaller, composable pieces. However, correlated subqueries execute once per outer row and can be slow. The optimizer can often rewrite subqueries as joins for better performance.`,
+Subqueries allow you to break complex logic into smaller, composable pieces. However, correlated subqueries may run once for each outer row and can be slow. The optimizer can often rewrite subqueries as joins for better performance.`,
         analogy: `A subquery is like a question within a question. 'Find all employees who earn more than (what is the average salary?)' The inner question (average salary) is answered first, and then the outer question uses that answer to filter employees.`,
         examples: [{"title": "Scalar Subquery", "text": "SELECT name, salary, (SELECT AVG(salary) FROM employees) AS avg_salary FROM employees; -- adds a calculated column using a subquery"}, {"title": "EXISTS Subquery", "text": "SELECT * FROM customers WHERE EXISTS (SELECT 1 FROM orders WHERE orders.customer_id = customers.id); -- customers who have at least one order"}],
         useCases: ["Filtering based on aggregated values", "Checking for existence of related rows", "Creating derived tables for complex queries", "Replacing complex joins with readable subqueries"],
-        tradeoffs: { pros: ["Readable and modular query structure", "EXISTS subqueries can be very efficient", "Good for one-off aggregation comparisons"], cons: ["Correlated subqueries can be very slow (N+1 problem)", "Sometimes less efficient than equivalent joins", "Can be harder to optimize for the query planner"] },
-        related: ["join", "query-plan", "window-function", "materialized-view"]
+        tradeoffs: { pros: ["Readable and modular query structure", "EXISTS subqueries can be very efficient", "Good for one-off aggregation comparisons"], cons: ["Correlated subqueries can be slow if the database runs them once for each outer row", "Sometimes less efficient than equivalent joins", "Can be harder to optimize for the query planner"] },
+        related: ["join", "query-plan", "window-function", "materialized-view"],
+        source: { title: "Wikipedia: Correlated subquery", url: "https://en.wikipedia.org/wiki/Correlated_subquery" }
     },
     {
         id: "window-function",
@@ -1827,14 +1828,15 @@ Subqueries allow you to break complex logic into smaller, composable pieces. How
 <line x1="75" y1="30" x2="82" y2="30" stroke="var(--diagram-ink)" stroke-width="0.5" opacity="0.3"/>
 <text x="60" y="108" text-anchor="middle" font-size="6" fill="var(--diagram-ink)" opacity="0.5" font-family="sans-serif">sliding frame</text>
 </svg>`,
-        definition: `A window function performs a calculation across a set of rows that are related to the current row, without collapsing the result into a single row like GROUP BY does. The 'window' is defined by PARTITION BY (which rows to include) and ORDER BY (how to sort within the window), with an optional frame clause (e.g., ROWS BETWEEN 3 PRECEDING AND CURRENT ROW).
+        definition: `A window function performs a calculation across a set of rows that are related to the current row, without collapsing the result into a single row like GROUP BY does. The 'window' is defined by PARTITION BY (how to split the rows into groups) and ORDER BY (how to sort within the window), with an optional frame clause (e.g., ROWS BETWEEN 3 PRECEDING AND CURRENT ROW).
 
 Window functions like ROW_NUMBER(), RANK(), SUM() OVER(), LAG(), and LEAD() enable calculations that were previously very difficult in SQL -- running totals, moving averages, ranking within groups, and accessing adjacent rows.`,
         analogy: `A window function is like sliding a magnifying glass over a spreadsheet. At each row, the magnifying glass shows a small group of nearby rows. You calculate something using that group (like a moving average), write the result next to the current row, then slide the glass down to the next row.`,
-        examples: [{"title": "Running Total", "text": "SELECT date, amount, SUM(amount) OVER (ORDER BY date) AS running_total FROM payments; -- cumulative sum that grows with each row"}, {"title": "Rank Within Group", "text": "SELECT department, name, salary, RANK() OVER (PARTITION BY department ORDER BY salary DESC) AS dept_rank FROM employees;"}],
+        examples: [{"title": "Running Total", "text": "SELECT date, amount, SUM(amount) OVER (ORDER BY date) AS running_total FROM payments; -- cumulative sum by date; payments on the same date show the same total"}, {"title": "Rank Within Group", "text": "SELECT department, name, salary, RANK() OVER (PARTITION BY department ORDER BY salary DESC) AS dept_rank FROM employees;"}],
         useCases: ["Running totals and cumulative sums", "Ranking within groups (top N per category)", "Moving averages and sliding window calculations", "Accessing previous/next rows (LAG/LEAD)"],
         tradeoffs: { pros: ["No row reduction -- keeps all original rows", "Replaces complex self-joins and subqueries", "Highly expressive for analytical calculations"], cons: ["Can be memory-intensive for large partitions", "Performance depends on sort and partition sizes", "Learning curve for frame clause syntax"] },
-        related: ["subquery", "query-plan", "materialized-view"]
+        related: ["subquery", "query-plan", "materialized-view"],
+        source: { title: "PostgreSQL: Window functions", url: "https://www.postgresql.org/docs/current/tutorial-window.html" }
     },
     {
         id: "materialized-view",
@@ -1864,14 +1866,15 @@ Window functions like ROW_NUMBER(), RANK(), SUM() OVER(), LAG(), and LEAD() enab
 <text x="75" y="76" text-anchor="middle" font-size="5" fill="var(--diagram-ink)" font-family="sans-serif">REFRESH</text>
 <text x="60" y="100" text-anchor="middle" font-size="6" fill="var(--diagram-ink)" opacity="0.5" font-family="sans-serif">pre-computed table</text>
 </svg>`,
-        definition: `A materialized view is the result of a query stored as a physical table. Unlike a regular view (which re-runs the query on every access), a materialized view stores the pre-computed result, making subsequent reads instantaneous. The tradeoff is that the data can become stale and needs periodic refreshing.
+        definition: `A materialized view is the result of a query stored as a physical table. Unlike a regular view (which re-runs the query on every access), a materialized view stores the pre-computed result, which often makes reads much faster. In many databases, including PostgreSQL, the data becomes stale until you refresh the view. Some, such as BigQuery, can refresh it automatically.
 
 Materialized views are a powerful optimization for expensive queries that are run frequently but whose underlying data changes slowly. They are essentially a database-managed cache of query results.`,
         analogy: `A materialized view is like a printed report. Instead of re-running the report calculation every time someone asks for it, you print a copy and hand it out. The copy is instant to read but becomes outdated if the data changes. You reprint (refresh) it periodically.`,
         examples: [{"title": "PostgreSQL", "text": "CREATE MATERIALIZED VIEW monthly_sales AS SELECT month, SUM(total) FROM orders GROUP BY month; -- REFRESH MATERIALIZED VIEW monthly_sales; when data changes"}, {"title": "Concurrent Refresh", "text": "REFRESH MATERIALIZED VIEW CONCURRENTLY monthly_sales; allows reads during refresh (requires a unique index)."}],
         useCases: ["Dashboard and reporting queries", "Expensive aggregations that change slowly", "Pre-computing complex joins", "Caching results of analytical queries"],
-        tradeoffs: { pros: ["Instant reads for pre-computed results", "Reduces load from expensive repeated queries", "Transparent to application code"], cons: ["Data can be stale between refreshes", "Refresh operations can be expensive", "Consumes additional storage"] },
-        related: ["denormalization", "caching-layer", "query-plan", "window-function"]
+        tradeoffs: { pros: ["Much faster reads for pre-computed results", "Reduces load from expensive repeated queries", "Some databases, such as Oracle, can use the view without changes to application code"], cons: ["Data can be stale between refreshes", "Refresh operations can be expensive", "Consumes additional storage"] },
+        related: ["denormalization", "caching-layer", "query-plan", "window-function"],
+        source: { title: "PostgreSQL: Materialized views", url: "https://www.postgresql.org/docs/current/rules-materializedviews.html" }
     },
     {
         id: "cursor",
@@ -1900,10 +1903,11 @@ Materialized views are a powerful optimization for expensive queries that are ru
 
 Cursors are useful when processing very large result sets that would be too large to fit in application memory. However, they hold server-side resources and can be slower than set-based operations due to row-by-row processing.`,
         analogy: `A cursor is like a bookmark in a long book. Instead of photocopying the entire book (loading all results), you use a bookmark to remember where you left off. Each time you FETCH, you read the next page and move the bookmark forward.`,
-        examples: [{"title": "PostgreSQL Cursor", "text": "DECLARE my_cursor CURSOR FOR SELECT * FROM large_table; FETCH 100 FROM my_cursor; -- gets 100 rows at a time"}, {"title": "Python DB-API", "text": "cursor.execute('SELECT * FROM users'); for row in cursor: process(row) -- the cursor handles memory-efficient row fetching behind the scenes."}],
+        examples: [{"title": "PostgreSQL Cursor", "text": "BEGIN; DECLARE my_cursor CURSOR FOR SELECT * FROM large_table; FETCH 100 FROM my_cursor; -- gets 100 rows at a time; the cursor needs an open transaction"}, {"title": "Python DB-API", "text": "cursor.execute('SELECT * FROM users'); for row in cursor: process(row) -- by default, psycopg2 loads the full result into memory. A named cursor, such as conn.cursor('my_cursor'), fetches rows from the server in batches."}],
         useCases: ["Processing very large result sets row by row", "Streaming results to clients without full materialization", "ETL pipelines processing data in batches", "Stored procedures iterating over query results"],
         tradeoffs: { pros: ["Memory-efficient for very large result sets", "Process rows incrementally without loading all at once", "Maintain position for batch processing"], cons: ["Slower than set-based operations", "Hold server-side resources (connections, memory)", "Can cause lock contention if transaction stays open"] },
-        related: ["query-plan", "prepared-statement", "connection-pooling"]
+        related: ["query-plan", "prepared-statement", "connection-pooling"],
+        source: { title: "PostgreSQL: DECLARE", url: "https://www.postgresql.org/docs/current/sql-declare.html" }
     },
     {
         id: "prepared-statement",
@@ -1932,14 +1936,15 @@ Cursors are useful when processing very large result sets that would be too larg
 <path class="ps-shield" d="M60,82 L80,88 L80,100 Q80,108 60,112 Q40,108 40,100 L40,88 Z" fill="var(--diagram-ink)"/>
 <text x="60" y="102" text-anchor="middle" font-size="5" fill="var(--diagram-ink)" font-family="sans-serif">safe</text>
 </svg>`,
-        definition: `A prepared statement is a pre-compiled SQL query template with placeholders for parameters. The database parses, validates, and compiles the query once, then reuses the compiled plan with different parameter values on subsequent executions. This provides two benefits: performance (no re-parsing) and security (prevents SQL injection).
+        definition: `A prepared statement is a pre-compiled SQL query template with placeholders for parameters. The database parses and checks the query once, then runs it with different parameter values. It may also reuse the execution plan. This provides two benefits: performance (no re-parsing) and security (prevents SQL injection).
 
 Because parameters are sent separately from the query text, they are always treated as data, never as SQL code. This makes SQL injection attacks impossible when using prepared statements correctly.`,
         analogy: `A prepared statement is like a fill-in-the-blank form. The form is printed once with blank spaces for names and dates. Each time someone fills it out, they only provide the values for the blanks -- they cannot change the form's structure or add new questions.`,
-        examples: [{"title": "PostgreSQL PREPARE", "text": "PREPARE user_lookup AS SELECT * FROM users WHERE id = $1; EXECUTE user_lookup(42); -- reuses the parsed plan"}, {"title": "Python psycopg2", "text": "cursor.execute('SELECT * FROM users WHERE email = %s', (user_email,)) -- the parameter is safely escaped, preventing SQL injection"}],
+        examples: [{"title": "PostgreSQL PREPARE", "text": "PREPARE user_lookup AS SELECT * FROM users WHERE id = $1; EXECUTE user_lookup(42); -- reuses the parsed statement"}, {"title": "Python psycopg2", "text": "cursor.execute('SELECT * FROM users WHERE email = %s', (user_email,)) -- psycopg2 escapes the value and merges it into the SQL before sending it. This parameterized query prevents SQL injection, but it does not create a prepared statement on the server."}],
         useCases: ["Preventing SQL injection in web applications", "Improving performance for frequently-run queries", "Batch operations with different parameter values", "Safe handling of user input in queries"],
         tradeoffs: { pros: ["Prevents SQL injection attacks", "Faster execution (parse once, execute many)", "Cleaner separation of query logic and data"], cons: ["Slightly more complex code than string concatenation", "Cached plans can become suboptimal if data distribution changes", "Not all SQL can use prepared statements (DDL, dynamic column names)"] },
-        related: ["query-plan", "cursor", "connection-pooling"]
+        related: ["query-plan", "cursor", "connection-pooling"],
+        source: { title: "PostgreSQL: PREPARE", url: "https://www.postgresql.org/docs/current/sql-prepare.html" }
     },
     {
         id: "horizontal-scaling",
@@ -1978,7 +1983,8 @@ Horizontal scaling is the foundation of modern distributed systems. Cloud platfo
         examples: [{"title": "Web Server Farm", "text": "Running 10 identical web servers behind a load balancer, each handling 1/10 of incoming HTTP requests. Adding an 11th server increases capacity."}, {"title": "Cassandra Cluster", "text": "Cassandra distributes data across multiple nodes. Adding a new node to the cluster automatically redistributes data and increases both storage and throughput."}],
         useCases: ["Web applications with growing traffic", "Distributed databases needing more storage", "Microservices handling variable load", "Any system that needs to scale beyond a single machine"],
         tradeoffs: { pros: ["Near-linear scalability for stateless services", "No single hardware limit", "Cost-effective with commodity hardware"], cons: ["Distributed coordination adds complexity", "Stateful services are harder to scale horizontally", "Network becomes a bottleneck"] },
-        related: ["vertical-scaling", "sharding", "load-balancing", "read-replica"]
+        related: ["vertical-scaling", "sharding", "load-balancing", "read-replica"],
+        source: { title: "Wikipedia: Scalability", url: "https://en.wikipedia.org/wiki/Scalability#Horizontal_or_scale_out" }
     },
     {
         id: "vertical-scaling",
@@ -2007,12 +2013,13 @@ Horizontal scaling is the foundation of modern distributed systems. Cloud platfo
 </svg>`,
         definition: `Vertical scaling (scaling up) means increasing the capacity of a single machine by adding more CPU, RAM, faster storage, or network bandwidth. Instead of distributing work across multiple servers, you make one server more powerful.
 
-Vertical scaling is simpler than horizontal scaling because it avoids the complexity of distributed systems. However, it has hard limits -- there is a maximum size for any single machine, and costs grow super-linearly. Most systems start with vertical scaling and switch to horizontal scaling when they hit limits.`,
+Vertical scaling is simpler than horizontal scaling because it avoids the complexity of distributed systems. However, it has hard limits -- there is a maximum size for any single machine, and a resize often takes the system offline for a short time. Most systems start with vertical scaling and switch to horizontal scaling when they hit limits.`,
         analogy: `Vertical scaling is like upgrading a single employee from a regular desk to a bigger desk with dual monitors and a faster computer. They can do more work, but eventually there is a limit to how productive one person can be, no matter how good their equipment.`,
         examples: [{"title": "Database Upgrade", "text": "Moving a PostgreSQL server from 16GB RAM to 128GB RAM and from HDD to NVMe SSD. Queries become faster without changing any code or architecture."}, {"title": "Cloud Instance Resize", "text": "Upgrading an AWS EC2 instance from t3.medium (2 vCPU, 4GB) to r5.4xlarge (16 vCPU, 128GB) when the application needs more memory."}],
         useCases: ["Quick capacity fix without architectural changes", "Databases that are difficult to shard", "Applications with a single bottleneck (CPU, memory)", "Early-stage startups before complexity warrants distribution"],
-        tradeoffs: { pros: ["Simplest scaling approach -- no code changes", "No distributed systems complexity", "All data on one machine -- no coordination needed"], cons: ["Hardware limits cap maximum capacity", "Costs grow faster than capacity (diminishing returns)", "Single point of failure (one machine)"] },
-        related: ["horizontal-scaling", "buffer-pool", "connection-pooling"]
+        tradeoffs: { pros: ["Simplest scaling approach -- no code changes", "No distributed systems complexity", "All data on one machine -- no coordination needed"], cons: ["Hardware limits cap maximum capacity", "Resizing often requires downtime", "Single point of failure (one machine)"] },
+        related: ["horizontal-scaling", "buffer-pool", "connection-pooling"],
+        source: { title: "Microsoft Learn: Autoscaling guidance", url: "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling" }
     },
     {
         id: "sharding",
@@ -2047,12 +2054,13 @@ Vertical scaling is simpler than horizontal scaling because it avoids the comple
 </svg>`,
         definition: `Sharding is the practice of splitting a database into multiple independent databases (shards), each holding a subset of the total data. A shard key determines which shard holds each piece of data. Queries are routed to the correct shard based on the shard key.
 
-Sharding enables horizontal scaling of databases by distributing both data and load across multiple machines. However, it adds significant complexity: cross-shard queries are expensive, rebalancing shards is difficult, and the application must be aware of the sharding strategy.`,
+Sharding enables horizontal scaling of databases by distributing both data and load across multiple machines. However, it adds significant complexity: cross-shard queries are expensive, rebalancing shards is difficult, and either the application or the database system must route each query to the right shard.`,
         analogy: `Sharding is like dividing a large library into multiple branch locations by alphabet. Branch A-H has books by authors A through H, Branch I-P has I through P, and so on. If you know the author's name, you go directly to the right branch. But finding all books on a topic requires visiting every branch.`,
-        examples: [{"title": "User ID Sharding", "text": "Shard by user_id % 4 to distribute users across 4 database shards. User 17 goes to shard 1 (17 % 4 = 1), user 20 goes to shard 0."}, {"title": "Vitess", "text": "Vitess (used by YouTube, Slack) adds sharding capabilities to MySQL, automatically routing queries to the correct shard based on the configured shard key."}],
+        examples: [{"title": "User ID Sharding", "text": "Shard by user_id % 4 to distribute users across 4 database shards. User 17 goes to shard 1 (17 % 4 = 1), user 20 goes to shard 0."}, {"title": "Vitess", "text": "Vitess (created at YouTube and used by Slack) adds sharding capabilities to MySQL, automatically routing queries to the correct shard based on the configured shard key."}],
         useCases: ["Databases too large for a single machine", "Scaling write throughput beyond one server", "Multi-tenant applications (shard per tenant)", "Geographic data distribution"],
-        tradeoffs: { pros: ["Enables horizontal scaling of databases", "Each shard can be on separate hardware", "Isolates failures to individual shards"], cons: ["Cross-shard queries are slow and complex", "Rebalancing shards is operationally difficult", "Application must understand sharding logic"] },
-        related: ["partitioning", "horizontal-scaling", "load-balancing", "read-replica"]
+        tradeoffs: { pros: ["Enables horizontal scaling of databases", "Each shard can be on separate hardware", "Isolates failures to individual shards"], cons: ["Cross-shard queries are slow and complex", "Rebalancing shards is operationally difficult", "Application needs sharding logic unless the database system handles it"] },
+        related: ["partitioning", "horizontal-scaling", "load-balancing", "read-replica"],
+        source: { title: "Microsoft Learn: Sharding pattern", url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding" }
     },
     {
         id: "partitioning",
@@ -2089,7 +2097,8 @@ Unlike sharding (which distributes data across separate database instances), par
         examples: [{"title": "PostgreSQL Range Partitioning", "text": "CREATE TABLE events (id SERIAL, created_at DATE, data JSONB) PARTITION BY RANGE (created_at); then create monthly partitions."}, {"title": "Partition Pruning", "text": "SELECT * FROM events WHERE created_at BETWEEN '2024-01-01' AND '2024-01-31' only scans the January 2024 partition, skipping all others."}],
         useCases: ["Time-series data (partition by month/year)", "Large tables where queries filter on the partition key", "Efficient data archival (drop old partitions)", "Improving maintenance operations (vacuum per partition)"],
         tradeoffs: { pros: ["Transparent to queries (looks like one table)", "Partition pruning dramatically speeds targeted queries", "Easy archival (drop partition instead of DELETE)"], cons: ["Queries without partition key filter scan all partitions", "Unique constraints must include the partition key", "Management complexity with many partitions"] },
-        related: ["sharding", "time-series-data", "horizontal-scaling"]
+        related: ["sharding", "time-series-data", "horizontal-scaling"],
+        source: { title: "PostgreSQL documentation: Table partitioning", url: "https://www.postgresql.org/docs/current/ddl-partitioning.html" }
     },
     {
         id: "read-replica",
@@ -2124,10 +2133,11 @@ Unlike sharding (which distributes data across separate database instances), par
 
 Read replicas are one of the simplest scaling techniques for read-heavy workloads. Most applications read far more than they write, making read replicas an effective way to scale without the complexity of sharding.`,
         analogy: `Read replicas are like making photocopies of a reference book. There is one original (primary) where updates are made. Multiple copies (replicas) are distributed for people to read simultaneously. The copies might be slightly behind the original (replication lag), but most readers do not need the very latest version.`,
-        examples: [{"title": "AWS RDS Read Replica", "text": "AWS RDS lets you create up to 5 read replicas of a PostgreSQL or MySQL instance. Your application routes SELECT queries to replicas and writes to the primary."}, {"title": "Rails replica routing", "text": "Rails 6+ has built-in support for automatic read/write splitting, routing reads to replicas and writes to the primary using database resolver middleware."}],
+        examples: [{"title": "AWS RDS Read Replica", "text": "AWS RDS lets you create up to 15 read replicas of a PostgreSQL or MySQL instance. Your application routes SELECT queries to replicas and writes to the primary."}, {"title": "Rails replica routing", "text": "Rails 6+ has built-in support for automatic read/write splitting, routing reads to replicas and writes to the primary using database resolver middleware."}],
         useCases: ["Scaling read-heavy web applications", "Offloading reporting and analytics queries", "Geographic read distribution (replicas in different regions)", "Reducing load on the primary database"],
         tradeoffs: { pros: ["Simple to set up and manage", "Dramatically increases read capacity", "Provides data redundancy"], cons: ["Replication lag means replicas may have stale data", "Does not help with write scaling", "Application must handle read/write routing"] },
-        related: ["replication", "load-balancing", "horizontal-scaling", "connection-pooling"]
+        related: ["replication", "load-balancing", "horizontal-scaling", "connection-pooling"],
+        source: { title: "Amazon RDS: Working with DB instance read replicas", url: "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html" }
     },
     {
         id: "connection-pooling",
@@ -2171,7 +2181,8 @@ Database connections are resource-intensive -- each consumes memory on the datab
         examples: [{"title": "PgBouncer", "text": "PgBouncer sits between applications and PostgreSQL, maintaining a pool of connections. It can serve 10,000 application connections through just 100 database connections."}, {"title": "HikariCP", "text": "HikariCP is a fast JDBC connection pool for Java applications, managing database connections with minimal overhead and configurable pool sizes."}],
         useCases: ["Web applications with many concurrent users", "Serverless functions needing database access", "Microservices with many instances connecting to one database", "Reducing database connection overhead"],
         tradeoffs: { pros: ["Dramatic reduction in connection overhead", "Better use of database server resources", "Lower latency (no connection setup per request)"], cons: ["Pool exhaustion under high load causes queuing", "Long-running queries can starve the pool", "Connection state leaks if connections are not properly reset"] },
-        related: ["load-balancing", "vertical-scaling", "prepared-statement", "cursor"]
+        related: ["load-balancing", "vertical-scaling", "prepared-statement", "cursor"],
+        source: { title: "Wikipedia: Connection pool", url: "https://en.wikipedia.org/wiki/Connection_pool" }
     },
     {
         id: "caching-layer",
@@ -2204,10 +2215,11 @@ Database connections are resource-intensive -- each consumes memory on the datab
 
 Common caching strategies include cache-aside (application manages cache), write-through (writes go to both cache and DB), and write-behind (writes go to cache first, DB later). The key challenge is cache invalidation -- keeping the cache in sync with the database.`,
         analogy: `A caching layer is like keeping frequently used phone numbers on speed dial instead of looking them up in the phone book every time. Speed dial (cache) is instant; the phone book (database) is slower but has every number. You update speed dial when numbers change.`,
-        examples: [{"title": "Redis Cache-Aside", "text": "Check Redis for user profile. If hit, return immediately. If miss, query PostgreSQL, store result in Redis with a TTL (e.g., 5 minutes), and return."}, {"title": "CDN as Cache", "text": "CloudFlare or CloudFront caches API responses at edge locations worldwide, serving cached responses in milliseconds without hitting the origin server."}],
+        examples: [{"title": "Redis Cache-Aside", "text": "Check Redis for user profile. If hit, return immediately. If miss, query PostgreSQL, store result in Redis with a TTL (e.g., 5 minutes), and return."}, {"title": "CDN as Cache", "text": "Cloudflare and CloudFront can cache API responses at edge locations worldwide, serving cached responses in milliseconds without hitting the origin server. Cloudflare does not cache JSON by default, so you must turn that on."}],
         useCases: ["Reducing database load for frequently read data", "Session storage for web applications", "API response caching", "Computed value caching (expensive calculations)"],
         tradeoffs: { pros: ["Orders of magnitude faster than database queries", "Reduces load on the database", "Can serve as a buffer during traffic spikes"], cons: ["Cache invalidation is notoriously difficult", "Stale data risk if invalidation is not handled", "Additional infrastructure to manage"] },
-        related: ["buffer-pool", "materialized-view", "read-replica", "connection-pooling"]
+        related: ["buffer-pool", "materialized-view", "read-replica", "connection-pooling"],
+        source: { title: "AWS: Caching overview", url: "https://aws.amazon.com/caching/" }
     },
     {
         id: "load-balancing",
@@ -2258,7 +2270,8 @@ Load balancing is essential for high availability and horizontal scaling. It all
         examples: [{"title": "NGINX Reverse Proxy", "text": "NGINX can load-balance HTTP requests across multiple backend servers using upstream blocks with round-robin, least_conn, or ip_hash algorithms."}, {"title": "AWS ALB", "text": "AWS Application Load Balancer distributes traffic across EC2 instances in multiple availability zones, with health checks and automatic failover."}],
         useCases: ["Distributing web traffic across server fleet", "Enabling zero-downtime deployments (rolling updates)", "Providing high availability through health checks", "SSL termination at the load balancer"],
         tradeoffs: { pros: ["Increases capacity through parallelism", "Enables high availability and failover", "Transparent to clients"], cons: ["Adds a network hop (latency)", "Load balancer itself can be a single point of failure", "Sticky sessions complicate stateful applications"] },
-        related: ["horizontal-scaling", "read-replica", "connection-pooling", "health-check"]
+        related: ["horizontal-scaling", "read-replica", "connection-pooling", "health-check"],
+        source: { title: "Wikipedia: Load balancing (computing)", url: "https://en.wikipedia.org/wiki/Load_balancing_(computing)" }
     },
     {
         id: "replication",
@@ -2298,10 +2311,11 @@ Load balancing is essential for high availability and horizontal scaling. It all
 
 Replication serves three purposes: high availability (if one server fails, others have the data), read scaling (distribute read queries across replicas), and geographic distribution (place replicas near users for lower latency).`,
         analogy: `Replication is like keeping identical backup copies of important documents in different safes around a building. If one safe is destroyed, the documents survive in the others. Having multiple copies also means different people can read them simultaneously without waiting.`,
-        examples: [{"title": "PostgreSQL Streaming Replication", "text": "PostgreSQL streams WAL records to replicas in real-time. Replicas apply the WAL to maintain a near-identical copy of the primary."}, {"title": "MySQL Group Replication", "text": "MySQL Group Replication uses a consensus protocol for multi-primary replication, where any node can accept writes."}],
-        useCases: ["High availability and disaster recovery", "Read scaling via read replicas", "Geographic data distribution", "Zero-downtime upgrades"],
+        examples: [{"title": "PostgreSQL Streaming Replication", "text": "PostgreSQL streams WAL records to replicas in real-time. Replicas apply the WAL to maintain a near-identical copy of the primary."}, {"title": "MySQL Group Replication", "text": "MySQL Group Replication uses a consensus protocol to keep servers in agreement. By default one primary accepts writes. An optional multi-primary mode lets every server accept them."}],
+        useCases: ["High availability and disaster recovery", "Read scaling via read replicas", "Geographic data distribution", "Upgrades with only seconds of downtime"],
         tradeoffs: { pros: ["High availability -- data survives node failures", "Read scaling through multiple replicas", "Geographic distribution reduces latency"], cons: ["Replication lag in async mode (stale reads)", "Sync replication reduces write performance", "Conflict resolution needed in multi-primary setups"] },
-        related: ["read-replica", "failover", "wal", "eventual-consistency"]
+        related: ["read-replica", "failover", "wal", "eventual-consistency"],
+        source: { title: "PostgreSQL documentation: Log-shipping standby servers", url: "https://www.postgresql.org/docs/current/warm-standby.html" }
     },
     {
         id: "failover",
@@ -2340,14 +2354,15 @@ Replication serves three purposes: high availability (if one server fails, other
 Automatic failover is critical for high availability. Without it, a primary server failure requires manual intervention, potentially leading to extended downtime. Modern systems aim for failover times measured in seconds.`,
         analogy: `Failover is like an understudy in theater. The understudy knows all the lines and is ready to step in at any moment. When the lead actor cannot perform, the understudy takes over seamlessly, and the audience (clients) barely notices the switch.`,
         examples: [{"title": "Patroni", "text": "Patroni manages PostgreSQL high availability, using etcd or ZooKeeper for leader election. When the primary fails, Patroni automatically promotes a replica."}, {"title": "AWS RDS Multi-AZ", "text": "RDS Multi-AZ maintains a synchronous standby in a different availability zone. Failover to the standby takes about 60-120 seconds."}],
-        useCases: ["Database high availability", "Zero-downtime maintenance", "Disaster recovery", "Service level agreement (SLA) compliance"],
+        useCases: ["Database high availability", "Shorter outages during planned maintenance", "Disaster recovery", "Service level agreement (SLA) compliance"],
         tradeoffs: { pros: ["Minimizes downtime during failures", "Can be fully automatic", "Essential for production systems"], cons: ["Split-brain risk if both nodes think they are primary", "Brief downtime during failover (seconds to minutes)", "Standby resources are mostly idle during normal operation"] },
-        related: ["replication", "leader-election", "health-check", "point-in-time-recovery"]
+        related: ["replication", "leader-election", "health-check", "point-in-time-recovery"],
+        source: { title: "Wikipedia: Failover", url: "https://en.wikipedia.org/wiki/Failover" }
     },
     {
         id: "point-in-time-recovery",
         term: "Point-in-Time Recovery",
-        tagline: "Restoring database to any past moment",
+        tagline: "Restoring a database to a chosen past moment",
         category: "reliability",
         svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
 <style>
@@ -2369,14 +2384,15 @@ Automatic failover is critical for high availability. Without it, a primary serv
 <text x="90" y="75" font-size="5" fill="var(--diagram-ink)" opacity="0.5" font-family="sans-serif">moment</text>
 <text x="60" y="105" text-anchor="middle" font-size="6" fill="var(--diagram-ink)" opacity="0.5" font-family="sans-serif">time travel for data</text>
 </svg>`,
-        definition: `Point-in-Time Recovery (PITR) allows you to restore a database to its exact state at any specific moment in the past. It works by combining a base backup with write-ahead log (WAL) replay. You restore the base backup, then replay WAL records up to the target timestamp.
+        definition: `Point-in-Time Recovery (PITR) allows you to restore a database to its exact state at a chosen moment, as far back as your saved backups and logs reach. It works by combining a base backup with write-ahead log (WAL) replay. You restore the base backup, then replay WAL records up to the target timestamp.
 
 PITR is invaluable for recovering from accidental data deletion, corruption, or bad deployments. Instead of restoring to the last backup (potentially losing hours of data), you can restore to the moment just before the problem occurred.`,
         analogy: `PITR is like having a DVR for your database. A base backup is like a saved recording position, and the WAL is like the continuous recording. You can fast-forward from the saved position to any exact moment you choose, seeing exactly what the database looked like at that time.`,
-        examples: [{"title": "PostgreSQL PITR", "text": "recovery_target_time = '2024-06-15 14:30:00' in recovery.conf tells PostgreSQL to replay WAL records until exactly 2:30 PM on June 15th."}, {"title": "AWS RDS PITR", "text": "RDS supports PITR with 5-minute granularity. You can restore to any point within the backup retention period with a few clicks."}],
+        examples: [{"title": "PostgreSQL PITR", "text": "recovery_target_time = '2024-06-15 14:30:00' in postgresql.conf, plus an empty recovery.signal file, tells PostgreSQL to replay WAL records up to 2:30 PM on June 15. Versions before 12 used recovery.conf."}, {"title": "AWS RDS PITR", "text": "RDS uploads transaction logs every five minutes. You can restore to any point in time within the backup retention period."}],
         useCases: ["Recovering from accidental DELETE or DROP TABLE", "Rolling back a bad migration or deployment", "Forensic analysis of database state at a specific time", "Disaster recovery to minimize data loss"],
         tradeoffs: { pros: ["Recover to any moment, not just backup times", "Minimizes data loss from accidents", "Standard feature in major databases"], cons: ["Requires continuous WAL archiving", "Recovery can take time (base backup + WAL replay)", "Storage costs for WAL archives"] },
-        related: ["wal", "backup-strategy", "write-ahead-logging", "replication"]
+        related: ["wal", "backup-strategy", "replication"],
+        source: { title: "PostgreSQL documentation: Continuous archiving and point-in-time recovery", url: "https://www.postgresql.org/docs/current/continuous-archiving.html" }
     },
     {
         id: "backup-strategy",
@@ -2407,10 +2423,11 @@ PITR is invaluable for recovering from accidental data deletion, corruption, or 
 
 A backup strategy is not just about creating backups -- it must include regular restoration testing. A backup that has never been tested is a wish, not a strategy.`,
         analogy: `A backup strategy is like a fire escape plan for a building. You need multiple exits (backup copies), regular drills (restoration tests), and off-site meeting points (remote storage). Having fire extinguishers but never testing them is like having backups you have never tried to restore.`,
-        examples: [{"title": "pg_dump + WAL", "text": "A typical PostgreSQL strategy: weekly pg_dump (full backup), continuous WAL archiving to S3, and monthly restoration test on a staging server."}, {"title": "3-2-1 Rule", "text": "Keep 3 copies: local database, nightly backup to local NAS, and daily backup to cloud storage. Test restoration monthly."}],
+        examples: [{"title": "pg_basebackup + WAL", "text": "A typical PostgreSQL strategy: weekly pg_basebackup (full backup), continuous WAL archiving to S3, and monthly restoration test on a staging server. A pg_dump file cannot be combined with WAL replay."}, {"title": "3-2-1 Rule", "text": "Keep 3 copies: local database, nightly backup to local NAS, and daily backup to cloud storage. Test restoration monthly."}],
         useCases: ["Disaster recovery planning", "Compliance with data retention requirements", "Protection against ransomware and data corruption", "Database migration and cloning"],
-        tradeoffs: { pros: ["Protection against data loss", "Enables point-in-time recovery", "Required for regulatory compliance"], cons: ["Storage costs for backup data", "Backup window can impact production performance", "Restoration testing requires dedicated effort"] },
-        related: ["point-in-time-recovery", "replication", "wal", "checksums"]
+        tradeoffs: { pros: ["Protection against data loss", "Enables point-in-time recovery", "Required by some regulations, such as HIPAA"], cons: ["Storage costs for backup data", "Backup window can impact production performance", "Restoration testing requires dedicated effort"] },
+        related: ["point-in-time-recovery", "replication", "wal", "checksums"],
+        source: { title: "Wikipedia: Backup", url: "https://en.wikipedia.org/wiki/Backup" }
     },
     {
         id: "checksums",
@@ -2443,12 +2460,13 @@ A backup strategy is not just about creating backups -- it must include regular 
 </svg>`,
         definition: `Checksums are fixed-size hash values computed from data blocks to detect corruption. When data is written, a checksum is calculated and stored alongside it. When the data is read back, the checksum is recalculated and compared to the stored value. If they do not match, corruption has occurred.
 
-Database checksums catch silent data corruption caused by disk failures, firmware bugs, or memory errors. Without checksums, corrupted data can go undetected and silently propagate through backups and replicas.`,
+Database checksums catch silent data corruption caused by disk failures or other faults in the storage system. Without checksums, corrupted data can go undetected and silently propagate through backups and replicas.`,
         analogy: `Checksums are like a check digit on a credit card number. By running a mathematical formula on the digits, you can instantly detect if any digit was typed incorrectly. The check digit does not reveal which digit is wrong, but it reliably detects that something is wrong.`,
-        examples: [{"title": "PostgreSQL Data Checksums", "text": "Enable with initdb --data-checksums. PostgreSQL then verifies the checksum of every page read from disk, catching silent corruption immediately."}, {"title": "ZFS Data Integrity", "text": "ZFS checksums every block of data and metadata, automatically repairing corrupted blocks from redundant copies."}],
+        examples: [{"title": "PostgreSQL Data Checksums", "text": "New databases have checksums on by default since version 18. PostgreSQL verifies the checksum of each data page when it reads the page from disk."}, {"title": "ZFS Data Integrity", "text": "ZFS checksums every block of data and metadata, automatically repairing corrupted blocks from redundant copies."}],
         useCases: ["Detecting silent data corruption on disk", "Validating backup integrity", "Network data transmission verification", "File integrity monitoring"],
-        tradeoffs: { pros: ["Detects corruption that would otherwise go unnoticed", "Negligible computational overhead", "Essential for data integrity guarantees"], cons: ["Cannot repair corruption (only detect it)", "Small CPU overhead for checksum computation", "Must be enabled at database creation (PostgreSQL)"] },
-        related: ["backup-strategy", "page", "replication", "wal"]
+        tradeoffs: { pros: ["Detects corruption that would otherwise go unnoticed", "Negligible computational overhead", "Essential for data integrity guarantees"], cons: ["Cannot repair corruption (only detect it)", "Small CPU overhead for checksum computation", "Adding them to an existing PostgreSQL database requires a shutdown"] },
+        related: ["backup-strategy", "page", "replication", "wal"],
+        source: { title: "PostgreSQL documentation: Data checksums", url: "https://www.postgresql.org/docs/current/checksums.html" }
     },
     {
         id: "circuit-breaker",
@@ -2486,11 +2504,12 @@ Database checksums catch silent data corruption caused by disk failures, firmwar
         definition: `A circuit breaker is a design pattern that prevents an application from repeatedly calling a failing downstream service. When failures exceed a threshold, the circuit 'opens' and immediately returns errors without attempting the call. After a timeout, it enters a 'half-open' state, allowing a test request through. If that succeeds, the circuit closes; if not, it opens again.
 
 Circuit breakers prevent cascading failures where a slow or failing service causes its callers to also fail (by exhausting connections, threads, or timeouts). They allow the failing service time to recover while providing fast failure to clients.`,
-        analogy: `A circuit breaker works exactly like an electrical circuit breaker in your home. When too much current flows (too many errors), the breaker trips and cuts the circuit (stops making calls). You have to wait and then manually try resetting it (half-open state). This prevents the wiring from catching fire (cascading failure).`,
-        examples: [{"title": "Netflix Hystrix", "text": "Netflix Hystrix was a pioneering circuit breaker library that protected Netflix's microservices from cascading failures when dependent services became slow or unavailable."}, {"title": "Resilience4j", "text": "Resilience4j provides a lightweight circuit breaker for Java applications with configurable failure thresholds, wait durations, and ring buffer sizes."}],
+        analogy: `A circuit breaker works much like an electrical circuit breaker in your home. When too much current flows (too many errors), the breaker trips and cuts the circuit (stops making calls). You reset a home breaker by hand, but a software breaker waits and then tests the service itself (half-open state). This prevents the wiring from catching fire (cascading failure).`,
+        examples: [{"title": "Netflix Hystrix", "text": "Netflix Hystrix was a pioneering circuit breaker library that protected Netflix's microservices from cascading failures when dependent services became slow or unavailable. It is now in maintenance mode, and Netflix points new projects to alternatives such as Resilience4j."}, {"title": "Resilience4j", "text": "Resilience4j provides a lightweight circuit breaker for Java applications with configurable failure thresholds, wait durations, and sliding window sizes."}],
         useCases: ["Microservice-to-microservice communication", "External API calls that may fail", "Database connection management under failure", "Preventing resource exhaustion from failing dependencies"],
         tradeoffs: { pros: ["Prevents cascading failures across services", "Gives failing services time to recover", "Provides fast failure instead of slow timeouts"], cons: ["Additional complexity in error handling", "Must be tuned (thresholds, timeouts) for each service", "Can mask underlying problems if not monitored"] },
-        related: ["health-check", "connection-pooling", "failover", "idempotency"]
+        related: ["health-check", "connection-pooling", "failover", "idempotency"],
+        source: { title: "Martin Fowler: Circuit breaker", url: "https://martinfowler.com/bliki/CircuitBreaker.html" }
     },
     {
         id: "health-check",
@@ -2519,7 +2538,8 @@ Health checks range from simple (is the process running?) to deep (can the servi
         examples: [{"title": "Kubernetes Probes", "text": "Kubernetes has liveness probes (restart if unhealthy), readiness probes (stop sending traffic if not ready), and startup probes (allow slow startups)."}, {"title": "HTTP Health Endpoint", "text": "GET /health returns 200 OK with {status: 'healthy', db: 'connected', cache: 'connected'} or 503 if any dependency is down."}],
         useCases: ["Load balancer routing decisions", "Kubernetes pod lifecycle management", "Alerting and monitoring systems", "Service discovery and registration"],
         tradeoffs: { pros: ["Enables automatic traffic routing around failures", "Early detection of service problems", "Foundation for self-healing systems"], cons: ["Deep health checks can be expensive", "False positives cause unnecessary restarts", "Health check traffic adds load"] },
-        related: ["load-balancing", "failover", "circuit-breaker", "gossip-protocol"]
+        related: ["load-balancing", "failover", "circuit-breaker", "gossip-protocol"],
+        source: { title: "Microsoft Learn: Health endpoint monitoring pattern", url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring" }
     },
     {
         id: "idempotency",
@@ -2559,9 +2579,10 @@ Health checks range from simple (is the process running?) to deep (can the servi
 
 Idempotency is crucial in distributed systems where network failures make it impossible to know if a request succeeded. With idempotent operations, the client can safely retry without fear of unintended side effects.`,
         analogy: `Idempotency is like an elevator button. No matter how many times you press the button for the 5th floor, the elevator goes to the 5th floor exactly once. Pressing it three times does not send you to the 15th floor. The result is the same whether you press once or a hundred times.`,
-        examples: [{"title": "Idempotency Key", "text": "Stripe uses idempotency keys: POST /charges with Idempotency-Key: abc123. If retried with the same key, Stripe returns the original result without charging again."}, {"title": "PUT vs POST", "text": "HTTP PUT is idempotent by design: PUT /users/42 with the same body always produces the same result. POST /users is not -- each call may create a new user."}],
+        examples: [{"title": "Idempotency Key", "text": "Stripe uses idempotency keys: POST /charges with Idempotency-Key: abc123. If retried with the same key, Stripe returns the original result without charging again. Stripe can remove a key after 24 hours, and a later retry counts as a new request."}, {"title": "PUT vs POST", "text": "HTTP PUT is idempotent by design: PUT /users/42 with the same body always produces the same result. POST /users is not -- each call may create a new user."}],
         useCases: ["Payment processing (prevent double charges)", "API design for safe retries", "Message queue consumers (handle redelivery)", "Database upserts (INSERT ON CONFLICT)"],
         tradeoffs: { pros: ["Safe to retry operations after failures", "Simplifies error handling in distributed systems", "Prevents duplicate side effects"], cons: ["Requires tracking previous requests (idempotency keys)", "Additional storage for deduplication records", "Must be designed into the system from the start"] },
-        related: ["circuit-breaker", "optimistic-concurrency", "prepared-statement"]
+        related: ["circuit-breaker", "optimistic-concurrency"],
+        source: { title: "MDN: Idempotent", url: "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent" }
     },
 ];
