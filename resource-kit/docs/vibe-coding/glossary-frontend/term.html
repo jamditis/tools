@@ -303,7 +303,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const a = document.createElement('a');
         a.href = term.source.url;
         a.target = '_blank';
-        a.rel = 'noopener';
+        a.rel = 'noopener noreferrer';
         a.className = 'glossary-source';
         a.textContent = `Source: ${term.source.title}`;
         sourceEl.appendChild(a);

@@ -125,7 +125,7 @@ function generateTermContent(data) {
         <h4 class="text-xs text-gray-500 font-mono tracking-widest mb-2">DEFINITION</h4>
         <p class="text-gray-300 leading-relaxed">${escapeHtml(data.full)}</p>
         ${data.source
-          ? `<a href="${data.source.url}" target="_blank" rel="noopener" class="glossary-source">Source: ${escapeHtml(data.source.title)}</a>`
+          ? `<a href="${data.source.url}" target="_blank" rel="noopener noreferrer" class="glossary-source">Source: ${escapeHtml(data.source.title)}</a>`
           : '<span class="glossary-source">No source found</span>'}
       </div>
 

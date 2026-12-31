@@ -16,28 +16,28 @@ Source: [Python.org: What is Python? Executive summary](https://www.python.org/d
 ### JavaScript
 **In brief:** The language that makes web pages interactive
 
-The programming language that runs in web browsers. When you see an interactive chart, a map you can click on, or a form that validates your input—that's JavaScript. It's how you add behavior to web pages.
+A programming language that runs in web browsers and also on servers. Interactive charts and clickable maps usually rely on it, and developers use it to add custom checks to forms. It's how you add behavior to web pages.
 
 Source: [MDN: What is JavaScript?](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/What_is_JavaScript)
 
 ### R
 **In brief:** A language built for statistics
 
-A programming language created by statisticians, for statisticians. It's excellent when you need to run statistical tests, create publication-quality charts, or do academic-style data analysis. Popular in research and data journalism.
+A programming language created by statisticians for statistical work and graphics. It's excellent when you need to run statistical tests, create publication-quality charts, or do academic-style data analysis. Popular in research and data journalism.
 
 Source: [The R Project: What is R?](https://www.r-project.org/about.html)
 
 ### SQL
 **In brief:** The language for talking to databases
 
-Stands for 'Structured Query Language.' It's how you ask questions of databases, such as 'show me all donations of more than $1000.' SELECT * FROM users WHERE age > 21 gets all users older than 21. Most relational databases use SQL, with small differences between them. Some other databases, such as MongoDB, have their own query language.
+Stands for 'Structured Query Language.' It's how you ask questions of databases, such as 'show me all donations of more than $1000.' SELECT * FROM users WHERE age > 21 gets all users older than 21. Most relational databases use SQL, with some differences between them. Some other databases, such as MongoDB, have their own query language.
 
 Source: [Wikipedia: SQL](https://en.wikipedia.org/wiki/SQL)
 
 ### Bash
 **In brief:** Commands you type in the terminal
 
-The language of the command line (that black window with text). Bash commands let you rename hundreds of files at once, move things around, or chain tools together. Most Linux systems include it. Macs include it too, but new Mac accounts have used a similar shell called zsh by default since macOS 10.15. Windows uses PowerShell, and the concept is similar.
+A language for the command line (that black window with text). Bash commands let you rename hundreds of files at once, move things around, or chain tools together. Most Linux systems include it. Macs include it too, but new Mac accounts have used a similar shell called zsh by default since macOS 10.15. Windows uses PowerShell, and the concept is similar.
 
 Source: [GNU: Bash reference manual](https://www.gnu.org/software/bash/manual/bash.html)
 
@@ -48,14 +48,14 @@ Source: [GNU: Bash reference manual](https://www.gnu.org/software/bash/manual/ba
 ### pandas
 **In brief:** Python's spreadsheet superpower
 
-A Python library that lets you work with data like you would in Excel, but with code. You can load CSVs, filter rows, merge files, calculate totals—anything you'd do in a spreadsheet, but automated and repeatable.
+A Python library that lets you work with data like you would in Excel, but with code. You can load CSVs, filter rows, merge files, calculate totals—many of the things you'd do in a spreadsheet, but automated and repeatable.
 
 Source: [pandas: Comparison with spreadsheets](https://pandas.pydata.org/docs/getting_started/comparison/comparison_with_spreadsheets.html)
 
 ### BeautifulSoup
 **In brief:** A tool for extracting data from web pages
 
-A Python library that reads HTML (web page code) and lets you pull out specific pieces—like all the links, or a table of data, or specific text. It can handle messy, imperfect HTML. The name comes from a poem in 'Alice's Adventures in Wonderland' and refers to 'tag soup,' a term for badly structured HTML.
+A Python library that reads HTML (web page code) and lets you pull out specific pieces—like all the links, or a table of data, or specific text. It can handle messy, imperfect HTML. The name comes from a song in 'Alice's Adventures in Wonderland' and refers to 'tag soup,' a term for badly structured HTML.
 
 Source: [Beautiful Soup documentation](https://www.crummy.com/software/BeautifulSoup/bs4/doc/)
 
@@ -69,7 +69,7 @@ Source: [Playwright: Getting started with the library](https://playwright.dev/py
 ### D3.js
 **In brief:** Professional-grade data visualization
 
-A JavaScript library for creating custom, interactive visualizations. It gives you complete control over every pixel, which means it's powerful but has a steeper learning curve. Its makers recommend it for custom graphics at news organizations such as The New York Times and The Pudding.
+A JavaScript library for creating custom, interactive visualizations. It gives you detailed control over the design, which means it's powerful but has a steeper learning curve. Its makers recommend it for custom graphics at news organizations such as The New York Times and The Pudding.
 
 Source: [D3: What is D3?](https://d3js.org/what-is-d3)
 
@@ -99,16 +99,16 @@ A term coined by Andrej Karpathy in February 2025 for a way of programming: you 
 Source: [Simon Willison: Not all AI-assisted programming is vibe coding](https://simonwillison.net/2025/Mar/19/vibe-coding/)
 
 ### LLM
-**In brief:** AI that understands and generates text
+**In brief:** AI that processes and generates text
 
-Stands for 'Large Language Model.' These are AI systems (like Claude, ChatGPT, and Gemini) trained on massive amounts of text. They can understand questions, write code, explain concepts, and have conversations. The 'large' refers to billions of parameters.
+Stands for 'Large Language Model.' These are AI models trained on massive amounts of text. Chatbots such as Claude, ChatGPT, and Gemini run on them. They can answer questions, write code, explain concepts, and have conversations. 'Large' refers to the number of parameters, often in the billions, but there is no fixed minimum.
 
 Source: [Wikipedia: Large language model](https://en.wikipedia.org/wiki/Large_language_model)
 
 ### API
 **In brief:** A way for programs to talk to each other
 
-Stands for 'Application Programming Interface.' It's a defined set of requests and responses that let programs communicate. It's like a menu at a restaurant: it tells you what you can ask for and how to ask for it. When you want data from X (formerly Twitter), a weather service, or a stock price service, you ask its API. Some APIs are free, and others, including the X API, charge for use.
+Stands for 'Application Programming Interface.' It's a set of features and rules that lets programs communicate. It's like a menu at a restaurant: it tells you what you can ask for and how to ask for it. When you want data from X (formerly Twitter), a weather service, or a stock price service, you ask its API. Some APIs are free, and others, including the X API, charge for use.
 
 Source: [MDN: API](https://developer.mozilla.org/en-US/docs/Glossary/API)
 
@@ -154,7 +154,7 @@ Source: [Wikipedia: Iterative and incremental development](https://en.wikipedia.
 ### CSV
 **In brief:** A simple spreadsheet format
 
-Stands for 'Comma-Separated Values.' It's the simplest way to store tabular data—just text with commas between columns and line breaks between rows. Every spreadsheet program can open CSVs, and they're easy for code to read.
+Stands for 'Comma-Separated Values.' It's a simple way to store tabular data—just text with commas between columns and line breaks between rows. Almost all spreadsheet programs can open CSVs, and they're easy for code to read.
 
 Source: [RFC 4180: Common format for CSV files](https://www.rfc-editor.org/rfc/rfc4180)
 
@@ -179,21 +179,21 @@ Source: [MDN: Command line crash course](https://developer.mozilla.org/en-US/doc
 ### CLI
 **In brief:** Programs you run by typing commands
 
-Stands for 'Command Line Interface.' It's any program you interact with by typing commands rather than clicking. The opposite of a GUI (Graphical User Interface). Git and npm are CLIs. Claude Code has a CLI, and it also runs in code editors, a desktop app, and the browser.
+Stands for 'Command Line Interface.' It's any program you interact with by typing commands rather than clicking. The main alternative is a GUI (Graphical User Interface). Git, npm, and Claude Code all have CLIs. Claude Code also runs in code editors, a desktop app, and the browser.
 
 Source: [Wikipedia: Command-line interface](https://en.wikipedia.org/wiki/Command-line_interface)
 
 ### IDE
 **In brief:** A code editor with extra features
 
-Stands for 'Integrated Development Environment.' It's a code editor that includes helpful features like error highlighting, autocomplete, and debugging tools. VS Code, PyCharm, and RStudio are popular IDEs. VS Code is free. JetBrains sells IDEs, and some of them, such as WebStorm, are free for non-commercial use.
+Stands for 'Integrated Development Environment.' It's a code editor that includes helpful features like error highlighting, autocomplete, and debugging tools. PyCharm and RStudio are IDEs. VS Code is a code editor that many developers use as an IDE. VS Code is free. JetBrains sells IDEs, and some of them, such as WebStorm, are free for non-commercial use.
 
 Source: [MDN: IDE](https://developer.mozilla.org/en-US/docs/Glossary/IDE)
 
 ### VS Code
 **In brief:** A popular free code editor
 
-Visual Studio Code—a free code editor made by Microsoft. It's become the most popular editor for many languages because it's fast, customizable, and has thousands of extensions. Good for beginners and experts alike.
+Visual Studio Code—a free code editor made by Microsoft. You can customize it and add thousands of extensions. It was the most used development environment in Stack Overflow's 2025 developer survey. Good for beginners and experts alike.
 
 Source: [VS Code: Frequently asked questions](https://code.visualstudio.com/docs/supporting/faq)
 
@@ -214,7 +214,7 @@ Source: [Wikipedia: Deployment environment](https://en.wikipedia.org/wiki/Deploy
 ### Dependency
 **In brief:** Code your code needs to work
 
-A library or package that your code requires. If your script uses pandas, then pandas is a dependency. Managing dependencies (installing the right versions) is a common source of frustration for beginners.
+A library or package that your code requires. If your script uses pandas, then pandas is a dependency. Installing the right versions matters, because two projects may need different versions of the same package.
 
 Source: [The Twelve-Factor App: Dependencies](https://12factor.net/dependencies)
 
@@ -239,14 +239,14 @@ Source: [Wikipedia: Cron](https://en.wikipedia.org/wiki/Cron)
 ### Regex
 **In brief:** Pattern matching for text
 
-Short for 'Regular Expression.' A mini-language for describing text patterns—like 'find all phone numbers' or 'match any email address.' Looks cryptic (^[a-z]+@) but extremely powerful for finding and extracting specific text.
+Short for 'Regular Expression.' A mini-language for describing text patterns—like 'find all phone numbers' or 'find email addresses.' Looks cryptic (^[a-z]+@) but extremely powerful for finding and extracting specific text.
 
 Source: [Python documentation: Regular expression HOWTO](https://docs.python.org/3/howto/regex.html)
 
 ### Changelog
 **In brief:** A record of what changed and when
 
-A document that records what you modified, when, and why. Essential for remembering what you did, explaining it to others, and debugging when something breaks. Software projects usually list the notable changes in each version, with dates.
+A document that records what you modified, when, and sometimes why. Useful for remembering what you did, explaining it to others, and debugging when something breaks. Software projects usually list the notable changes in each version, with dates.
 
 Source: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
@@ -257,14 +257,14 @@ Source: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 ### Function
 **In brief:** A reusable block of code
 
-A named block of code that does a specific task. You define it once, then call it whenever you need that task done. Functions take inputs (arguments), do something, and often return an output. In JavaScript, 'function add(a, b) { return a + b }' defines a function, and 'add(2, 3)' calls it and returns 5.
+A block of code, usually with a name, that does a specific task. You define it once, then call it whenever you need that task done. Functions can take inputs (arguments), do something, and often return an output. In JavaScript, 'function add(a, b) { return a + b }' defines a function, and 'add(2, 3)' calls it and returns 5.
 
 Source: [MDN: Function](https://developer.mozilla.org/en-US/docs/Glossary/Function)
 
 ### Variable
 **In brief:** A named container for data
 
-A name that refers to a piece of data. Like labeling a box: 'total = 100' means 'total' now refers to the number 100. You can change what's in the box, use it in calculations, or pass it to functions. In JavaScript, use 'const' for names you won't reassign and 'let' for names you will.
+A name that refers to a piece of data. Like labeling a box: 'total = 100' means 'total' now refers to the number 100. You can usually change what's in the box, use it in calculations, or pass it to functions. In JavaScript, use 'const' for names you won't reassign and 'let' for names you will.
 
 Source: [MDN: Variable](https://developer.mozilla.org/en-US/docs/Glossary/Variable)
 
@@ -299,14 +299,14 @@ Source: [MDN: Making decisions in your code](https://developer.mozilla.org/en-US
 ### Syntax
 **In brief:** The grammar rules of a programming language
 
-The rules for how code must be written: where to put parentheses, how to end statements, what words mean what. JavaScript uses curly braces { } for blocks, and Python uses indentation. Leaving out a closing bracket or misspelling a keyword usually causes a syntax error, and the code won't run.
+The rules for how code must be written: where to put parentheses, how to end statements, which words are reserved. JavaScript uses curly braces { } for blocks, and Python uses indentation. Leaving out a closing bracket or misspelling a keyword usually causes a syntax error, and the code won't run.
 
 Source: [MDN: Syntax](https://developer.mozilla.org/en-US/docs/Glossary/Syntax)
 
 ### Runtime error
 **In brief:** An error that happens when code runs
 
-An error that occurs while your code is executing, not when it's first read. The syntax is correct, but something goes wrong during execution—like trying to divide by zero, or accessing a file that doesn't exist.
+An error that occurs while your code is executing, not when it's first read. The syntax is correct, but something goes wrong during execution—like dividing by zero in Python, or accessing a file that doesn't exist.
 
 Source: [Python tutorial: Errors and exceptions](https://docs.python.org/3/tutorial/errors.html)
 
@@ -317,35 +317,35 @@ Source: [Python tutorial: Errors and exceptions](https://docs.python.org/3/tutor
 ### Claude Code
 **In brief:** Anthropic's AI coding assistant that works in your project files
 
-A coding tool from Anthropic that runs in your terminal, in code editors, in a desktop app, and in the browser. Unlike a chat assistant, Claude Code can read your files, run commands, edit code, and manage projects autonomously. It's like having a senior developer pair-programming with you.
+A coding tool from Anthropic that runs in your terminal, in code editors, in a desktop app, and in the browser. It can read your project files, run commands, and edit code. Its permission settings control what it can do without asking you.
 
 Source: [Claude Code docs: Overview](https://code.claude.com/docs/en/overview)
 
 ### Hook
 **In brief:** Code that runs automatically at specific moments
 
-In Claude Code, hooks are shell commands, web requests, or AI prompts that run at specific points in a session—like when a tool is used, when a session starts, or when it ends. For example, a PreToolUse hook can validate changes before they're made, while a PostToolUse hook can run tests after code is edited.
+In Claude Code, hooks can be shell commands, web requests, or AI prompts that run at specific points in a session—like when a tool is used, when a session starts, or when it ends. For example, a PreToolUse hook can validate changes before they're made, while a PostToolUse hook can run tests after code is edited.
 
 Source: [Claude Code docs: Hooks reference](https://code.claude.com/docs/en/hooks)
 
 ### Skill
-**In brief:** A specialized prompt template for Claude Code
+**In brief:** Reusable instructions for Claude Code
 
-A markdown file that gives Claude Code specialized knowledge for specific tasks. Skills live in the .claude/skills folder and can be invoked with slash commands. They're like teaching Claude a new specialty—such as 'Amditis theme expert' or 'JSON validator'.
+A folder with a SKILL.md file that gives Claude Code instructions for a specific task. Skills often live in the .claude/skills folder. Claude can use one when it is relevant, or you can invoke it with a slash command. They're like teaching Claude a new specialty—such as 'Amditis theme expert' or 'JSON validator'.
 
 Source: [Claude Code docs: Skills](https://code.claude.com/docs/en/skills)
 
 ### MCP Server
 **In brief:** A program that gives Claude new tools
 
-Model Context Protocol servers extend Claude Code with custom tools. An MCP server might connect to your database, manage API calls, or provide specialized functions. A server can run as a separate process on your computer or as a remote service that Claude Code reaches over the internet.
+Model Context Protocol (MCP) is an open standard for connecting AI apps to other systems. MCP servers give Claude Code and other AI apps extra tools. An MCP server might connect to your database, manage API calls, or provide specialized functions. A server can run as a separate process on your computer or as a remote service that Claude Code reaches over the internet.
 
 Source: [Claude Code docs: MCP](https://code.claude.com/docs/en/mcp)
 
 ### Claude Memory (CLAUDE.md)
 **In brief:** A file that tells Claude about your project
 
-A markdown file in your project root that provides Claude Code with persistent context about your codebase—architecture, conventions, what to avoid, common commands. It's read at the start of every session so Claude remembers your project's specifics.
+A markdown file, usually in your project root, that provides Claude Code with persistent context about your codebase—architecture, conventions, what to avoid, common commands. It's read at the start of every session so Claude remembers your project's specifics.
 
 Source: [Claude Code docs: Memory](https://code.claude.com/docs/en/memory)
 
@@ -359,7 +359,7 @@ Source: [Claude Code docs: Skills](https://code.claude.com/docs/en/skills)
 ### Agent
 **In brief:** Claude operating autonomously on tasks
 
-When Claude Code works as an 'agent,' it autonomously plans, executes, and iterates on tasks with minimal human input. It can read files, run commands, make edits, and verify results on its own. You describe the goal; the agent figures out the steps.
+When Claude Code works as an 'agent,' it autonomously plans, executes, and iterates on tasks, and asks for approval when its permission settings require it. It can read files, run commands, make edits, and verify results on its own. You describe the goal; the agent figures out the steps.
 
 Source: [Claude Code docs: How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works)
 
@@ -373,7 +373,7 @@ Source: [Claude Code docs: Permission modes](https://code.claude.com/docs/en/per
 ### Session
 **In brief:** A single Claude Code conversation
 
-One continuous interaction with Claude Code. Sessions can be named (with /rename), resumed later (with --resume), and have their own history. Named sessions let you maintain context across multiple coding sessions on the same feature.
+A saved conversation with Claude Code, tied to a project folder. Sessions can be named (with /rename), resumed later (with --resume), and have their own history. Resuming a session lets you continue earlier work with its conversation history.
 
 Source: [Claude Code docs: Manage sessions](https://code.claude.com/docs/en/sessions)
 

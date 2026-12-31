@@ -19,28 +19,28 @@ const GLOSSARY = {
     term: "JavaScript",
     category: "Programming languages",
     short: "The language that makes web pages interactive",
-    full: "The programming language that runs in web browsers. When you see an interactive chart, a map you can click on, or a form that validates your input—that's JavaScript. It's how you add behavior to web pages.",
+    full: "A programming language that runs in web browsers and also on servers. Interactive charts and clickable maps usually rely on it, and developers use it to add custom checks to forms. It's how you add behavior to web pages.",
     source: { title: "MDN: What is JavaScript?", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/What_is_JavaScript" }
   },
   "r": {
     term: "R",
     category: "Programming languages",
     short: "A language built for statistics",
-    full: "A programming language created by statisticians, for statisticians. It's excellent when you need to run statistical tests, create publication-quality charts, or do academic-style data analysis. Popular in research and data journalism.",
+    full: "A programming language created by statisticians for statistical work and graphics. It's excellent when you need to run statistical tests, create publication-quality charts, or do academic-style data analysis. Popular in research and data journalism.",
     source: { title: "The R Project: What is R?", url: "https://www.r-project.org/about.html" }
   },
   "sql": {
     term: "SQL",
     category: "Programming languages",
     short: "The language for talking to databases",
-    full: "Stands for 'Structured Query Language.' It's how you ask questions of databases, such as 'show me all donations of more than $1000.' SELECT * FROM users WHERE age > 21 gets all users older than 21. Most relational databases use SQL, with small differences between them. Some other databases, such as MongoDB, have their own query language.",
+    full: "Stands for 'Structured Query Language.' It's how you ask questions of databases, such as 'show me all donations of more than $1000.' SELECT * FROM users WHERE age > 21 gets all users older than 21. Most relational databases use SQL, with some differences between them. Some other databases, such as MongoDB, have their own query language.",
     source: { title: "Wikipedia: SQL", url: "https://en.wikipedia.org/wiki/SQL" }
   },
   "bash": {
     term: "Bash",
     category: "Programming languages",
     short: "Commands you type in the terminal",
-    full: "The language of the command line (that black window with text). Bash commands let you rename hundreds of files at once, move things around, or chain tools together. Most Linux systems include it. Macs include it too, but new Mac accounts have used a similar shell called zsh by default since macOS 10.15. Windows uses PowerShell, and the concept is similar.",
+    full: "A language for the command line (that black window with text). Bash commands let you rename hundreds of files at once, move things around, or chain tools together. Most Linux systems include it. Macs include it too, but new Mac accounts have used a similar shell called zsh by default since macOS 10.15. Windows uses PowerShell, and the concept is similar.",
     source: { title: "GNU: Bash reference manual", url: "https://www.gnu.org/software/bash/manual/bash.html" }
   },
 
@@ -49,14 +49,14 @@ const GLOSSARY = {
     term: "pandas",
     category: "Tools and libraries",
     short: "Python's spreadsheet superpower",
-    full: "A Python library that lets you work with data like you would in Excel, but with code. You can load CSVs, filter rows, merge files, calculate totals—anything you'd do in a spreadsheet, but automated and repeatable.",
+    full: "A Python library that lets you work with data like you would in Excel, but with code. You can load CSVs, filter rows, merge files, calculate totals—many of the things you'd do in a spreadsheet, but automated and repeatable.",
     source: { title: "pandas: Comparison with spreadsheets", url: "https://pandas.pydata.org/docs/getting_started/comparison/comparison_with_spreadsheets.html" }
   },
   "beautifulsoup": {
     term: "BeautifulSoup",
     category: "Tools and libraries",
     short: "A tool for extracting data from web pages",
-    full: "A Python library that reads HTML (web page code) and lets you pull out specific pieces—like all the links, or a table of data, or specific text. It can handle messy, imperfect HTML. The name comes from a poem in 'Alice's Adventures in Wonderland' and refers to 'tag soup,' a term for badly structured HTML.",
+    full: "A Python library that reads HTML (web page code) and lets you pull out specific pieces—like all the links, or a table of data, or specific text. It can handle messy, imperfect HTML. The name comes from a song in 'Alice's Adventures in Wonderland' and refers to 'tag soup,' a term for badly structured HTML.",
     source: { title: "Beautiful Soup documentation", url: "https://www.crummy.com/software/BeautifulSoup/bs4/doc/" }
   },
   "playwright": {
@@ -70,7 +70,7 @@ const GLOSSARY = {
     term: "D3.js",
     category: "Tools and libraries",
     short: "Professional-grade data visualization",
-    full: "A JavaScript library for creating custom, interactive visualizations. It gives you complete control over every pixel, which means it's powerful but has a steeper learning curve. Its makers recommend it for custom graphics at news organizations such as The New York Times and The Pudding.",
+    full: "A JavaScript library for creating custom, interactive visualizations. It gives you detailed control over the design, which means it's powerful but has a steeper learning curve. Its makers recommend it for custom graphics at news organizations such as The New York Times and The Pudding.",
     source: { title: "D3: What is D3?", url: "https://d3js.org/what-is-d3" }
   },
   "ggplot2": {
@@ -99,15 +99,15 @@ const GLOSSARY = {
   "llm": {
     term: "LLM",
     category: "Core concepts",
-    short: "AI that understands and generates text",
-    full: "Stands for 'Large Language Model.' These are AI systems (like Claude, ChatGPT, and Gemini) trained on massive amounts of text. They can understand questions, write code, explain concepts, and have conversations. The 'large' refers to billions of parameters.",
+    short: "AI that processes and generates text",
+    full: "Stands for 'Large Language Model.' These are AI models trained on massive amounts of text. Chatbots such as Claude, ChatGPT, and Gemini run on them. They can answer questions, write code, explain concepts, and have conversations. 'Large' refers to the number of parameters, often in the billions, but there is no fixed minimum.",
     source: { title: "Wikipedia: Large language model", url: "https://en.wikipedia.org/wiki/Large_language_model" }
   },
   "api": {
     term: "API",
     category: "Core concepts",
     short: "A way for programs to talk to each other",
-    full: "Stands for 'Application Programming Interface.' It's a defined set of requests and responses that let programs communicate. It's like a menu at a restaurant: it tells you what you can ask for and how to ask for it. When you want data from X (formerly Twitter), a weather service, or a stock price service, you ask its API. Some APIs are free, and others, including the X API, charge for use.",
+    full: "Stands for 'Application Programming Interface.' It's a set of features and rules that lets programs communicate. It's like a menu at a restaurant: it tells you what you can ask for and how to ask for it. When you want data from X (formerly Twitter), a weather service, or a stock price service, you ask its API. Some APIs are free, and others, including the X API, charge for use.",
     source: { title: "MDN: API", url: "https://developer.mozilla.org/en-US/docs/Glossary/API" }
   },
   "prompt": {
@@ -151,7 +151,7 @@ const GLOSSARY = {
     term: "CSV",
     category: "Data formats",
     short: "A simple spreadsheet format",
-    full: "Stands for 'Comma-Separated Values.' It's the simplest way to store tabular data—just text with commas between columns and line breaks between rows. Every spreadsheet program can open CSVs, and they're easy for code to read.",
+    full: "Stands for 'Comma-Separated Values.' It's a simple way to store tabular data—just text with commas between columns and line breaks between rows. Almost all spreadsheet programs can open CSVs, and they're easy for code to read.",
     source: { title: "RFC 4180: Common format for CSV files", url: "https://www.rfc-editor.org/rfc/rfc4180" }
   },
   "json": {
@@ -174,21 +174,21 @@ const GLOSSARY = {
     term: "CLI",
     category: "Development environment",
     short: "Programs you run by typing commands",
-    full: "Stands for 'Command Line Interface.' It's any program you interact with by typing commands rather than clicking. The opposite of a GUI (Graphical User Interface). Git and npm are CLIs. Claude Code has a CLI, and it also runs in code editors, a desktop app, and the browser.",
+    full: "Stands for 'Command Line Interface.' It's any program you interact with by typing commands rather than clicking. The main alternative is a GUI (Graphical User Interface). Git, npm, and Claude Code all have CLIs. Claude Code also runs in code editors, a desktop app, and the browser.",
     source: { title: "Wikipedia: Command-line interface", url: "https://en.wikipedia.org/wiki/Command-line_interface" }
   },
   "ide": {
     term: "IDE",
     category: "Development environment",
     short: "A code editor with extra features",
-    full: "Stands for 'Integrated Development Environment.' It's a code editor that includes helpful features like error highlighting, autocomplete, and debugging tools. VS Code, PyCharm, and RStudio are popular IDEs. VS Code is free. JetBrains sells IDEs, and some of them, such as WebStorm, are free for non-commercial use.",
+    full: "Stands for 'Integrated Development Environment.' It's a code editor that includes helpful features like error highlighting, autocomplete, and debugging tools. PyCharm and RStudio are IDEs. VS Code is a code editor that many developers use as an IDE. VS Code is free. JetBrains sells IDEs, and some of them, such as WebStorm, are free for non-commercial use.",
     source: { title: "MDN: IDE", url: "https://developer.mozilla.org/en-US/docs/Glossary/IDE" }
   },
   "vs-code": {
     term: "VS Code",
     category: "Development environment",
     short: "A popular free code editor",
-    full: "Visual Studio Code—a free code editor made by Microsoft. It's become the most popular editor for many languages because it's fast, customizable, and has thousands of extensions. Good for beginners and experts alike.",
+    full: "Visual Studio Code—a free code editor made by Microsoft. You can customize it and add thousands of extensions. It was the most used development environment in Stack Overflow's 2025 developer survey. Good for beginners and experts alike.",
     source: { title: "VS Code: Frequently asked questions", url: "https://code.visualstudio.com/docs/supporting/faq" }
   },
   "git": {
@@ -209,7 +209,7 @@ const GLOSSARY = {
     term: "Dependency",
     category: "Development environment",
     short: "Code your code needs to work",
-    full: "A library or package that your code requires. If your script uses pandas, then pandas is a dependency. Managing dependencies (installing the right versions) is a common source of frustration for beginners.",
+    full: "A library or package that your code requires. If your script uses pandas, then pandas is a dependency. Installing the right versions matters, because two projects may need different versions of the same package.",
     source: { title: "The Twelve-Factor App: Dependencies", url: "https://12factor.net/dependencies" }
   },
 
@@ -232,14 +232,14 @@ const GLOSSARY = {
     term: "Regex",
     category: "Automation and workflows",
     short: "Pattern matching for text",
-    full: "Short for 'Regular Expression.' A mini-language for describing text patterns—like 'find all phone numbers' or 'match any email address.' Looks cryptic (^[a-z]+@) but extremely powerful for finding and extracting specific text.",
+    full: "Short for 'Regular Expression.' A mini-language for describing text patterns—like 'find all phone numbers' or 'find email addresses.' Looks cryptic (^[a-z]+@) but extremely powerful for finding and extracting specific text.",
     source: { title: "Python documentation: Regular expression HOWTO", url: "https://docs.python.org/3/howto/regex.html" }
   },
   "changelog": {
     term: "Changelog",
     category: "Automation and workflows",
     short: "A record of what changed and when",
-    full: "A document that records what you modified, when, and why. Essential for remembering what you did, explaining it to others, and debugging when something breaks. Software projects usually list the notable changes in each version, with dates.",
+    full: "A document that records what you modified, when, and sometimes why. Useful for remembering what you did, explaining it to others, and debugging when something breaks. Software projects usually list the notable changes in each version, with dates.",
     source: { title: "Keep a Changelog", url: "https://keepachangelog.com/en/1.1.0/" }
   },
 
@@ -248,14 +248,14 @@ const GLOSSARY = {
     term: "Function",
     category: "Programming fundamentals",
     short: "A reusable block of code",
-    full: "A named block of code that does a specific task. You define it once, then call it whenever you need that task done. Functions take inputs (arguments), do something, and often return an output. In JavaScript, 'function add(a, b) { return a + b }' defines a function, and 'add(2, 3)' calls it and returns 5.",
+    full: "A block of code, usually with a name, that does a specific task. You define it once, then call it whenever you need that task done. Functions can take inputs (arguments), do something, and often return an output. In JavaScript, 'function add(a, b) { return a + b }' defines a function, and 'add(2, 3)' calls it and returns 5.",
     source: { title: "MDN: Function", url: "https://developer.mozilla.org/en-US/docs/Glossary/Function" }
   },
   "variable": {
     term: "Variable",
     category: "Programming fundamentals",
     short: "A named container for data",
-    full: "A name that refers to a piece of data. Like labeling a box: 'total = 100' means 'total' now refers to the number 100. You can change what's in the box, use it in calculations, or pass it to functions. In JavaScript, use 'const' for names you won't reassign and 'let' for names you will.",
+    full: "A name that refers to a piece of data. Like labeling a box: 'total = 100' means 'total' now refers to the number 100. You can usually change what's in the box, use it in calculations, or pass it to functions. In JavaScript, use 'const' for names you won't reassign and 'let' for names you will.",
     source: { title: "MDN: Variable", url: "https://developer.mozilla.org/en-US/docs/Glossary/Variable" }
   },
   "string": {
@@ -290,14 +290,14 @@ const GLOSSARY = {
     term: "Syntax",
     category: "Programming fundamentals",
     short: "The grammar rules of a programming language",
-    full: "The rules for how code must be written: where to put parentheses, how to end statements, what words mean what. JavaScript uses curly braces { } for blocks, and Python uses indentation. Leaving out a closing bracket or misspelling a keyword usually causes a syntax error, and the code won't run.",
+    full: "The rules for how code must be written: where to put parentheses, how to end statements, which words are reserved. JavaScript uses curly braces { } for blocks, and Python uses indentation. Leaving out a closing bracket or misspelling a keyword usually causes a syntax error, and the code won't run.",
     source: { title: "MDN: Syntax", url: "https://developer.mozilla.org/en-US/docs/Glossary/Syntax" }
   },
   "runtime-error": {
     term: "Runtime error",
     category: "Programming fundamentals",
     short: "An error that happens when code runs",
-    full: "An error that occurs while your code is executing, not when it's first read. The syntax is correct, but something goes wrong during execution—like trying to divide by zero, or accessing a file that doesn't exist.",
+    full: "An error that occurs while your code is executing, not when it's first read. The syntax is correct, but something goes wrong during execution—like dividing by zero in Python, or accessing a file that doesn't exist.",
     source: { title: "Python tutorial: Errors and exceptions", url: "https://docs.python.org/3/tutorial/errors.html" }
   },
 
@@ -306,35 +306,35 @@ const GLOSSARY = {
     term: "Claude Code",
     category: "Claude Code",
     short: "Anthropic's AI coding assistant that works in your project files",
-    full: "A coding tool from Anthropic that runs in your terminal, in code editors, in a desktop app, and in the browser. Unlike a chat assistant, Claude Code can read your files, run commands, edit code, and manage projects autonomously. It's like having a senior developer pair-programming with you.",
+    full: "A coding tool from Anthropic that runs in your terminal, in code editors, in a desktop app, and in the browser. It can read your project files, run commands, and edit code. Its permission settings control what it can do without asking you.",
     source: { title: "Claude Code docs: Overview", url: "https://code.claude.com/docs/en/overview" }
   },
   "hook": {
     term: "Hook",
     category: "Claude Code",
     short: "Code that runs automatically at specific moments",
-    full: "In Claude Code, hooks are shell commands, web requests, or AI prompts that run at specific points in a session—like when a tool is used, when a session starts, or when it ends. For example, a PreToolUse hook can validate changes before they're made, while a PostToolUse hook can run tests after code is edited.",
+    full: "In Claude Code, hooks can be shell commands, web requests, or AI prompts that run at specific points in a session—like when a tool is used, when a session starts, or when it ends. For example, a PreToolUse hook can validate changes before they're made, while a PostToolUse hook can run tests after code is edited.",
     source: { title: "Claude Code docs: Hooks reference", url: "https://code.claude.com/docs/en/hooks" }
   },
   "skill": {
     term: "Skill",
     category: "Claude Code",
-    short: "A specialized prompt template for Claude Code",
-    full: "A markdown file that gives Claude Code specialized knowledge for specific tasks. Skills live in the .claude/skills folder and can be invoked with slash commands. They're like teaching Claude a new specialty—such as 'Amditis theme expert' or 'JSON validator'.",
+    short: "Reusable instructions for Claude Code",
+    full: "A folder with a SKILL.md file that gives Claude Code instructions for a specific task. Skills often live in the .claude/skills folder. Claude can use one when it is relevant, or you can invoke it with a slash command. They're like teaching Claude a new specialty—such as 'Amditis theme expert' or 'JSON validator'.",
     source: { title: "Claude Code docs: Skills", url: "https://code.claude.com/docs/en/skills" }
   },
   "mcp-server": {
     term: "MCP Server",
     category: "Claude Code",
     short: "A program that gives Claude new tools",
-    full: "Model Context Protocol servers extend Claude Code with custom tools. An MCP server might connect to your database, manage API calls, or provide specialized functions. A server can run as a separate process on your computer or as a remote service that Claude Code reaches over the internet.",
+    full: "Model Context Protocol (MCP) is an open standard for connecting AI apps to other systems. MCP servers give Claude Code and other AI apps extra tools. An MCP server might connect to your database, manage API calls, or provide specialized functions. A server can run as a separate process on your computer or as a remote service that Claude Code reaches over the internet.",
     source: { title: "Claude Code docs: MCP", url: "https://code.claude.com/docs/en/mcp" }
   },
   "claude-memory": {
     term: "Claude Memory (CLAUDE.md)",
     category: "Claude Code",
     short: "A file that tells Claude about your project",
-    full: "A markdown file in your project root that provides Claude Code with persistent context about your codebase—architecture, conventions, what to avoid, common commands. It's read at the start of every session so Claude remembers your project's specifics.",
+    full: "A markdown file, usually in your project root, that provides Claude Code with persistent context about your codebase—architecture, conventions, what to avoid, common commands. It's read at the start of every session so Claude remembers your project's specifics.",
     source: { title: "Claude Code docs: Memory", url: "https://code.claude.com/docs/en/memory" }
   },
   "forked-context": {
@@ -348,7 +348,7 @@ const GLOSSARY = {
     term: "Agent",
     category: "Claude Code",
     short: "Claude operating autonomously on tasks",
-    full: "When Claude Code works as an 'agent,' it autonomously plans, executes, and iterates on tasks with minimal human input. It can read files, run commands, make edits, and verify results on its own. You describe the goal; the agent figures out the steps.",
+    full: "When Claude Code works as an 'agent,' it autonomously plans, executes, and iterates on tasks, and asks for approval when its permission settings require it. It can read files, run commands, make edits, and verify results on its own. You describe the goal; the agent figures out the steps.",
     source: { title: "Claude Code docs: How Claude Code works", url: "https://code.claude.com/docs/en/how-claude-code-works" }
   },
   "plan-mode": {
@@ -362,7 +362,7 @@ const GLOSSARY = {
     term: "Session",
     category: "Claude Code",
     short: "A single Claude Code conversation",
-    full: "One continuous interaction with Claude Code. Sessions can be named (with /rename), resumed later (with --resume), and have their own history. Named sessions let you maintain context across multiple coding sessions on the same feature.",
+    full: "A saved conversation with Claude Code, tied to a project folder. Sessions can be named (with /rename), resumed later (with --resume), and have their own history. Resuming a session lets you continue earlier work with its conversation history.",
     source: { title: "Claude Code docs: Manage sessions", url: "https://code.claude.com/docs/en/sessions" }
   },
   "background-task": {

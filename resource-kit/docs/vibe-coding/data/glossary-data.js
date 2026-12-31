@@ -10,29 +10,29 @@ const VIBE_GLOSSARY = {
   "env-variables": {
     term: ".env / Environment Variables",
     category: "Development Environment",
-    short: "Secret settings stored outside your code",
-    full: "Environment variables are configuration values (like API keys, passwords, database URLs) stored separately from your code. A .env file holds these locally. This keeps secrets out of your codebase—you never commit .env files to Git. Different environments (development, production) can have different values.",
+    short: "Settings stored outside your code",
+    full: "Environment variables are configuration values (like API keys, passwords, database URLs) stored separately from your code. A .env file holds these locally. This helps keep secrets out of your codebase, as long as you do not commit an unencrypted .env file to Git. Different environments (development, production) can have different values.",
     source: { title: "dotenv README", url: "https://github.com/motdotla/dotenv" }
   },
   "localhost": {
     term: "localhost",
     category: "Development Environment",
     short: "Your computer pretending to be a web server",
-    full: "When you run a website locally for testing, it's served at 'localhost' (usually localhost:3000 or localhost:8000). It's your machine talking to itself. The site is not on the public internet, but some dev servers also let other devices on your network open it. The number after the colon is the port, like different doors into the same building.",
+    full: "When you run a website locally for testing, it's served at 'localhost' (for example, localhost:3000 or localhost:8000). It's your machine talking to itself. The site is not on the public internet, but some dev servers also let other devices on your network open it. The number after the colon is the port, like different doors into the same building.",
     source: { title: "MDN: Set up a local testing server", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Tools_and_setup/set_up_a_local_testing_server" }
   },
   "npm": {
     term: "npm",
     category: "Development Environment",
     short: "The app store for JavaScript code",
-    full: "npm is how you download and manage JavaScript libraries. Instead of copying code files manually, you run 'npm install package-name' and it downloads everything you need. It also tracks versions so everyone on a project uses the same code. It comes installed with Node.js.",
+    full: "npm is a tool to download and manage JavaScript libraries. Instead of copying code files manually, you run 'npm install package-name' and it downloads everything you need. Its lockfile records exact versions so everyone on a project can install the same code. It comes installed with Node.js.",
     source: { title: "npm CLI README", url: "https://github.com/npm/cli/blob/latest/README.md" }
   },
   "node-modules": {
     term: "node_modules",
     category: "Development Environment",
     short: "The folder where downloaded packages live",
-    full: "When you run npm install, all the downloaded code goes into this folder. It can get huge (hundreds of megabytes) because packages have their own dependencies. You never edit files here directly, and you never commit it to Git—npm rebuilds it from package.json and package-lock.json.",
+    full: "When you run npm install, all the downloaded code goes into this folder. It can get huge (hundreds of megabytes) because packages have their own dependencies. You normally do not edit files here or commit the folder to Git, because npm can rebuild it from package.json and package-lock.json.",
     source: { title: "npm Docs: package-lock.json", url: "https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json" }
   },
   "package-json": {
@@ -70,7 +70,7 @@ const VIBE_GLOSSARY = {
     term: "Node.js",
     category: "Development Environment",
     short: "JavaScript that runs outside the browser",
-    full: "JavaScript started in web browsers and was mostly used there for years. Node.js lets you run JavaScript on servers and your local machine. This is why you can build backends in JavaScript, run build tools, and use npm. When you install Node.js, you get both the 'node' command and npm.",
+    full: "JavaScript started in web browsers and was mostly used there for years. Node.js lets you run JavaScript on servers and your local machine. This is why you can build backends in JavaScript, run build tools, and use npm. When you install Node.js, you usually get both the 'node' command and npm.",
     source: { title: "Node.js: Introduction to Node.js", url: "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs" }
   },
   "legacy-peer-deps": {
@@ -84,21 +84,21 @@ const VIBE_GLOSSARY = {
     term: "hot reload / HMR",
     category: "Development Environment",
     short: "Auto-updating your app when you save",
-    full: "Hot Module Replacement. When you edit code and save, your running app updates instantly without a full page refresh. It tries to keep your current state, such as form inputs, but some edits still cause a full reload. This is why 'npm run dev' is different from opening an HTML file directly—dev servers provide hot reload.",
+    full: "Hot Module Replacement. When you edit code and save, your running app can update without a full page refresh. It tries to keep your current state, such as form inputs, but some edits still cause a full reload. This is why 'npm run dev' is different from opening an HTML file directly—many dev servers provide hot reload.",
     source: { title: "webpack: Hot Module Replacement", url: "https://webpack.js.org/concepts/hot-module-replacement/" }
   },
   "linter": {
     term: "linter / ESLint",
     category: "Development Environment",
     short: "Tool that catches code problems automatically",
-    full: "A linter scans your code for errors, bad practices, and style inconsistencies without running it. ESLint is the standard for JavaScript. It catches things like unused variables or potentially buggy patterns. Plugins add more checks, such as missing semicolons. Red/yellow squiggles in your editor are often from a linter.",
+    full: "A linter scans your code for errors, bad practices, and style inconsistencies without running it. ESLint is a widely used linter for JavaScript. It catches things like unused variables or potentially buggy patterns. Plugins add more checks, such as rules for React. Red/yellow squiggles in your editor are often from a linter.",
     source: { title: "ESLint: Core concepts", url: "https://eslint.org/docs/latest/use/core-concepts/" }
   },
   "typescript": {
     term: "TypeScript",
     category: "Development Environment",
     short: "JavaScript with type checking",
-    full: "A language that adds type annotations to JavaScript: instead of just 'let x = 5', you can write 'let x: number = 5'. The TypeScript compiler catches type errors before your code runs. Files end in .ts instead of .js. It compiles to regular JavaScript. In Stack Overflow's 2026 developer survey, 43.8% of respondents used it.",
+    full: "A language that adds type annotations to JavaScript: instead of just 'let x = 5', you can write 'let x: number = 5'. The TypeScript compiler can catch type errors before your code runs. Files usually end in .ts or .tsx instead of .js. It compiles to regular JavaScript. In Stack Overflow's 2026 developer survey, 43.8% of respondents used it.",
     source: { title: "TypeScript Handbook: Everyday types", url: "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html" }
   },
   "json": { ...GLOSSARY["json"], category: "Development Environment" },
@@ -116,70 +116,70 @@ const VIBE_GLOSSARY = {
     term: "repository (repo)",
     category: "Git & Version Control",
     short: "A project folder tracked by Git",
-    full: "A folder containing your project files plus a hidden .git folder that stores all the version history. When you 'initialize a repo', Git creates that .git folder. You then add the files that you want Git to track. A remote repo lives on GitHub/GitLab; a local repo is on your computer.",
+    full: "A folder containing your project files plus a hidden .git folder that stores all the version history. When you 'initialize a repo', Git creates that .git folder. You then add the files that you want Git to track. A remote repo is usually hosted on a service such as GitHub or GitLab; a local repo is on your computer.",
     source: { title: "Pro Git: Getting a Git repository", url: "https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository" }
   },
   "commit": {
     term: "commit",
     category: "Git & Version Control",
     short: "A saved snapshot of your code",
-    full: "When you commit, you're saving the current state of your files with a message describing what changed. It's like a checkpoint in a video game. You can always go back to any commit. Good commit messages ('Fix login bug') help you understand the project history later.",
+    full: "When you commit, you're saving the changes that you staged, with a message describing them. It's like a checkpoint in a video game. You can go back to earlier commits. Good commit messages ('Fix login bug') help you understand the project history later.",
     source: { title: "Git documentation: git-commit", url: "https://git-scm.com/docs/git-commit" }
   },
   "push-pull": {
     term: "push / pull",
     category: "Git & Version Control",
-    short: "Syncing code between your computer and the cloud",
-    full: "Push sends your local commits to the remote repository (GitHub). Pull downloads commits from the remote to your local machine. It's like uploading and downloading, but smart—Git only transfers what changed and merges it with what you have.",
+    short: "Syncing code between your computer and a remote repository",
+    full: "Push sends your local commits to a remote repository, often on GitHub. Pull downloads new commits from the remote and tries to add them to your current branch. If both sides have new commits, Git may stop and ask you how to combine them.",
     source: { title: "Git documentation: git-pull", url: "https://git-scm.com/docs/git-pull" }
   },
   "branch": {
     term: "branch",
     category: "Git & Version Control",
     short: "A parallel version of your code",
-    full: "A branch lets you work on changes without affecting the main code. Create a branch called 'new-feature', make your changes there, and when it works, merge it back. The main branch (often called 'main' or 'master') is the official version.",
+    full: "A branch lets you work on changes without affecting the main code. Create a branch called 'new-feature', make your changes there, and when it works, merge it back. The main branch (often called 'main' or 'master') usually holds the official version.",
     source: { title: "Pro Git: Branches in a nutshell", url: "https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell" }
   },
   "gitignore": {
     term: ".gitignore",
     category: "Git & Version Control",
     short: "A list of files Git should not track",
-    full: "A file that tells Git what to ignore: things like node_modules (too big), .env (contains secrets), and OS files like .DS_Store. Git skips new files that match the list. A file that Git already tracks stays tracked until you run git rm --cached on it. Every project should have one.",
+    full: "A file that tells Git what to ignore: things like node_modules (too big), .env (contains secrets), and OS files like .DS_Store. Git skips new files that match the list. A file that Git already tracks stays tracked until you run git rm --cached on it.",
     source: { title: "Git documentation: gitignore", url: "https://git-scm.com/docs/gitignore" }
   },
   "clone": {
     term: "clone",
     category: "Git & Version Control",
     short: "Copying a repository to your computer",
-    full: "When you 'git clone' a repository, you download the entire project including all its history to your computer. It's how you get a copy of someone else's project to work on. You'll have the same files they do, plus the full Git history.",
+    full: "When you 'git clone' a repository, you download the project to your computer, by default with all its history. It's how you get a copy of someone else's project to work on. You will not get files that were never committed, such as an ignored .env file.",
     source: { title: "Pro Git: Getting a Git repository", url: "https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository" }
   },
   "staging": {
     term: "staging / git add",
     category: "Git & Version Control",
     short: "Selecting which changes to include in a commit",
-    full: "Before committing, you 'stage' files with git add. Staging lets you choose which changes go into the next commit. git add . stages everything in the current folder and its subfolders. git add filename.js stages one file. Think of it as putting items in a shopping cart before checkout—staged changes are ready to commit.",
+    full: "Before committing, you 'stage' files with git add. Staging lets you choose which changes go into the next commit. git add . stages all changes in the current folder and its subfolders, except ignored files. git add filename.js stages one file. Think of it as putting items in a shopping cart before checkout—staged changes are ready to commit.",
     source: { title: "Git documentation: git-add", url: "https://git-scm.com/docs/git-add" }
   },
   "pull-request": {
     term: "pull request / PR",
     category: "Git & Version Control",
     short: "Asking to merge your changes into another branch",
-    full: "A PR is a request to merge your branch into another (usually main). On GitHub, you create a PR, others review your code, leave comments, and approve or request changes. When approved, you merge the PR. It's how teams review code before it goes live.",
+    full: "A PR is a request to merge your branch into another (usually main). On GitHub, you create a PR, others review your code, leave comments, and approve or request changes. When the PR is ready, someone with permission merges it. Many teams use PRs to review code before it goes live.",
     source: { title: "GitHub Docs: About pull requests", url: "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests" }
   },
   "merge": {
     term: "merge",
     category: "Git & Version Control",
-    short: "Combining two branches into one",
-    full: "Merging takes changes from one branch and adds them to another. When you merge a feature branch into main, all the commits from the feature branch become part of main. Git usually handles this automatically, but sometimes you get merge conflicts.",
+    short: "Bringing changes from one branch into another",
+    full: "Merging takes changes from one branch and adds them to another. In a standard merge of a feature branch into main, all the commits from the feature branch become part of main. Git usually handles this automatically, but sometimes you get merge conflicts.",
     source: { title: "Git documentation: git-merge", url: "https://git-scm.com/docs/git-merge" }
   },
   "conflict": {
     term: "merge conflict",
     category: "Git & Version Control",
     short: "When Git can't automatically combine changes",
-    full: "A conflict happens when two branches change the same lines of code differently. Git doesn't know which version to keep, so it marks the conflict in the file with <<<<<<<, =======, and >>>>>>> markers. You manually choose which code to keep, remove all the markers, stage the file, then commit.",
+    full: "A conflict happens when two branches change the same lines of code differently, or when one edits a file that the other deletes. Git doesn't know which version to keep. It marks conflicting lines in the file with <<<<<<<, =======, and >>>>>>> markers. You manually choose which code to keep, remove all the markers, stage the file, then commit.",
     source: { title: "Pro Git: Basic branching and merging", url: "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging" }
   },
   "origin": {
@@ -193,14 +193,14 @@ const VIBE_GLOSSARY = {
     term: "README.md",
     category: "Git & Version Control",
     short: "The front page documentation for a project",
-    full: "A markdown file that explains what a project does, how to install it, and how to use it. GitHub displays it automatically on the repo's homepage. Every project should have one. The .md extension means it's written in Markdown format.",
+    full: "A markdown file that explains what a project does, how to install it, and how to use it. GitHub displays it automatically on the repo's homepage. It is often the first thing that a visitor sees. The .md extension means it's written in Markdown format.",
     source: { title: "GitHub Docs: About READMEs", url: "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes" }
   },
   "fork": {
     term: "fork",
     category: "Git & Version Control",
     short: "Your own copy of someone else's repository",
-    full: "Forking creates a copy of a repository under your GitHub account. You can make changes to your fork without affecting the original. It's how you contribute to open source: fork the repo, make changes, then submit a pull request to the original.",
+    full: "Forking creates a copy of a repository under your GitHub account. You can make changes to your fork without affecting the original. It's a common way to contribute to open source: fork the repo, make changes, then submit a pull request to the original.",
     source: { title: "GitHub Docs: Fork a repository", url: "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo" }
   },
 
@@ -244,14 +244,14 @@ const VIBE_GLOSSARY = {
     term: "state",
     category: "UI/Frontend",
     short: "Data that changes over time in your UI",
-    full: "State is data that can change and, when it does, the UI updates to reflect it. Is a dropdown open or closed? What has the user typed in a form? What items are in the cart? That's all state. Managing state well is one of the harder parts of frontend development.",
+    full: "State is data that can change and, when it does, the UI updates to reflect it. Is a dropdown open or closed? What has the user typed in a form? What items are in the cart? That's all state. Storing the same state in two places is a common source of bugs.",
     source: { title: "React: State, a component's memory", url: "https://react.dev/learn/state-a-components-memory" }
   },
   "render": {
     term: "render",
     category: "UI/Frontend",
     short: "Turning code into visible UI",
-    full: "Rendering is when your code gets converted into what users actually see. When React 'renders' a component, it runs your code to work out what should be on screen, then updates the page (the DOM) to match. When state changes, components re-render to show the new data. Fast rendering = smooth UI.",
+    full: "Rendering is when your code gets converted into what users actually see. When React 'renders' a component, it runs your code to work out what should be on screen. In a second step called the commit, React updates the parts of the page (the DOM) that changed. When state changes, components re-render to show the new data. Slow rendering can make a page feel laggy.",
     source: { title: "React: Render and commit", url: "https://react.dev/learn/render-and-commit" }
   },
   "dom": {
@@ -268,21 +268,21 @@ const VIBE_GLOSSARY = {
     term: "endpoint",
     category: "Backend/Data",
     short: "A specific URL your API responds to",
-    full: "Each URL in an API is an endpoint. GET /users might return all users. GET /users/123 returns user #123. POST /users creates a new user. Think of endpoints as different services at the same address. Each does one specific thing.",
+    full: "Each URL in an API is an endpoint. GET /users might return all users. GET /users/123 returns user #123. POST /users creates a new user. The URL says what you are working with. The method (GET or POST) says what to do with it.",
     source: { title: "Swagger: Paths and operations", url: "https://swagger.io/docs/specification/v3_0/paths-and-operations/" }
   },
   "database": {
     term: "database / DB",
     category: "Backend/Data",
     short: "Organized storage for your data",
-    full: "Software for storing and retrieving data reliably. Unlike files, databases let you query data efficiently ('find all orders over $100'), handle multiple users at once, and keep data consistent. Common types: SQL databases (PostgreSQL, MySQL) store data in tables; NoSQL databases (MongoDB) are more flexible.",
+    full: "Software for storing and retrieving data reliably. Unlike files, databases let you query data efficiently ('find all orders over $100'), handle multiple users at once, and help keep data consistent. Common types: SQL databases (PostgreSQL, MySQL) store data in tables; NoSQL databases (MongoDB) often let records have different fields.",
     source: { title: "MDN: Database", url: "https://developer.mozilla.org/en-US/docs/Glossary/Database" }
   },
   "schema": {
     term: "schema",
     category: "Backend/Data",
     short: "The structure definition for your data",
-    full: "A schema defines what your data looks like: what fields exist, what types they are, which are required. A user schema might say: name (text, required), email (text, unique), age (number, optional). It's like a blueprint that ensures your data is consistent and valid.",
+    full: "A schema defines what your data looks like: what fields exist, what types they are, which are required. A user schema might say: name (text, required), email (text, unique), age (number, optional). It's like a blueprint. Many databases can use it to reject data that breaks the rules.",
     source: { title: "Wikipedia: Database schema", url: "https://en.wikipedia.org/wiki/Database_schema" }
   },
   "sql": { ...GLOSSARY["sql"], category: "Backend/Data" },
@@ -297,7 +297,7 @@ const VIBE_GLOSSARY = {
     term: "CRUD",
     category: "Backend/Data",
     short: "The four basic database operations",
-    full: "Create, Read, Update, Delete—the four fundamental things you do with data. Most apps are basically CRUD apps: create new records, read/display them, update when things change, delete when needed. When you hear 'build a CRUD API,' it means endpoints for these four operations.",
+    full: "Create, Read, Update, Delete—the four fundamental things you do with data. Many apps are built around them: create new records, read/display them, update when things change, delete when needed. When you hear 'build a CRUD API,' it means endpoints for these four operations.",
     source: { title: "MDN: CRUD", url: "https://developer.mozilla.org/en-US/docs/Glossary/CRUD" }
   },
   "rest": {
@@ -311,21 +311,21 @@ const VIBE_GLOSSARY = {
     term: "HTTP methods (GET, POST, PUT, DELETE)",
     category: "Backend/Data",
     short: "Different types of web requests",
-    full: "GET retrieves data without changing anything. POST sends data to create something new. PUT replaces a whole record, or creates it. PATCH changes part of a record. DELETE removes data. When you visit a URL, that's a GET request. When you submit a form, that's usually POST. APIs use all of these.",
+    full: "GET retrieves data and should not change anything. POST sends data, often to create something new. PUT replaces a whole record, or creates it. PATCH changes part of a record. DELETE removes data. When you visit a URL, that's a GET request. When you submit a form, that's usually POST. Some APIs use only one or two of these.",
     source: { title: "MDN: HTTP request methods", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods" }
   },
   "cors": {
     term: "CORS",
     category: "Backend/Data",
-    short: "How a server allows requests from other sites",
-    full: "Cross-Origin Resource Sharing. For security, browsers by default stop scripts on one site from reading responses from another. CORS lets a server allow exceptions. If your frontend at localhost:3000 calls an API at localhost:8000, you'll get a CORS error unless the API explicitly allows it. The fix is on the server side, not the client.",
+    short: "How a server allows requests from other origins",
+    full: "Cross-Origin Resource Sharing. For security, browsers by default stop scripts on one origin (scheme, domain, and port) from reading responses from another. CORS lets a server allow exceptions. If your frontend at localhost:3000 calls an API at localhost:8000, you'll get a CORS error unless the API explicitly allows it. The fix is usually on the server side, not the client.",
     source: { title: "MDN: Cross-Origin Resource Sharing (CORS)", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" }
   },
   "server": {
     term: "server",
     category: "Backend/Data",
     short: "A computer that responds to requests",
-    full: "A server is software (or the computer running it) that listens for requests and sends responses. Web servers serve web pages. API servers serve data. Database servers handle data storage. When you run 'npm run dev', you're starting a local development server on your machine.",
+    full: "A server is software (or the computer running it) that listens for requests and sends responses. Web servers serve web pages. API servers serve data. Database servers handle data storage. In many web projects, 'npm run dev' starts a local development server on your machine.",
     source: { title: "MDN: What is a web server?", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_web_server" }
   },
   "client": {
@@ -339,14 +339,14 @@ const VIBE_GLOSSARY = {
     term: "frontend vs backend",
     category: "Backend/Data",
     short: "What users see vs what runs on servers",
-    full: "Frontend is everything the user interacts with: HTML, CSS, JavaScript in the browser, the visual interface. Backend is everything on the server: databases, business logic, APIs, authentication. Some developers specialize in one; fullstack developers do both.",
+    full: "Frontend is the part that the user interacts with: HTML, CSS, JavaScript in the browser, the visual interface. Backend is the part that works behind the scenes, usually on a server: databases, business logic, APIs, authentication. Some developers specialize in one; fullstack developers do both.",
     source: { title: "Wikipedia: Frontend and backend", url: "https://en.wikipedia.org/wiki/Frontend_and_backend" }
   },
   "orm": {
     term: "ORM",
     category: "Backend/Data",
     short: "Tool that lets you use objects instead of SQL",
-    full: "Object-Relational Mapping. Instead of writing SQL queries, you work with objects in your code: User.findAll() instead of SELECT * FROM users. Prisma, Sequelize, and SQLAlchemy are popular ORMs. They make database work easier but you should still understand basic SQL.",
+    full: "Object-Relational Mapping. Instead of writing SQL queries, you work with objects in your code: User.findAll() instead of SELECT * FROM users. Prisma, Sequelize, and SQLAlchemy are examples of ORMs. They often reduce the code you write, but they can hide what the database is doing, so you should still understand basic SQL.",
     source: { title: "Wikipedia: Object-relational mapping", url: "https://en.wikipedia.org/wiki/Object%E2%80%93relational_mapping" }
   },
   "status-codes": {
@@ -368,29 +368,29 @@ const VIBE_GLOSSARY = {
   "session": {
     term: "session",
     category: "Authentication",
-    short: "A logged-in user's temporary identity",
-    full: "When you log in, the server creates a session—a temporary record that you're authenticated. Your browser gets a session ID (usually in a cookie) that it sends with every request. The server checks this ID to know who you are without requiring login every time.",
+    short: "A site's temporary record of a visitor",
+    full: "When you log in, many sites create a session: a temporary record that you're authenticated. Sites can also create sessions for visitors who have not logged in. Your browser gets a session ID (usually in a cookie) that it sends with every request. The server checks this ID to know who you are without requiring login every time.",
     source: { title: "OWASP: Session management cheat sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" }
   },
   "token-jwt": {
     term: "token / JWT",
     category: "Authentication",
-    short: "A digital proof of identity",
-    full: "A token is a string that proves you're logged in. JWT (JSON Web Token) is a common format: it contains encoded information about the user and can be signed so the server can detect changes. Tokens are sent with API requests to prove authorization. A JWT can carry an expiry time, but the standard makes it optional.",
+    short: "A digital proof of identity or permission",
+    full: "A token is a string that shows a server who you are or what you're allowed to do. JWT (JSON Web Token) is a common format: it contains encoded information, often about the user, and can be signed so the server can detect changes. Tokens are sent with API requests to prove authorization. A JWT can carry an expiry time, but the standard makes it optional.",
     source: { title: "RFC 7519: JSON Web Token", url: "https://www.rfc-editor.org/rfc/rfc7519.html" }
   },
   "user-auth": {
     term: "user authentication",
     category: "Authentication",
     short: "Proving you are who you claim to be",
-    full: "The process of verifying a user's identity, typically via username/password, but also through social login (Google, GitHub), magic links (emailed links that log you in), or biometrics. It's the 'log in' part of any app. Getting it wrong has serious security implications.",
+    full: "The process of verifying a user's identity, typically via username/password, but also through social login (Google, GitHub), magic links (emailed links that log you in), or biometrics. It's the 'log in' part of an app. Getting it wrong has serious security implications.",
     source: { title: "Auth0 docs: Passwordless authentication", url: "https://auth0.com/docs/authenticate/passwordless" }
   },
   "cookies": {
     term: "cookies",
     category: "Authentication",
     short: "Small data stored in your browser",
-    full: "Cookies are small pieces of data that websites store in your browser. They're commonly used to remember you're logged in (session cookies), track preferences, or—controversially—track you across sites for advertising. HTTP-only cookies can't be accessed by JavaScript, making them more secure for auth.",
+    full: "Cookies are small pieces of data that websites store in your browser. They're commonly used to remember you're logged in, save preferences, or—controversially—track you across sites for advertising. HTTP-only cookies can't be accessed by JavaScript, making them more secure for auth.",
     source: { title: "MDN: Using HTTP cookies", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies" }
   },
 
@@ -399,63 +399,63 @@ const VIBE_GLOSSARY = {
     term: "build",
     category: "General",
     short: "Preparing your code for production",
-    full: "The build process transforms your source code into optimized files ready for deployment. It might: combine multiple files into one, minify code (remove whitespace), compile TypeScript to JavaScript, optimize images. The output folder depends on the tool: Vite uses 'dist' and Next.js uses '.next'. In many JavaScript projects, 'npm run build' starts it.",
+    full: "The build process transforms your source code into optimized files ready for deployment. It might: combine multiple files into one, minify code (remove whitespace), compile TypeScript to JavaScript, optimize images. The output folder depends on the tool: by default, Vite uses 'dist' and Next.js uses '.next'. In many JavaScript projects, 'npm run build' starts it.",
     source: { title: "Wikipedia: Software build", url: "https://en.wikipedia.org/wiki/Software_build" }
   },
   "deploy": {
     term: "deploy",
     category: "General",
     short: "Putting your code on a live server",
-    full: "Deployment is making your application available on the internet. You push your built code to a hosting service (Vercel, Netlify, AWS) and it becomes accessible at a URL. Modern platforms make deployment almost automatic—push to Git and your site updates within minutes.",
+    full: "Deployment is making your application available for people to use, often on the internet. You send your code to a hosting service (Vercel, Netlify, AWS) and it becomes accessible at a URL. Many platforms automate this: when you push to the production branch in Git, the live site updates.",
     source: { title: "Vercel docs: Deployments", url: "https://vercel.com/docs/deployments" }
   },
   "prod-dev": {
     term: "production vs development",
     category: "General",
-    short: "Live vs local environments",
-    full: "Development is where you code: localhost, fake data, detailed errors, slow but debuggable. Production is live: real users, real data, errors hidden from users, optimized for speed. Code often behaves differently between them—environment variables control this. Always test in an environment similar to production before deploying.",
+    short: "The live version vs the version you work on",
+    full: "Development is where you write and test code, on your computer or in the cloud, often with test data and detailed error messages. Production is live: it serves real users, and it should hide error details from them. Code can behave differently between the two, and environment variables often control the settings that differ. Test in an environment similar to production before deploying.",
     source: { title: "Wikipedia: Deployment environment", url: "https://en.wikipedia.org/wiki/Deployment_environment" }
   },
   "bug-debug": {
     term: "bug / debug",
     category: "General",
     short: "An error in code / finding and fixing it",
-    full: "A bug is when code doesn't work as intended—wrong output, crashes, or unexpected behavior. Debugging is the detective work of finding and fixing bugs. It involves reading error messages, adding console.log statements, using debugger tools, and methodically narrowing down where things go wrong.",
+    full: "A bug is when code doesn't work as intended—wrong output, crashes, or unexpected behavior. Debugging is the detective work of finding and fixing bugs. It can involve reading error messages, printing values (console.log in JavaScript), using debugger tools, and methodically narrowing down where things go wrong.",
     source: { title: "Wikipedia: Debugging", url: "https://en.wikipedia.org/wiki/Debugging" }
   },
   "error-message": {
     term: "error message",
     category: "General",
     short: "The computer telling you what went wrong",
-    full: "When code fails, you often get an error message explaining what happened. Reading them carefully is a crucial skill: they tell you the error type, where it occurred, and often why. When you ask an AI tool for help with a bug, paste the full error message into your prompt.",
+    full: "When code fails, you often get an error message explaining what happened. Reading them carefully is a crucial skill: they often tell you the error type, where it occurred, and why. When you ask an AI tool for help with a bug, paste the full error message into your prompt.",
     source: { title: "MDN: What went wrong? Troubleshooting JavaScript", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/What_went_wrong" }
   },
   "stack-trace": {
     term: "stack trace",
     category: "General",
-    short: "The path your code took to crash",
-    full: "When an error occurs, the stack trace shows you the sequence of function calls that led to it—like breadcrumbs. It lists files and line numbers. The order depends on the language: JavaScript puts the most recent call at the top, and Python puts it at the bottom, just above the error message.",
+    short: "The path your code took to an error",
+    full: "When an error occurs, the stack trace shows you the sequence of function calls that led to it—like breadcrumbs. It usually lists files and line numbers. The order depends on the language: JavaScript puts the most recent call at the top, and Python puts it at the bottom, just above the error message.",
     source: { title: "Wikipedia: Stack trace", url: "https://en.wikipedia.org/wiki/Stack_trace" }
   },
   "hardcoding": {
     term: "hardcoding",
     category: "General",
     short: "Putting fixed values directly in code",
-    full: "Writing specific values directly in your code instead of using variables or configuration. Hardcoding 'http://localhost:3000' instead of using an environment variable is bad because it breaks in production. Hardcoding your API key is dangerous because it can be exposed. Keep settings in environment variables, and keep keys in a secrets manager if you have one.",
+    full: "Writing specific values directly in your code instead of reading them from outside it, such as from a configuration file. Hardcoding 'http://localhost:3000' instead of using an environment variable is bad because it breaks in production. Hardcoding your API key is dangerous because it can be exposed. Keep settings in environment variables, and keep keys in a secrets manager if you have one.",
     source: { title: "Wikipedia: Hard coding", url: "https://en.wikipedia.org/wiki/Hard_coding" }
   },
   "refactor": {
     term: "refactor",
     category: "General",
     short: "Improving code without changing what it does",
-    full: "Refactoring is reorganizing or cleaning up code while keeping the same functionality. You might rename variables to be clearer, break a long function into smaller ones, or remove duplicate code. Good code is refactored regularly. AI is great at suggesting refactors.",
+    full: "Refactoring is reorganizing or cleaning up code while keeping the same functionality. You might rename variables to be clearer, break a long function into smaller ones, or remove duplicate code. AI tools can suggest refactors. Work in small steps and test after each one to check that nothing broke.",
     source: { title: "Martin Fowler: Refactoring", url: "https://refactoring.com/" }
   },
   "boilerplate": {
     term: "boilerplate / starter",
     category: "General",
     short: "Template code to start a project",
-    full: "Pre-written code that handles common setup so you don't start from scratch. A Next.js starter might include auth, database setup, and styling already configured. 'npx create-next-app' generates boilerplate. Boilerplate code is the repetitive stuff every project needs.",
+    full: "Pre-written code that handles common setup so you don't start from scratch. A Next.js starter might include auth, database setup, and styling already configured. 'npx create-next-app' generates boilerplate. Boilerplate also means any code that is repeated in many places with little change.",
     source: { title: "Wikipedia: Boilerplate code", url: "https://en.wikipedia.org/wiki/Boilerplate_code" }
   },
   "framework-vs-library": {
@@ -477,14 +477,14 @@ const VIBE_GLOSSARY = {
     term: "async / await",
     category: "General",
     short: "Handling operations that take time",
-    full: "Some operations take time: fetching data, reading files, waiting for user input. Async code lets your program do other things while waiting. In JavaScript, 'await' pauses only the function it is in until an operation completes. Without async handling, your app would freeze during every slow operation.",
+    full: "Some operations take time: fetching data, reading files, waiting for user input. Async code lets your program do other things while waiting. In JavaScript, 'await' pauses only the function it is in until an operation completes. A slow operation that isn't async can freeze a web page until it finishes.",
     source: { title: "MDN: await", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await" }
   },
   "callback": {
     term: "callback",
     category: "General",
     short: "A function passed to another function",
-    full: "A callback is a function you give to another function to call later. In 'button.addEventListener(\"click\", handleClick)', handleClick is a callback—it gets called when the button is clicked. JavaScript uses callbacks to respond to events. Most newer asynchronous features use promises.",
+    full: "A callback is a function you give to another function to call, either right away or later. In 'button.addEventListener(\"click\", handleClick)', handleClick is a callback—it gets called when the button is clicked. JavaScript uses callbacks to respond to events. Most newer asynchronous features use promises.",
     source: { title: "MDN: Callback function", url: "https://developer.mozilla.org/en-US/docs/Glossary/Callback_function" }
   },
 
@@ -496,21 +496,21 @@ const VIBE_GLOSSARY = {
     term: "array",
     category: "Programming Basics",
     short: "An ordered list of items",
-    full: "An array holds multiple values in order. ['apple', 'banana', 'cherry'] is an array of three strings. Access items by position (starting at 0): array[0] is 'apple'. Arrays have methods like .map(), .filter(), and .forEach() to work with their contents.",
+    full: "An array holds multiple values in order. ['apple', 'banana', 'cherry'] is an array of three strings. In JavaScript and many other languages, positions start at 0: array[0] is 'apple'. JavaScript arrays have methods like .map(), .filter(), and .forEach() to work with their contents.",
     source: { title: "MDN: Array", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" }
   },
   "object": {
     term: "object",
     category: "Programming Basics",
     short: "A collection of key-value pairs",
-    full: "An object stores related data as named properties. {name: 'Alex', age: 30} is an object with two properties. Access them with dot notation (user.name) or brackets (user['name']). Objects can contain other objects, arrays, functions—anything.",
+    full: "In JavaScript, an object stores related data as named properties. {name: 'Alex', age: 30} is an object with two properties. Access them with dot notation (user.name) or brackets (user['name']). Objects can contain other objects, arrays, functions—anything.",
     source: { title: "MDN: Working with objects", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_objects" }
   },
   "import-export": {
     term: "import / export",
     category: "Programming Basics",
     short: "Sharing code between files",
-    full: "Export makes code available to other files: 'export function helper() {}'. Import brings it in: 'import { helper } from \"./utils.js\"'. This is how you organize code into modules. 'export default' exports one main thing. Named exports let you export multiple things.",
+    full: "In JavaScript, export makes code available to other files: 'export function helper() {}'. Import brings it in: 'import { helper } from \"./utils.js\"'. This is how you organize code into modules. 'export default' exports one main thing. Named exports let you export multiple things.",
     source: { title: "MDN: import", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import" }
   },
   "boolean": { ...GLOSSARY["boolean"], category: "Programming Basics" },
@@ -518,7 +518,7 @@ const VIBE_GLOSSARY = {
     term: "null / undefined",
     category: "Programming Basics",
     short: "Values representing 'nothing'",
-    full: "Both mean 'no value' but differ in intent. undefined means a variable hasn't been assigned a value, or an object has no property with that name. null means intentionally set to 'nothing'. Check for both when handling missing data: if (value == null) catches both. This is a common source of bugs.",
+    full: "In JavaScript, both mean 'no value' but differ in intent. undefined means a variable hasn't been assigned a value, or an object has no property with that name. null means intentionally set to 'nothing'. Check for both when handling missing data: if (value == null) catches both.",
     source: { title: "MDN: undefined", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined" }
   }
 };

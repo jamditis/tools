@@ -82,7 +82,7 @@ function initGlossary() {
     <div class="tooltip-short"></div>
     <div class="tooltip-full">
       <span class="tooltip-definition"></span>
-      <a class="glossary-source" target="_blank" rel="noopener"></a>
+      <a class="glossary-source" target="_blank" rel="noopener noreferrer"></a>
     </div>
   `;
   document.body.appendChild(tooltip);

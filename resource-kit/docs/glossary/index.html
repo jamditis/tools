@@ -166,7 +166,7 @@
                             <div class="mt-auto pt-4 border-t border-ink/5">
                                 <p class="text-xs text-ink/50 leading-relaxed">${escapeHtml(item.full)}</p>
                                 ${item.source
-                                    ? `<a href="${item.source.url}" target="_blank" rel="noopener" class="glossary-source">Source: ${escapeHtml(item.source.title)}</a>`
+                                    ? `<a href="${item.source.url}" target="_blank" rel="noopener noreferrer" class="glossary-source">Source: ${escapeHtml(item.source.title)}</a>`
                                     : '<span class="glossary-source">No source found</span>'}
                             </div>
                         </div>
