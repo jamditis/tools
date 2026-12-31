@@ -113,8 +113,8 @@ function generateTermContent(data) {
         <span class="inline-block px-2 py-1 text-xs font-mono bg-acid/10 text-acid border border-acid/30 mb-3">
           ${data.category}
         </span>
-        <h3 class="font-display text-2xl text-white font-bold">${data.term}</h3>
-        <p class="text-acid font-mono text-sm mt-1">${data.short}</p>
+        <h3 class="font-display text-2xl text-white font-bold">${escapeHtml(data.term)}</h3>
+        <p class="text-acid font-mono text-sm mt-1">${escapeHtml(data.short)}</p>
       </div>
 
       <!-- Divider -->
@@ -123,7 +123,10 @@ function generateTermContent(data) {
       <!-- Full definition -->
       <div>
         <h4 class="text-xs text-gray-500 font-mono tracking-widest mb-2">DEFINITION</h4>
-        <p class="text-gray-300 leading-relaxed">${data.full}</p>
+        <p class="text-gray-300 leading-relaxed">${escapeHtml(data.full)}</p>
+        ${data.source
+          ? `<a href="${data.source.url}" target="_blank" rel="noopener noreferrer" class="glossary-source">Source: ${escapeHtml(data.source.title)}</a>`
+          : '<span class="glossary-source">No source found</span>'}
       </div>
 
       ${data.example ? `

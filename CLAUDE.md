@@ -309,7 +309,15 @@ Both LESSONS and CLAUDE-RULES templates are available for:
 
 ## Glossary pages
 
-Two interactive glossaries under `resource-kit/docs/vibe-coding/`:
+Four glossaries: the general one (`docs/glossary/`), the vibe coding one (`docs/vibe-coding/glossary/`), and the two large ones in the table below.
+
+**Sources:** Every entry has `source: { title, url }`. Open the page and compare it with the entry before you add or change one. Use `source: null` when you find no source; the page then shows "No source found".
+
+**One origin for each definition:** `assets/glossary-data.js` holds the general entries. The vibe coding glossary reads shared terms from it, and `node scripts/build-glossary-download.js` writes `downloads/glossary.md` from it. Run that script after an edit. `scripts/glossary.test.js` checks sources, related links and the download.
+
+**Entry text is plain text:** The pages escape it, so write `<App />` and not `&lt;App /&gt;`.
+
+The two large glossaries are under `resource-kit/docs/vibe-coding/`:
 
 | Glossary | Index | Term page | Data |
 |----------|-------|-----------|------|

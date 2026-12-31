@@ -218,7 +218,8 @@
  * Adds a top border to visually separate from short definition.
  */
 .glossary-tooltip.expanded .tooltip-full {
-  max-height: 200px;
+  max-height: 320px;
+  overflow-y: auto;
   opacity: 1;
   padding-top: 0;
   border-top: 1px solid var(--border, #334155);
@@ -253,7 +254,7 @@
  * Inverts backgrounds and adjusts text colors for readability.
  */
 @media (prefers-color-scheme: light) {
-  .glossary-tooltip {
+  :root:not([data-theme="dark"]) .glossary-tooltip {
     background: #ffffff;
     border-color: #e2e8f0;
     box-shadow:
@@ -261,16 +262,16 @@
       0 2px 4px -2px rgba(0, 0, 0, 0.1);
   }
 
-  .tooltip-header {
+  :root:not([data-theme="dark"]) .tooltip-header {
     background: #f8fafc;
     border-color: #e2e8f0;
   }
 
-  .tooltip-short {
+  :root:not([data-theme="dark"]) .tooltip-short {
     color: #1e293b;
   }
 
-  .tooltip-full {
+  :root:not([data-theme="dark"]) .tooltip-full {
     color: #64748b;
   }
 

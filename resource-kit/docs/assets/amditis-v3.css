@@ -1348,3 +1348,16 @@ body {
  */
 .term, .term-link { color: var(--accent); text-decoration-color: rgb(var(--accent-rgb) / 0.45); }
 .term:hover, .term.active { color: var(--ink); }
+
+/** The source link that closes each glossary definition. */
+.glossary-source {
+    display: inline-block;
+    margin-top: 0.75rem;
+    color: var(--mist);
+    font-size: var(--step--1);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.glossary-source[hidden] { display: none; }
+a.glossary-source { color: var(--accent); text-decoration: underline; }
+a.glossary-source:hover { color: var(--ink); }
