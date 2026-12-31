@@ -1811,7 +1811,7 @@ const TERMS = [
     ],
     useCases: ["Lazy loading images and iframes below the fold", "Triggering CSS animations when elements scroll into view", "Implementing infinite scroll and ad viewability tracking"],
     tradeoffs: {
-        pros: ["Page code runs only when the browser reports a change, so there is no scroll polling", "Batched delivery limits the number of callbacks during fast scrolling", "The root option can use a scroll container instead of the viewport"],
+        pros: ["The browser reports the first state and later changes, so there is no scroll polling", "Batched delivery limits the number of callbacks during fast scrolling", "The root option can use a scroll container instead of the viewport"],
         cons: ["Delayed callbacks make it unsuitable for pixel-perfect scroll-linked effects", "It can't trigger on an exact number of overlapping pixels", "Callbacks run on the main thread, so a slow callback can still delay the page"]
     },
     related: ["resizeobserver-loops", "mutationobserver-cost", "performanceobserver", "layout-thrashing", "long-tasks"],
@@ -2314,7 +2314,7 @@ const TERMS = [
     tagline: "How the install, activate, and fetch steps can cause bugs",
     category: "data",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style><circle cx="60" cy="60" r="28" fill="none" stroke="var(--diagram-ink)" stroke-width="5" opacity="0.7" stroke-dasharray="44 44" style="animation:spin 4s linear infinite;transform-origin:60px 60px"/><circle cx="60" cy="60" r="12" fill="var(--diagram-ink)" opacity="0.8"/><circle cx="60" cy="32" r="6" fill="var(--diagram-ink)" opacity="0.9"/><circle cx="83" cy="74" r="6" fill="var(--diagram-ink)" opacity="0.9"/><circle cx="37" cy="74" r="6" fill="var(--diagram-ink)" opacity="0.9"/></svg>`,
-    definition: `A service worker installs, then activates, and can then intercept fetches. One trap is the waiting state — a new service worker installs but normally won't activate until every tab that uses the old worker is closed or has moved to another site. Calling \`self.skipWaiting()\` in the install event bypasses this, but can cause a client running old app code to receive responses cached by new worker logic.\n\nA second trap is stale cache on activation: the activate phase is the correct place to delete old caches (not install), because other open tabs may still need the old cache until they reload. A third trap is scope — a worker registered at \`/admin/sw.js\` only controls pages under \`/admin/\` by default. It can intercept any request that those pages make, but it does not see the files that pages outside its scope load, and the browser shows no error.`,
+    definition: `A service worker installs, then activates, and can then intercept fetches. One trap is the waiting state — a new service worker installs but normally won't activate until every tab that uses the old worker is closed or has moved to a page that the old worker does not control. Calling \`self.skipWaiting()\` in the install event bypasses this, but can cause a client running old app code to receive responses cached by new worker logic.\n\nA second trap is stale cache on activation: the activate phase is the correct place to delete old caches (not install), because other open tabs may still need the old cache until they reload. A third trap is scope — a worker registered at \`/admin/sw.js\` only controls pages under \`/admin/\` by default. It can intercept any request that those pages make, but it does not see the files that pages outside its scope load, and the browser shows no error.`,
     analogy: `It's like rotating security guards at a building. The new guard (install) arrives and waits in the lobby. The old guard stays on duty until all visitors from their shift leave. Only then does the new guard take over (activate) and change the access rules.`,
     examples: [
         { title: "skipWaiting mismatch", text: "An app deploys a new worker that changes cache key prefixes. Using skipWaiting activates it immediately, but tabs still running old HTML request cached assets under old keys — they can get cache misses and broken pages until reloaded." },
@@ -2765,7 +2765,7 @@ const TERMS = [
     tagline: "Cookie attribute that controls whether cookies are sent on cross-site requests",
     category: "security",
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><style>@keyframes fade{0%,100%{opacity:0.3}50%{opacity:1}}.s1{animation:fade 2s infinite}.s2{animation:fade 2s infinite 0.7s}.s3{animation:fade 2s infinite 1.4s}</style><circle cx="60" cy="60" r="26" fill="none" stroke="var(--diagram-ink)" stroke-width="3"/><circle cx="60" cy="60" r="4" fill="var(--diagram-ink)"/><circle class="s1" cx="60" cy="34" r="5" fill="var(--diagram-ink)"/><circle class="s2" cx="83" cy="73" r="5" fill="var(--diagram-ink)"/><circle class="s3" cx="37" cy="73" r="5" fill="var(--diagram-ink)"/><text x="60" y="105" font-size="8" fill="var(--diagram-ink)" text-anchor="middle">Strict / Lax / None</text></svg>`,
-    definition: `SameSite is a cookie attribute with three modes. Strict: the cookie is never sent on any cross-site request, including top-level navigations from external links. Lax: the cookie is sent on top-level GET navigations but withheld from cross-site sub-requests such as iframes, images, and fetch. None: the cookie is sent on cross-site requests too but requires Secure. Browsers may still block third-party cookies.\n\nChrome defaulted to Lax in 2020 when SameSite is omitted. OWASP treats SameSite as an extra layer of CSRF defense that does not replace CSRF tokens in most deployments. Strict blocks all cross-site cookie delivery; an explicit Lax preserves deep-link UX while blocking POST-based CSRF.`,
+    definition: `SameSite is a cookie attribute with three modes. Strict: the cookie is never sent on any cross-site request, including top-level navigations from external links. Lax: the cookie is sent on top-level GET navigations but withheld from cross-site sub-requests such as iframes, images, and fetch. None: the cookie is sent on cross-site requests too but requires Secure. Browsers may still block third-party cookies.\n\nChrome defaulted to Lax in 2020 when SameSite is omitted. OWASP treats SameSite as an extra layer of CSRF defense that does not replace CSRF tokens in most deployments. Strict blocks all cross-site cookie delivery; an explicit Lax keeps cookies on ordinary links from other sites and withholds them from cross-site POST requests.`,
     analogy: `Strict is a bouncer who only lets in people from inside the building. Lax lets guests walk in through the front door but won't hand them anything if they're passed in through a side window. None leaves the door open to everyone who shows an ID.`,
     examples: [
         { title: "Protecting a banking app", text: "Set SameSite=Strict on session cookies. A forged link on evil.com that POSTs to bank.com will not carry the cookie, so the request is unauthenticated." },
@@ -2798,7 +2798,7 @@ const TERMS = [
         cons: ["Synchronizer tokens need server-side state (signed double-submit cookies do not)", "Over-permissive CSP policies give false security confidence", "Server-side encoding alone cannot stop DOM-based XSS"]
     },
     related: ["samesite-cookies", "cors-preflight", "csp", "trusted-types", "dom-clobbering"],
-    source: { title: "OWASP: Cross-Site Request Forgery Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html" }
+    source: { title: "OWASP: Cross-site request forgery prevention cheat sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html" }
 },
 
 {
@@ -2837,7 +2837,7 @@ const TERMS = [
     useCases: ["Reducing DOM XSS risk in large codebases with many innerHTML usages", "Centralizing HTML sanitization into one auditable policy", "Enforcing safe coding standards in team environments via CSP enforcement"],
     tradeoffs: {
         pros: ["The browser blocks unsafe string assignments at runtime", "Centralizes sanitization so it can be audited in one place", "Works alongside CSP for defense in depth"],
-        cons: ["Requires refactoring legacy code that assigns raw strings to DOM sinks", "Third-party libraries that use innerHTML internally need updates, wrappers, or a default policy", "All major browsers have supported it only since February 2026, so older versions need a polyfill"]
+        cons: ["Legacy code that assigns raw strings to DOM sinks may need refactoring", "Third-party libraries that use innerHTML internally need updates, wrappers, or a default policy", "All major browsers have supported it only since February 2026, so older versions need a polyfill"]
     },
     related: ["csp", "csrf-xss", "dom-clobbering", "prototype-pollution"],
     source: { title: "MDN: Trusted Types API", url: "https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API" }
@@ -2861,7 +2861,7 @@ const TERMS = [
         cons: ["DOMPurify blocks clashes with built-in names by default, but custom variables need an extra setting", "Hard to detect in code review because the attack is in injected HTML, not JS", "Legacy code with heavy window global usage is difficult to audit fully"]
     },
     related: ["csrf-xss", "csp", "trusted-types", "prototype-pollution"],
-    source: { title: "OWASP: DOM Clobbering Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/DOM_Clobbering_Prevention_Cheat_Sheet.html" }
+    source: { title: "OWASP: DOM clobbering prevention cheat sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/DOM_Clobbering_Prevention_Cheat_Sheet.html" }
 },
 
 {

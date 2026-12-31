@@ -98,7 +98,7 @@ const VIBE_GLOSSARY = {
     term: "TypeScript",
     category: "Development Environment",
     short: "JavaScript with type checking",
-    full: "A language that adds type annotations to JavaScript: instead of just 'let x = 5', you can write 'let x: number = 5'. The TypeScript compiler can catch type errors before your code runs. Files usually end in .ts or .tsx instead of .js. It compiles to regular JavaScript. In Stack Overflow's 2026 developer survey, 43.8% of the people who answered the language question had used it in the past year.",
+    full: "A language that adds type annotations to JavaScript: instead of just 'let x = 5', you can write 'let x: number = 5'. The TypeScript compiler can catch type errors before your code runs. Files usually end in .ts or .tsx instead of .js. It compiles to regular JavaScript. In Stack Overflow's 2026 developer survey, 43.8% of the people who answered the language question had done extensive work in it in the past year.",
     source: { title: "TypeScript Handbook: Everyday types", url: "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html" }
   },
   "json": { ...GLOSSARY["json"], category: "Development Environment" },
@@ -209,7 +209,7 @@ const VIBE_GLOSSARY = {
     term: "div",
     category: "UI/Frontend",
     short: "A generic container box in HTML",
-    full: "Short for 'division.' It's the most basic building block in HTML—a rectangular box that can contain text, images, or other elements. By itself it shows no border or background and only starts a new line, but you use CSS to give it size, color, borders, and layout. Modern HTML has more semantic options (header, nav, section) but div is still everywhere.",
+    full: "Short for 'division.' It's the most basic building block in HTML—a rectangular box that can contain text, images, or other elements. By itself it shows no border or background and only sits on its own line, but you use CSS to give it size, color, borders, and layout. Modern HTML has more semantic options (header, nav, section) but div is still everywhere.",
     source: { title: "MDN: <div>", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/div" }
   },
   "component": {
